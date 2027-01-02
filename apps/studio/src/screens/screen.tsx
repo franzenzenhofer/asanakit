@@ -46,7 +46,7 @@ const OtherDrawing = ({ id }: { readonly id: string }): JSX.Element => (
 type SheetRoute = Extract<Route, { readonly page: 'sheet' | 'sheet-share' }>;
 
 /** A page with a dialog over it is still that page. */
-const isAsana = (route: Route): route is AsanaRoute => ['asana', 'asana-share', 'asana-export'].includes(route.page);
+const isAsana = (route: Route): route is AsanaRoute => ['asana', 'asana-save', 'asana-share', 'asana-export'].includes(route.page);
 const isSheet = (route: Route): route is SheetRoute => ['sheet', 'sheet-share'].includes(route.page);
 const isCollection = (route: Route): route is CollectionRoute => ['collection', 'collection-share'].includes(route.page);
 const isCollectionEditor = (route: Route): route is CollectionEditorRoute => ['collection-edit', 'collection-add'].includes(route.page);

@@ -3,15 +3,12 @@ import { useMemo, useRef } from 'preact/hooks';
 import { LIBRARY_FAMILIES, libraryPoses } from '../../engine/library.js';
 import { listBundled, type ListedAsana } from '../../engine/pick-list.js';
 import { search, type Findings } from '../../engine/search.js';
-import { ownAsana } from '../../engine/sheet-edits.js';
-import type { Addable } from '../../remix/sheet-addition.js';
 import { formatRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { FilterChip } from '../../ui/filter-chip.js';
 import { IndexCard } from '../../ui/index-card.js';
 import { createQuery } from '../../ui/late-query.js';
 import { MessagePlace } from '../../ui/message.js';
-import { useAddToSheet } from '../add-to-sheet/use-add-to-sheet.js';
 import { countWords, OWNER_WORDS } from '../words.js';
 import { familyWords, filters, LEVELS, passes, type Filters } from './filters.js';
 import { NothingFound } from './nothing-found.js';
@@ -52,28 +49,16 @@ const find = (query: string, own: readonly OwnAsana[], chosen: Filters): Found =
 
 const addressOf = (id: string): string => formatRoute({ page: 'asana', id });
 
-interface CardsProps {
-  readonly found: Found;
-  readonly onAdd: (wanted: Addable) => void;
-}
-
-const Cards = ({ found: { own, library }, onAdd }: CardsProps): JSX.Element => (
+const Cards = ({ found: { own, library } }: { readonly found: Found }): JSX.Element => (
   <ul class="index">
     {own.map(({ object, pose }) => (
-      <IndexCard key={`own ${object.id}`} href={addressOf(object.id)} view={{ pose, hash: object.hash }} onAdd={() => onAdd({ asana: ownAsana(object) })}>
+      <IndexCard key={`own ${object.id}`} href={addressOf(object.id)} view={{ pose, hash: object.hash }}>
         <span>{OWNER_WORDS[object.origin]}</span>
       </IndexCard>
     ))}
-    {library.map(({ id, asana }) => <IndexCard key={id} href={addressOf(id)} view={asana} onAdd={() => onAdd({ asana })} />)}
+    {library.map(({ id, asana }) => <IndexCard key={id} href={addressOf(id)} view={asana} />)}
   </ul>
 );
-
-/** The dialog of the plus and its message come and go, and the cards are not drawn again for them. */
-const Index = ({ found }: Pick<CardsProps, 'found'>): JSX.Element => {
-  const { ask, part } = useAddToSheet();
-  const cards = useMemo(() => <Cards found={found} onAdd={ask} />, [found, ask]);
-  return <>{cards}{part}</>;
-};
 
 /** Why the search may have missed something of the teacher. */
 const OwnTrouble = ({ damaged, isClosed, retry }: Pick<ReturnType<typeof useOwnAsanas>, 'damaged' | 'isClosed' | 'retry'>): JSX.Element => (
@@ -115,7 +100,7 @@ export const AsanaIndex = (): JSX.Element => {
             {isSearched && <Button kind="quiet" onClick={() => restart('')}>Clear search</Button>}
           </NothingFound>
         )}
-        <Index found={found} />
+        <Cards found={found} />
       </div>
     </>
   );

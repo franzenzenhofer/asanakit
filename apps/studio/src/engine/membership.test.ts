@@ -49,6 +49,14 @@ it('one variation in three sheets, twice in one, is found at every step, also af
   expect((await showingOf(moved, renamed))?.version).toBe('other');
 });
 
+it('a step says its numbers as they are printed: one on both sides has two, and the next section counts on', async () => {
+  const text = (await daySheet('tuesday', ['pose: vrksasana, side: both', STANCE, 'pose: vrksasana, side: both'])).replace(
+    `      - { ${STANCE} }\n`, `      - { ${STANCE} }\n  - name: Two\n    steps:\n`);
+  const numbersOf = async (id: string): Promise<unknown> => (await showingOf({ text }, { id, hash: tree.hash }))?.steps.map(({ numbers, place }) => [place.section, numbers]);
+  expect(await numbersOf('vrksasana')).toEqual([[0, [1, 2]], [1, [4, 5]]]);
+  expect(await numbersOf('stance-k7q2m')).toEqual([[0, [3]]]);
+});
+
 describe('what nobody can answer', () => {
   it('is an error with the name of what is wrong: no sheet, and a variation without its base', async () => {
     await expect(showingOf({ text: TREE }, { id: 'tree', hash: tree.hash })).rejects.toThrow('"tree" is no sheet');

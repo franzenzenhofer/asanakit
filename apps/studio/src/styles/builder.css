@@ -492,3 +492,9 @@ main:has(.builder) {
   }
 
 }
+
+/* What goes to another section. */
+.picked-asana {
+  margin: 0 0 var(--s4);
+  font: var(--label);
+}

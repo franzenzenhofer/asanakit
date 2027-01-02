@@ -1,0 +1,57 @@
+/* Save: the button, and the list "Save to". */
+.save-button {
+  display: grid;
+  min-height: var(--control);
+}
+
+.save-button .button-label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* Green is a tick. */
+.save-button .button-secondary .icon {
+  color: var(--green);
+}
+
+/* The figure stands on the ground beside its name. */
+.save-asana {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 0 var(--s4);
+  margin-bottom: var(--s4);
+}
+
+.save-asana > .ground {
+  grid-column: 1 / -1;
+}
+
+.save-asana h3 {
+  margin: var(--flat);
+  font: var(--name);
+}
+
+.save-asana p {
+  margin: var(--flat) var(--flat) var(--s2);
+  font: var(--label);
+}
+
+.save-asana .asana-sanskrit {
+  font: var(--sanskrit);
+}
+
+.save-sheets {
+  display: grid;
+  gap: var(--s2);
+}
+
+.save-steps > p {
+  margin: var(--flat);
+}
+
+/* Each step stands under the name of its sheet, as far in as the names of the others are. */
+.save-steps > .check-row {
+  margin-left: calc(var(--well) + var(--s2));
+}

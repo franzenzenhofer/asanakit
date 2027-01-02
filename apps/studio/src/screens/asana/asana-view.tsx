@@ -11,12 +11,13 @@ import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
 import { relatedOf, useOwnAsanas } from '../library/own-asanas.js';
 import { NewerNotice } from '../origin/newer-notice.js';
+import { useSaving } from '../save/use-saving.js';
 import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { useStored } from '../use-stored.js';
 import { AsanaCommands } from './asana-commands.js';
 import { AsanaDialog, type AsanaRoute } from './asana-dialog.js';
 import { AsanaHead } from './asana-head.js';
-import { Reading, Stage } from './asana-parts.js';
+import { Stage, Words } from './asana-parts.js';
 import { inStyle, openAsana, type OpenAsana } from './open-asana.js';
 import { SheetsOffer } from './sheets-offer.js';
 import { Variations } from './variations.js';
@@ -43,9 +44,9 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
   const { answer, retry } = useStored(useCallback((store: ObjectStore) => store.read('pose', id), [id]));
   const { asanas, isClosed, retry: retryOwn } = useOwnAsanas();
   const asana = useShownAsana(id, answer);
-  const isWide = useWide();
+  const [isWide, saving] = [useWide(), useSaving(id)];
   const [look, setLook] = useState<Look>({});
-  const commands = asana && <AsanaCommands id={id} asana={asana} look={look} />;
+  const commands = asana && <AsanaCommands id={id} saving={saving} />;
   const title = asana?.view.pose.name ?? pageOf({ page: 'asana', id }).title;
   useEffect(() => nameWindow(page === 'asana' ? title : `${pageOf(route).title} ${title}`), [title, page]);
   return (
@@ -56,15 +57,14 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
       {asana !== undefined && (
         <div class="asana-parts">
           <Stage asana={asana} look={look} setLook={setLook} isWide={isWide} />
-          <Reading pose={asana.view.pose} />
-          {isWide && commands}
+          <Words pose={asana.view.pose}>{isWide && commands}</Words>
           <Variations asanas={variationsOf(id, relatedOf(asanas))} />
         </div>
       )}
       {asana !== undefined && isClosed && <MessagePlace message={{ text: OWN_CLOSED, tone: 'error', actions: [{ label: 'Retry', run: retryOwn }] }} />}
       {!isWide && commands}
       {asana === undefined && answer !== undefined && <Closed answer={answer} onRetry={retry} />}
-      {asana !== undefined && <AsanaDialog route={route} asana={asana} look={look} />}
+      {asana !== undefined && <AsanaDialog route={route} asana={asana} look={look} saving={saving} />}
     </div>
   );
 };

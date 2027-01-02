@@ -297,15 +297,15 @@ Shared rules: text at least 16px, touch targets at least 44px, light background 
 ### 6.1 Library
 - **Purpose:** find an asana in seconds. The ready-made sheets stand on Home, as series.
 - **On it:** search field, chips for family (Standing, Seated, Twist, ...) and level (1 to 5), grid of figures with English and Sanskrit name. Two columns on a phone, five or six on a laptop. Own asanas that match appear first, marked "Mine".
-- **Actions:** open; long press or the "+" on a card to add it to a sheet.
+- **Actions:** open.
 - **Empty state:** "Nothing called 'xyz'." with the three closest names and "Clear filters".
 
 ### 6.2 Asana view
 - **Purpose:** understand one asana.
 - **On it:** large figure; angle chips (Front, Back, Left, Right, 3/4, Top); a 2D / 3D switch, where 3D is orbited with a finger; names, breath, gaze, cues; "Variations" as a row of small figures; the origin line if it is a copy.
-- **Actions:** **Edit**, Add to sheet, Share, Export.
+- **Actions:** **Save**, Edit, Share, Export. One tap on Save puts it into the sheet General, and the button says Saved. Then it opens the list "Save to" with a tick for every sheet, see [save.md](save.md).
 - **Empty state:** an unknown id shows "This asana is not on this device" with Import and Library.
-- The angle found in 3D carries over to 2D and to "Add to sheet".
+- The angle found in 3D carries over to 2D. It is a way to look, so Save does not take it along.
 
 ### 6.3 Asana editor
 **Purpose:** change a posture without knowing joint angles. Three layers, each complete in itself. The first opens by default, so a hand can be pulled without a tap before it.

@@ -1,4 +1,4 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { anglesFor, lookFrom, turnedTo, type Look } from '../../engine/angles.js';
 import { Figure } from '../../ui/figure.js';
@@ -48,7 +48,7 @@ const ReadingPart = ({ part: { title, lines } }: { readonly part: Part }): JSX.E
 );
 
 /** Facts and cues. What the asana does not say has no place here. */
-export const Reading = ({ pose }: { readonly pose: OpenAsana['view']['pose'] }): JSX.Element => {
+const Reading = ({ pose }: { readonly pose: OpenAsana['view']['pose'] }): JSX.Element => {
   const [kind, practice] = [kindWords(pose), practiceLine(pose)];
   return (
     <section class="asana-reading" aria-label="How to do it">
@@ -59,3 +59,16 @@ export const Reading = ({ pose }: { readonly pose: OpenAsana['view']['pose'] }):
     </section>
   );
 };
+
+interface WordsProps {
+  readonly pose: OpenAsana['view']['pose'];
+  /** What stands below the words where there is room beside the figure. */
+  readonly children: ComponentChildren;
+}
+
+export const Words = ({ pose, children }: WordsProps): JSX.Element => (
+  <div class="asana-words">
+    <Reading pose={pose} />
+    {children}
+  </div>
+);

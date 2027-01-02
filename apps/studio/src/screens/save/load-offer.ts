@@ -1,0 +1,49 @@
+/** What the store says about an asana that can be saved: which sheets there are, and where it is already. */
+import { libraryPose } from '../../engine/library.js';
+import { generalSheet, isGeneral } from '../../remix/general.js';
+import { ofLibrary, ofSource, saveList, type Savable, type SaveList, type Target } from '../../remix/save-list.js';
+import { StoreError, type StoreFault } from '../../store/faults.js';
+import { answerFrom } from '../../store/follow.js';
+import type { ObjectStore } from '../../store/objects.js';
+import { lastOpenedFirst, openedTimes } from '../../store/recent.js';
+import type { StoredObject } from '../../store/record.js';
+import { currentSettings } from '../../store/settings.js';
+
+export interface Offer {
+  readonly list: SaveList;
+  /** Why no sheet can be made. Those that are there can still be chosen. */
+  readonly refused?: StoreFault;
+}
+
+/** An own asana goes before one of the Library, as on its page. */
+const savableOf = async (objects: readonly StoredObject[], id: string): Promise<Savable> => {
+  const stored = objects.find((object) => object.kind === 'pose' && object.id === id);
+  if (stored !== undefined) return ofSource(stored, { origin: stored.origin, stored });
+  const bundled = libraryPose(id);
+  if (bundled === undefined) throw new StoreError({ code: 'gone', object: { kind: 'pose', id } });
+  return ofLibrary(bundled);
+};
+
+interface General {
+  readonly general: readonly Target[];
+  readonly refused?: StoreFault;
+}
+
+/** The first Save into it makes it, with the settings of the teacher. */
+const generalOf = async (own: readonly StoredObject[]): Promise<General> => {
+  const kept = own.find(isGeneral);
+  if (kept !== undefined) return { general: [kept] };
+  const settings = await answerFrom(currentSettings);
+  if ('value' in settings) return { general: [generalSheet(settings.value)] };
+  if (settings.fault.code !== 'settings-refused') throw new StoreError(settings.fault);
+  return { general: [], refused: settings.fault };
+};
+
+/** General first, then the own sheets, the one that was opened last before the others. */
+export const loadOffer = async (store: ObjectStore, id: string): Promise<Offer> => {
+  const [{ objects }, times] = await Promise.all([store.list(), openedTimes()]);
+  const own = objects.filter(({ kind, origin }) => kind === 'sheet' && origin === 'made-here');
+  const { general, ...refused } = await generalOf(own);
+  const others = lastOpenedFirst(own.filter((sheet) => !isGeneral(sheet)), times);
+  return { list: await saveList(await savableOf(objects, id), [...general, ...others]), ...refused };
+};

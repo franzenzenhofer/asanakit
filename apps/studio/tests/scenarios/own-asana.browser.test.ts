@@ -34,7 +34,7 @@ scenario('d', 'an asana of the Library is made their own with one pull', async (
   expect(await teacher.page.getByText(FIRST_CHANGE).count()).toBe(0);
   await teacher.picture('02-pulled');
   await teacher.press('Done');
-  await teacher.page.getByRole('button', { name: 'Add to sheet' }).waitFor();
+  await teacher.page.getByRole('button', { name: 'Save', exact: true }).waitFor();
   await teacher.sees(MINE);
   expect(await figure(teacher)).not.toBe(original);
   expect(teacher.taps, 'Asanas, open, Edit, pull, Done').toBe(5);

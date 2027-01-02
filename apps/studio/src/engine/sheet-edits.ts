@@ -1,7 +1,7 @@
 /** What a teacher does to a sheet, as edits for its session. */
 import {
   addSection, addStep, completePose, applyVariation, isVariation, parsePose, placePoseEntry, swapPose,
-  type CameraInput, type ContentHash, type PoseEntryInput, type PoseSpec, type SheetSpecInput, type StepPlace,
+  type ContentHash, type PoseEntryInput, type PoseSpec, type SheetSpecInput, type StepPlace,
 } from '@franzenzenhofer/asanakit-engine';
 import { checkedDrawn } from './documents.js';
 import type { HashedPose } from './library.js';
@@ -43,8 +43,6 @@ interface Incoming {
 export interface Addition extends Incoming {
   /** The index of the section. */
   readonly section: number;
-  /** From where it was seen when it was picked, if that is not from where the asana itself is seen. */
-  readonly camera?: CameraInput;
 }
 
 /** What the entries of the sheet and the new one are read with. */
@@ -55,11 +53,11 @@ const atHandFor = ({ asana, bases }: Incoming): readonly PoseSpec[] =>
  * Puts an asana at the end of a section. One that has a left and a right is practised on both sides, because that is how it
  * is taught, and whoever wants one side alone says so at the step. How long it is held nobody has said yet.
  */
-export const addAsana = async (sheet: SheetSpecInput, { section, asana, bases, camera }: Addition): Promise<SheetSpecInput> => {
+export const addAsana = async (sheet: SheetSpecInput, { section, asana, bases }: Addition): Promise<SheetSpecInput> => {
   const placed = await placePoseEntry(sheet, asana.entry, atHandFor({ asana, bases }));
   const ready = (sheet.sections ?? []).length === 0 ? addSection(placed.sheet, FIRST_SECTION) : placed.sheet;
   return addStep(ready, section, {
-    pose: placed.id, ...(asana.pose.shows === undefined ? {} : { side: 'both' }), ...(camera === undefined ? {} : { camera }),
+    pose: placed.id, ...(asana.pose.shows === undefined ? {} : { side: 'both' }),
   });
 };
 

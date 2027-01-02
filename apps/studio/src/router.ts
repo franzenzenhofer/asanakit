@@ -26,6 +26,7 @@ const OBJECT_PAGES = {
   'asana-versions': { path: 'asana/:id/versions', title: 'Earlier versions', place: 'home' },
   'asana-review': { path: 'asana/:id/review', title: 'Newer drawing', place: 'home' },
   'asana-other': { path: 'asana/:id/other-drawing', title: 'Asana', place: 'asanas' },
+  'asana-save': { path: 'asana/:id/save', title: 'Save to', place: 'asanas' },
   'asana-share': { path: 'asana/:id/share', title: 'Share', place: 'asanas' },
   'asana-export': { path: 'asana/:id/export', title: 'Export', place: 'asanas' },
   sheet: { path: 'sheet/:id', title: 'Sheet', place: 'asanas' },

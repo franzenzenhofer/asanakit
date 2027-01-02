@@ -31,7 +31,8 @@ const ASANA: States = [
     reach: async () => { await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await turnTo3d(); await button('Retry').waitFor(); },
   },
   { name: 'with a newer drawing', reach: async () => { await addPlough(); await open('#/asana/plough'); await button('Review').waitFor(); } },
-  { name: 'after it went into a sheet', reach: async () => { await openAsana(WARRIOR); await button('Add to sheet').click(); await button('New sheet').click(); await button('Undo').waitFor(); } },
+  { name: 'after it was saved', reach: async () => { await openAsana(WARRIOR); await button('Save').click(); await button('Other sheets').waitFor(); } },
+  { name: 'that is saved', reach: async () => { await addFlow(); await openAsana('#/asana/vrksasana'); await button('Saved').waitFor(); } },
   { name: 'that is not here', reach: async () => { await open('#/asana/nobody'); await shows('This asana is not on this device.'); } },
   { name: 'that is damaged', reach: async () => { await damage(await addShort()); await open('#/asana/short'); await said('Studio cannot read the asana'); } },
 ];
@@ -49,6 +50,10 @@ figure:`));
 const ASANA_PAGES = {
   asana: ASANA,
   'asana-other': [{ name: 'the one that the Library has now', reach: async () => { await openAsana('#/asana/halasana/other-drawing'); } }],
+  'asana-save': [
+    { name: 'of the Library', reach: async () => { await addFlow(); await open('#/asana/vrksasana/save'); await page.getByRole('checkbox', { name: 'Tuesday beginners' }).waitFor(); } },
+    { name: 'of my own', reach: async () => { await addShort(); await open('#/asana/short/save'); await page.getByRole('checkbox', { name: 'General' }).waitFor(); } },
+  ],
   'asana-share': [
     { name: 'of the Library', reach: async () => { await open(`${WARRIOR}/share`); await shows('What is included'); } },
     { name: 'of my own', reach: async () => { await addShort(); await open('#/asana/short/share'); await shows('What is included'); } },

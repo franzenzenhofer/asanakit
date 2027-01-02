@@ -55,6 +55,8 @@ export interface SaveRow {
   /** What is printed at the step. */
   readonly name?: string;
   readonly places: readonly StepPlace[];
+  /** Of these steps, as they are printed. */
+  readonly numbers: readonly number[];
   /** Whether a note of the teacher stands there. */
   readonly hasNote: boolean;
 }
@@ -83,11 +85,11 @@ const headOf = (target: Target): Omit<SaveSheet, 'rows'> => {
 };
 
 const rowsFor = (sheet: string, { id, steps }: Showing, does: 'shows' | 'replaces'): readonly SaveRow[] =>
-  steps.map(({ place, name, hasNote }, index) => ({ key: `${sheet} ${id} ${index}`, does, pose: id, name, places: [place], hasNote }));
+  steps.map(({ place, numbers, name, hasNote }, index) => ({ key: `${sheet} ${id} ${index}`, does, pose: id, name, places: [place], numbers, hasNote }));
 
 /** A sheet has a drawing of the Library once, so an older one gets newer at all its steps or at none. */
 const inOneRow = (rows: readonly SaveRow[]): readonly SaveRow[] =>
-  rows.slice(0, 1).map((row) => ({ ...row, places: rows.flatMap(({ places }) => places), hasNote: rows.some(({ hasNote }) => hasNote) }));
+  rows.slice(0, 1).map((row) => ({ ...row, places: rows.flatMap(({ places }) => places), numbers: rows.flatMap(({ numbers }) => numbers), hasNote: rows.some(({ hasNote }) => hasNote) }));
 
 const findOriginal = async (source: Source, { asana: { hash }, originals }: Savable): Promise<Showing | undefined> => {
   for (const id of originals) {
@@ -104,7 +106,7 @@ const rowsOf = async (sheet: string, source: Source, savable: Savable): Promise<
   if (itself !== undefined) return savable.keeps === undefined ? inOneRow(rowsFor(sheet, itself, 'replaces')) : rowsFor(sheet, itself, 'replaces');
   const original = await findOriginal(source, savable);
   if (original !== undefined) return rowsFor(sheet, original, 'replaces');
-  return [{ key: `${sheet} +`, does: 'adds', places: [], hasNote: false }];
+  return [{ key: `${sheet} +`, does: 'adds', places: [], numbers: [], hasNote: false }];
 };
 
 /** The sheets keep their order. */

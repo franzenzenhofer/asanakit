@@ -40,6 +40,8 @@ const entryHash = (entry: PoseEntryInput, sheet: Sheet, { bases = [] }: Source):
 /** A step that shows an asana, with what somebody has to know before it shows another one or goes. */
 export interface ShowingStep {
   readonly place: StepPlace;
+  /** As they are printed. A step on both sides has two. */
+  readonly numbers: readonly number[];
   /** What is printed there. */
   readonly name: string;
   readonly hasNote: boolean;
@@ -60,8 +62,12 @@ export const showingOf = async (source: Source, { id, hash }: ExactAsana): Promi
   const sheet = sheetIn(source);
   const entry = sheet.poses.find((one) => one.id === id);
   if (entry === undefined) return undefined;
-  const steps = sheet.sections.flatMap((section, index) => section.steps.flatMap(({ pose, label, note }, step): readonly ShowingStep[] =>
-    (pose === id ? [{ place: { section: index, step }, name: label ?? nameOf(entry), hasNote: note !== undefined && note !== '' }] : [])));
+  let printed = 0;
+  const steps = sheet.sections.flatMap((section, index) => section.steps.flatMap(({ pose, side, label, note }, step): readonly ShowingStep[] => {
+    const numbers = side === 'both' ? [printed + 1, printed + 2] : [printed + 1];
+    printed += numbers.length;
+    return pose === id ? [{ place: { section: index, step }, numbers, name: label ?? nameOf(entry), hasNote: note !== undefined && note !== '' }] : [];
+  }));
   if (steps.length === 0) return undefined;
   return { id, version: await entryHash(entry, sheet, source) === hash ? 'exact' : 'other', steps };
 };

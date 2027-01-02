@@ -1,11 +1,6 @@
 /** Sentences about what a change of an asana inside a sheet touches. */
 
-/** The numbers of steps, as they are printed: "step 2", "steps 2, 8 and 14". */
-const stepsWords = (numbers: readonly number[]): string => {
-  const inOrder = [...numbers].sort((one, other) => one - other);
-  const last = inOrder.pop();
-  return inOrder.length === 0 ? `step ${last}` : `steps ${inOrder.join(', ')} and ${last}`;
-};
+import { stepsWords } from '../words.js';
 
 interface Touched {
   /** The numbers of the steps that show the changed asana. */

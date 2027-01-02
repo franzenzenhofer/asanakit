@@ -37,8 +37,8 @@ const Buttons = (): JSX.Element => {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <Button kind="primary" onClick={nothing}>Edit</Button>
-      <Button onClick={nothing}>Add to sheet</Button>
+      <Button kind="primary" onClick={nothing}>Save</Button>
+      <Button onClick={nothing}>Edit</Button>
       <Button kind="quiet" onClick={nothing}>Undo</Button>
       <Button kind="quiet" atLimit onClick={nothing}>Redo</Button>
       <Button kind="destructive" onClick={nothing}>Take out</Button>
@@ -47,7 +47,7 @@ const Buttons = (): JSX.Element => {
       <Button kind="primary" onClick={nothing} disabled>Print</Button>
       <Button onClick={() => setBusy(!busy)} busy={busy} busyLabel="Preparing PDF">PDF</Button>
       <Button kind="primary" onClick={nothing} busy busyLabel="Preparing PDF">PDF</Button>
-      <IconButton icon="plus" label="Add Warrior II to a sheet" onClick={nothing} />
+      <IconButton icon="plus" label="Add Warrior II" onClick={nothing} />
       <IconButton icon="minus" label="Less" onClick={nothing} atLimit />
       <Icon name="grip" />
     </>

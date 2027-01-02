@@ -22,6 +22,13 @@ export const OWNER_WORDS = { 'made-here': 'Mine', received: 'Shared with you' } 
 /** For a list of any length: "3 sheets", "1 asana". */
 export const countWords = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 
+/** The numbers of steps, as they are printed: "step 2", "steps 2, 8 and 14". */
+export const stepsWords = (numbers: readonly number[]): string => {
+  const inOrder = [...numbers].sort((one, other) => one - other);
+  const last = inOrder.pop();
+  return inOrder.length === 0 ? `step ${last}` : `steps ${inOrder.join(', ')} and ${last}`;
+};
+
 type Sentences = { readonly [Code in StoreFault['code']]: (fault: Extract<StoreFault, { readonly code: Code }>) => string };
 
 const SENTENCES: Sentences = {

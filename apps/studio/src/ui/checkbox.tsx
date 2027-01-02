@@ -3,13 +3,15 @@ import { Icon } from './icon.js';
 
 interface CheckboxProps {
   readonly label: string;
+  /** A second line, for what the label does not say. */
+  readonly note?: string | undefined;
   /** `mixed` stands for a group of which only some are checked. A toggle checks them all. */
   readonly checked: boolean | 'mixed';
   readonly onToggle: () => void;
   readonly disabled?: boolean;
 }
 
-export const Checkbox = ({ label, checked, onToggle, disabled = false }: CheckboxProps): JSX.Element => (
+export const Checkbox = ({ label, note, checked, onToggle, disabled = false }: CheckboxProps): JSX.Element => (
   <label class="check-row">
     <span class="check">
       <input
@@ -22,6 +24,6 @@ export const Checkbox = ({ label, checked, onToggle, disabled = false }: Checkbo
       />
       <Icon name={checked === 'mixed' ? 'minus' : 'check'} />
     </span>
-    {label}
+    {note === undefined ? label : <span class="radio-text">{label}<span class="radio-note">{note}</span></span>}
   </label>
 );

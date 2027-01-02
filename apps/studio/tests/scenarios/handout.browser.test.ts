@@ -23,25 +23,20 @@ const makeStance = async (teacher: Teacher, name: string, by: number): Promise<v
   await teacher.write('Name of this asana', name);
   await teacher.picture(`name-${name.replace(' ', '-')}`);
   await teacher.press('Done');
-  await teacher.page.getByRole('button', { name: 'Add to sheet' }).waitFor();
+  await teacher.page.getByRole('button', { name: 'Save', exact: true }).waitFor();
   await teacher.sees(name);
-  // The handout shows Warrior II. That is said, and nothing changes in it.
-  await teacher.reads('1 sheet shows the original of this asana.');
   await teacher.picture(`done-${name.replace(' ', '-')}`);
 };
 
 const HANDOUT = 'Three stances';
 
-const addView = async (teacher: Teacher, angle: string, sheet: string): Promise<void> => {
-  await teacher.pick('Seen from', angle);
-  await teacher.press('Add to sheet');
-  await teacher.press(sheet);
-  await teacher.reads(new RegExp(` is in '${sheet}'`));
-};
-
-const addTwoViews = async (teacher: Teacher): Promise<void> => {
-  await addView(teacher, 'Front', HANDOUT);
-  await addView(teacher, 'Top', HANDOUT);
+/** The step again, seen from above. */
+const addTopView = async (teacher: Teacher, name: string): Promise<void> => {
+  await teacher.openStep(new RegExp(`${name}$`));
+  await teacher.tap(teacher.page.locator('.step-details summary'));
+  await teacher.press('Duplicate');
+  await teacher.reads(`There is a second '${name}' right after the first.`);
+  await teacher.choose('Seen from', 'Top');
 };
 
 /** Scenario C of the concept. */
@@ -51,31 +46,22 @@ scenario('c', 'one asana in three stances becomes a handout', async (arrive) => 
   await teacher.goTo('Asanas');
   await openWarrior(teacher);
   await teacher.picture('01-warrior');
-  await teacher.press('Add to sheet');
-  await teacher.picture('02-add-to-sheet');
-  await teacher.press('Close');
-  await addView(teacher, 'Front', 'New sheet');
-  await teacher.picture('03-added');
-  await teacher.press('Open');
-  await teacher.press('Rename');
+  await makeStance(teacher, 'short stance', 25);
+  await teacher.picture('02-short-stance');
+  await makeStance(teacher, 'long stance', -20);
+  await teacher.goTo('Home');
+  await teacher.press('New sheet');
   await teacher.write('Name of this sheet', HANDOUT);
   await teacher.page.keyboard.press('Enter');
   await teacher.sees(HANDOUT);
-  await openWarrior(teacher);
-  await addView(teacher, 'Top', HANDOUT);
-  await makeStance(teacher, 'short stance', 25);
-  await teacher.picture('04-short-stance');
-  await addTwoViews(teacher);
-  await makeStance(teacher, 'long stance', -20);
-  await addTwoViews(teacher);
-  await teacher.press('Open');
-  await teacher.sees(HANDOUT);
-  await teacher.picture('05-sheet');
+  await teacher.addAsanas(WARRIOR, 'short stance', 'long stance');
+  for (const name of [WARRIOR, 'short stance', 'long stance']) await addTopView(teacher, name);
+  await teacher.picture('03-sheet');
   await teacher.press('Preview');
   await teacher.sees('Print preview');
   await teacher.pick('Fit to', 'One page');
   await expect.poll(() => teacher.page.locator('.paper').count()).toBe(1);
-  await teacher.picture('06-page');
+  await teacher.picture('04-page');
 
   const file = await teacher.save('PDF');
   expect(file.name).toBe('Three stances.pdf');

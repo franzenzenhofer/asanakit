@@ -12,12 +12,6 @@ const openLibrary = async (): Promise<void> => {
   await drawn('.index-card');
 };
 
-const askWhereTo = async (): Promise<void> => {
-  await openLibrary();
-  await page.getByRole('button', { name: /^Add .* to a sheet$/ }).first().click();
-  await dialog().getByRole('button', { name: 'New sheet' }).waitFor();
-};
-
 const refuseSettings = (): Promise<unknown> => askDatabase(other, 'put', { style: 'ink', paper: 'letter', startSide: 'left' }, 'settings');
 
 const LIBRARY: States = [
@@ -32,8 +26,6 @@ const LIBRARY: States = [
     name: 'a search while one of mine is damaged',
     reach: async () => { await damage(await addShort()); await openLibrary(); await search('tree'); await said('One of your own asanas is damaged'); },
   },
-  { name: 'the question to which sheet an asana goes', reach: async () => { await addFlow(); await askWhereTo(); await row('Tuesday beginners').waitFor(); } },
-  { name: 'an asana that went into a new sheet', reach: async () => { await askWhereTo(); await button('New sheet').click(); await button('Undo').waitFor(); } },
   { name: 'settings that Studio cannot use', reach: async () => { await refuseSettings(); await open('#/asanas'); await button('Open Settings').waitFor(); } },
   {
     name: 'without its typeface',

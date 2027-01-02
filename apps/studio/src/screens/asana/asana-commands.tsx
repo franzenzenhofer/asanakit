@@ -1,29 +1,20 @@
 import type { JSX } from 'preact';
-import { movedCamera, type Look } from '../../engine/angles.js';
 import { Button } from '../../ui/button.js';
-import { useAddToSheet } from '../add-to-sheet/use-add-to-sheet.js';
-import { EditButton } from '../work/edit-button.js';
-import type { OpenAsana } from './open-asana.js';
+import { MessagePlace } from '../../ui/message.js';
+import { SaveButton } from '../save/save-button.js';
+import type { Saving } from '../save/use-saving.js';
+import { edit } from '../work/way.js';
 
 interface AsanaCommandsProps {
   readonly id: string;
-  readonly asana: OpenAsana;
-  /** From where it is seen, which goes along into a sheet. */
-  readonly look: Look;
+  readonly saving: Saving;
 }
 
-/** Every asana can be changed, and go into a sheet. */
-export const AsanaCommands = ({ id, asana: { view, pick }, look }: AsanaCommandsProps): JSX.Element => {
-  const { ask, part } = useAddToSheet();
-  const addToSheet = (): void => {
-    const camera = movedCamera(view.pose.camera, look);
-    ask({ asana: pick, ...(camera === undefined ? {} : { camera }) });
-  };
-  return (
-    <div class="asana-commands">
-      <EditButton kind="pose" id={id} />
-      <Button onClick={addToSheet}>Add to sheet</Button>
-      {part}
-    </div>
-  );
-};
+/** Every asana can be saved and changed. How the last Save ended stands with them, so it is in view with its Undo. */
+export const AsanaCommands = ({ id, saving }: AsanaCommandsProps): JSX.Element => (
+  <div class="asana-commands">
+    <MessagePlace message={saving.message} onDismiss={saving.dismiss} />
+    <SaveButton {...saving} />
+    <Button onClick={() => edit({ kind: 'pose', id })}>Edit</Button>
+  </div>
+);

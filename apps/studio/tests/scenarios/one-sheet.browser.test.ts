@@ -17,9 +17,9 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   await teacher.search('triangle');
   await teacher.press(/Extended Triangle/, 'link');
   await teacher.sees('Extended Triangle');
-  await teacher.press('Add to sheet');
-  await teacher.press('New sheet');
-  await teacher.reads(/Extended Triangle is in 'New sheet'/);
+  await teacher.press('Save');
+  await teacher.reads('Saved to General.');
+  await (await teacher.find('button', 'Saved')).waitFor();
   await teacher.goTo('Home');
   await teacher.picture('02-home');
   await teacher.press(new RegExp(FLOW), 'link');
@@ -73,8 +73,8 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   await teacher.open();
   await teacher.goTo('Home');
   await teacher.picture('13-home');
-  await teacher.press('New sheet', 'link');
-  expect(await teacher.figuresOf('New sheet')).toContain('Extended Triangle');
+  await teacher.press('General', 'link');
+  expect(await teacher.figuresOf('General')).toContain('Extended Triangle');
   await teacher.picture('14-other-sheet');
   await teacher.goTo('Home');
   await teacher.tap(teacher.page.locator('.series').getByRole('link', { name: FLOW }));

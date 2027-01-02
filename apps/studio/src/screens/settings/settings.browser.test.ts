@@ -168,16 +168,17 @@ describe('settings that this Studio cannot use', () => {
     await button('New sheet').first().click();
     await page.locator('.home .message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
     expect(await store.refs()).toEqual([]);
-    const added = page.locator('.added-place .message');
+    const told = page.locator('.asana-commands .message');
     await go('#/asana/savasana');
-    await button('Add to sheet').click();
-    await page.getByRole('dialog').getByRole('button', { name: 'New sheet' }).click();
-    await added.getByText("this Studio has no figure style 'ink'").waitFor();
+    await button('Save').click();
+    await told.getByText("this Studio has no figure style 'ink'").waitFor();
     expect(await store.refs()).toEqual([]);
-    await store.change([{ do: 'add', ...mine(OWN_STYLE) }]);
-    await button('Add to sheet').click();
-    await page.getByRole('dialog').getByRole('button', { name: /^Solid/ }).click();
-    await added.getByText("in 'Solid'").waitFor();
+    await store.change([{ do: 'add', ...mine(OWN_STYLE.replace('pose: savasana', 'pose: tadasana').replace('id: savasana, name: Corpse', 'id: tadasana, name: Mountain')) }]);
+    await go('#/asana/savasana/save');
+    await page.getByRole('dialog').getByText('Nothing was made, because it needs your settings').waitFor();
+    await page.getByRole('checkbox', { name: 'Solid' }).check();
+    await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
+    await told.getByText('Saved to Solid.').waitFor();
   });
 
   it('make no picture of an asana, and its file needs none', async () => {

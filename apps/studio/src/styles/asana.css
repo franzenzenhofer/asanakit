@@ -147,10 +147,9 @@
 .asana-commands {
   position: sticky;
   bottom: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2) var(--s3);
   margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
   padding: var(--s3) var(--side) calc(var(--s3) + var(--safe));
   border-top: var(--edge);
@@ -162,23 +161,33 @@
   scroll-padding-bottom: calc(var(--safe) + var(--control) + var(--s6));
 }
 
-.asana-commands > :is(.message-place, .added-place) {
-  width: 100%;
+.asana-commands > .message-place {
+  grid-column: 1 / -1;
 }
 
-/* A part of the bar, which stays in view already. Beside the figure it is as narrow as on a phone. */
-.asana-commands > .added-place:has(.message) {
-  position: static;
-  border: none;
-}
-
-.asana-commands > .added-place .message > p {
-  flex-basis: 100%;
-}
-
-/* Without a message it is out of the row, which would give it a gap of its own. */
-.asana-commands > :is(.message-place, .added-place):not(:has(.message)) {
+/* Without a message it is out of the bar, which would give it a gap of its own. */
+.asana-commands > .message-place:not(:has(.message)) {
   position: absolute;
+}
+
+/* The commands look like links and stay in one line, also on a narrow phone. The sentence gives way and breaks. */
+.asana-commands .message {
+  padding-block: 0 var(--s2);
+}
+
+.asana-commands .message > p {
+  flex: 1 1 calc(var(--hit) * 1.6);
+}
+
+/* The cross stands at the edge of the page, and its hit area reaches beyond. */
+.asana-commands .message > .icon-button {
+  margin-right: calc(var(--s2) * -1);
+}
+
+.asana-commands .message > .button {
+  min-width: var(--hit);
+  padding-inline: var(--flat);
+  text-decoration: underline;
 }
 
 .asana-variations {
@@ -188,8 +197,6 @@
 @media (min-width: var(--bp-laptop)) {
   .asana-parts {
     grid-template-columns: minmax(0, 1fr) var(--tools);
-    /* The commands follow the reading, however high the figure is. */
-    grid-template-rows: auto minmax(0, 1fr);
     column-gap: var(--s6);
   }
 
@@ -197,7 +204,6 @@
   .asana-stage {
     display: flex;
     flex-wrap: wrap;
-    grid-row: span 2;
     align-content: start;
     column-gap: var(--s6);
   }
@@ -232,16 +238,11 @@
     height: clamp(var(--stage), calc(100dvh - var(--top) - var(--control) * 5.5), calc(var(--stage-wide) - var(--thumb)));
   }
 
+  /* They follow the words, and stay in the window where a message or long words would push them out of it. */
   .asana-commands {
-    position: static;
-    align-self: start;
-    margin: var(--flat);
-    padding: var(--flat);
+    margin: var(--s4) 0 0;
+    padding: var(--s2) 0 var(--s3);
     border: none;
-  }
-
-  :root:has(.asana-commands) {
-    scroll-padding-bottom: var(--flat);
   }
 
   .asana-variations {
