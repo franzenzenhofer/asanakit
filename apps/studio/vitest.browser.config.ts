@@ -1,12 +1,17 @@
 import { defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+/** The packages are taken from their source, never from a build that may be old. */
+const resolve = { conditions: ['asanakit-source', ...defaultServerConditions] };
+
 /**
  * The tests that need a browser: `npm run test:browser`. Vitest runs them in Node, and they drive Chromium through
  * Playwright, so that one test can hold several tabs, close the browser or limit its storage.
  */
 export default defineConfig({
-  ssr: { resolve: { conditions: ['asanakit-source', ...defaultServerConditions] } },
+  ssr: { resolve },
+  // Vitest loads the global setup, which builds the Studio, in an environment of its own.
+  environments: { __vitest__: { resolve } },
   test: {
     name: 'studio in a browser',
     include: ['src/**/*.browser.test.ts', 'tests/**/*.browser.test.ts'],
