@@ -229,5 +229,14 @@ const measuredIn = (parts: readonly BodyPart[], ctx: RenderContext): Precedence 
   };
 };
 
+/**
+ * Whoever looks at one edge knows only the pieces near it. The answer is remembered for the whole picture, so it has to be that for the whole
+ * parts, or the first edge that is looked at would decide for an arm, and a filled body would say something else.
+ */
+const ofWholeParts = (parts: readonly BodyPart[], precedence: Precedence): Precedence => {
+  const whole = new Map(parts.map((part) => [part.id, part]));
+  return (a, b) => precedence(whole.get(a.id) ?? a, whole.get(b.id) ?? b);
+};
+
 export const precedenceIn = (parts: readonly BodyPart[], ctx: RenderContext): Precedence =>
-  remembered(withTips(parts, remembered(measuredIn(parts, ctx))));
+  ofWholeParts(parts, remembered(withTips(parts, remembered(measuredIn(parts, ctx)))));

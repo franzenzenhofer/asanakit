@@ -62,7 +62,6 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'camatkarasana front forearmFlexorsL': 'the arm points at the camera',
   'virabhadrasana-b top gastrocnemiusL': 'the line of the shin leaves a sliver',
   'salamba-sarvangasana front trapezius': 'the spinal erectors work, and they are laid over it',
-  'urdhva-padmasana front trapezius': 'the spinal erectors work, and they are laid over it, and the neck is pressed to the floor',
 };
 
 describe.each(['own', 'front', 'back', 'left', 'right', 'top', 'three-quarter'] as const)('from %s', (view) => {

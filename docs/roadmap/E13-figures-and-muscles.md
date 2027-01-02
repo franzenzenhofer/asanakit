@@ -88,6 +88,8 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 ### E13-15 Lines that do not run together, and the neck
 - Goal: no blots where lines of Outline lie close (18), a clean neck at the head (12).
 - Files: `packages/engine/src/render/body/`.
+- Open: ardha-baddha-padmottanasana in Outline and Anatomy has a small beak in the line of the standing shin, where the left elbow comes near. The
+  line gives way there for 3.6 of its widths. A larger least gap in `crowd.ts` (4 for 3.2) repairs it and changes 53 of 904 pictures, which have to be looked at.
 - Depends on: E13-14. Size: M. Proof: as E13-02, at the size of a small figure too.
 
 ### E13-16 The hand-drawn line
@@ -104,6 +106,8 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 ### E13-18 One tone for one side
 - Goal: hip and shoulder in Solid keep their tone when the view changes (15), and so does the shade of the head (2).
 - Files: `packages/engine/src/render/body/`.
+- Open: salabhasana-a in Solid from the front has a white notch under the left arm. The piece of the left thigh that looks out behind the waist is
+  left out as a scrap, and the black trunk keeps no gap to it, so the paper shows. To draw the piece is no repair: it is a loose grey chip.
 - Depends on: E13-13. Size: S. Proof: as E13-02.
 
 ### E13-19 Hands and feet as long as in people

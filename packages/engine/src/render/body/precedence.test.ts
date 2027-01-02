@@ -34,6 +34,19 @@ describe('which of two parts is in front', () => {
     expect(lead(FOLDED, 'top', 'thighL', 'shinL')).toBeGreaterThan(0);
   });
 
+  test('whoever asks with some pieces of a part only is told about the whole part, and so is everybody after that', () => {
+    const { ctx } = sceneOf(STANDING, { camera: 'side', style: 'outline' });
+    const parts = bodyParts(ctx);
+    const [trunk, arm] = ['torso', 'forearmL'].map((id) => parts.find((part) => part.id === id)) as [BodyPart, BodyPart];
+    const answer = precedenceIn(parts, ctx)(trunk, arm);
+    expect(answer).toBeGreaterThan(0);
+    for (const piece of trunk.pieces) {
+      const precedence = precedenceIn(parts, ctx);
+      expect(precedence({ ...trunk, pieces: [piece] }, arm)).toBe(answer);
+      expect(precedence(trunk, arm)).toBe(answer);
+    }
+  });
+
   test('two parts that never lie over each other are equal', () => {
     expect(Math.abs(lead(STANDING, 'front', 'handL', 'footR'))).toBe(0);
   });

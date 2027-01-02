@@ -105,11 +105,12 @@ describe('the ends of the lines', () => {
    * From the top a hand goes under the thigh just where the thigh runs on into the trunk, and so has no line of its own.
    */
   const KNOWN: Partial<Record<View, readonly string[]>> = {
-    top: ['prasarita-padottanasana-b: handL ends at 542,436'],
+    top: ['prasarita-padottanasana-b: handL ends at'],
   };
 
   test.each(VIEWS)('lie on another line or in the crease of a joint, seen from %s', async (view) => {
-    expect(await faultsFrom(view, looseEnds)).toEqual(KNOWN[view] ?? []);
+    // Without the place, which moves with every change of a joint.
+    expect((await faultsFrom(view, looseEnds)).map((fault) => fault.replace(/ \d+,\d+$/, ''))).toEqual(KNOWN[view] ?? []);
   });
 
   test.each(VIEWS)('are not the two ends of a dot, seen from %s', async (view) => {
