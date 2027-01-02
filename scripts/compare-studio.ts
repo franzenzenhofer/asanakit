@@ -1,8 +1,9 @@
 /**
  * Whether the Studio of two commits looks the same, to the last pixel:
  *
- *   npm run pictures:compare -- main HEAD                 every state of the table of screens and every building block
- *   npm run pictures:compare -- main HEAD --workers 2     with fewer browsers side by side than the computer has cores
+ *   npm run compare -- main HEAD                 every state of the table of screens and every building block
+ *   npm run compare -- main HEAD --workers 2     with fewer browsers side by side than the computer has cores
+ *   npm run compare -- main HEAD --new "library, a new state, phone"     a picture that only one of them has, and may have
  *
  * Each commit is installed and built in a folder of its own, and goes through its own table of screens. States are compared by their
  * names. Nothing is stored but the pictures that differ, in `out/pictures`. It fails when there is one.
@@ -13,7 +14,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { findDifferences } from './pictures/differences.js';
+import { findDifferences } from './picture-differences.js';
 import { reportFailure, run, runQuietly } from './step.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -46,7 +47,12 @@ const takePictures = ({ commit, folder }: Side, workers: number): string => {
   return pictures;
 };
 
-const compareCommits = ([before, after]: readonly [string, string], workers: number): void => {
+interface Options {
+  readonly workers: number;
+  readonly known: readonly string[];
+}
+
+const compareCommits = ([before, after]: readonly [string, string], { workers, known }: Options): void => {
   const work = mkdtempSync(join(tmpdir(), 'asanakit-pictures-'));
   try {
     const [one, other] = [before, after].map((commit, i) => {
@@ -54,7 +60,7 @@ const compareCommits = ([before, after]: readonly [string, string], workers: num
       return takePictures({ commit, folder: join(work, String(i)) }, workers);
     }) as [string, string];
     rmSync(DIFFERENT, { recursive: true, force: true });
-    const found = findDifferences(one, other, DIFFERENT);
+    const found = findDifferences({ before: one, after: other, into: DIFFERENT, known });
     if (found.length === 0) console.log('No pixel is different.');
     else throw new Error(`${found.map(({ name, what }) => `${name}: ${what}`).join('\n')}\n\n${found.length} pictures are different. See ${DIFFERENT}.`);
   } finally {
@@ -63,11 +69,11 @@ const compareCommits = ([before, after]: readonly [string, string], workers: num
 };
 
 const main = (): void => {
-  const { values, positionals: [before, after, ...rest] } = parseArgs({ allowPositionals: true, options: { workers: { type: 'string' } } });
-  if (before === undefined || after === undefined || rest.length > 0) throw new Error('Name two commits: npm run pictures:compare -- main HEAD');
+  const { values, positionals: [before, after, ...rest] } = parseArgs({ allowPositionals: true, options: { workers: { type: 'string' }, new: { type: 'string', multiple: true } } });
+  if (before === undefined || after === undefined || rest.length > 0) throw new Error('Name two commits: npm run compare -- main HEAD');
   const workers = Number(values.workers ?? availableParallelism());
   if (!Number.isInteger(workers) || workers < 1) throw new Error(`"${values.workers}" is no number of workers.`);
-  compareCommits([commitOf(before), commitOf(after)], workers);
+  compareCommits([commitOf(before), commitOf(after)], { workers, known: values.new ?? [] });
 };
 
 try {

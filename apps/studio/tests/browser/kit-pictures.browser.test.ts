@@ -1,5 +1,5 @@
 /**
- * The building blocks without a figure look as they do in `pictures`, to the last pixel. Letters are drawn in another way on a Mac, so this
+ * The building blocks without a figure look as they do in `tests/pictures`, to the last pixel. Letters are drawn in another way on a Mac, so this
  * runs on Linux alone. After a change on purpose: `npm run kit:update` on Linux, and look at the pictures before they are committed.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
@@ -7,11 +7,14 @@ import { fileURLToPath } from 'node:url';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
-import { LAPTOP, openForEachTest, page, PHONE } from '../../tests/browser/builder-tab.js';
-import { blocksOn, openKit } from '../../tests/pictures/kit.js';
-import { pictureAtRest, STILL } from '../../tests/pictures/still.js';
+import { LAPTOP, openForEachTest, page, PHONE } from './builder-tab.js';
+import { blocksOn, openKit } from './pictures/kit.js';
+import { pictureAtRest, STILL } from './pictures/still.js';
 
-const PICTURES = new URL('pictures/', import.meta.url);
+const PICTURES = new URL('../pictures/', import.meta.url);
+
+/** All of them together. They are in git, and every change of a block adds one. */
+const MOST_KB = 300;
 
 /** How many pixels are different. Another size is a difference of all of them. */
 const differenceOf = (stored: Buffer, now: Buffer): number => {
@@ -43,6 +46,7 @@ describe.runIf(process.platform === 'linux')('the building blocks', () => {
       for (const [file, picture] of taken) await writeFile(new URL(file, PICTURES), picture);
     }
     expect((await readdir(fileURLToPath(PICTURES))).sort()).toEqual([...taken.keys()].sort());
+    expect([...taken.values()].reduce((sum, { length }) => sum + length, 0) / 1024, 'KB of pictures').toBeLessThan(MOST_KB);
     const different: Record<string, number> = {};
     for (const [file, picture] of taken) {
       const count = differenceOf(await readFile(new URL(file, PICTURES)), picture);

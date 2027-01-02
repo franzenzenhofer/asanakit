@@ -32,11 +32,28 @@ const compare = (before: Buffer, after: Buffer): Compared | undefined => {
   return { what: `${count} of ${one.width * one.height} pixels`, marked: PNG.sync.write(marked) };
 };
 
-/** Writes both pictures of each difference into the third folder, and a third one that marks the pixels. */
-export const findDifferences = (before: string, after: string, into: string): Difference[] => {
+interface Folders {
+  readonly before: string;
+  readonly after: string;
+  /** Gets both pictures of each difference, and a third one that marks the pixels. */
+  readonly into: string;
+  /** The names of pictures that only one side has, and may have alone. */
+  readonly known: readonly string[];
+}
+
+const assertAlone = (known: readonly string[], old: ReadonlySet<string>, now: ReadonlySet<string>): void => {
+  for (const name of known) {
+    const sides = [old, now].filter((files) => files.has(`${name}.png`)).length;
+    if (sides !== 1) throw new Error(`"${name}" is in ${sides === 0 ? 'none' : 'both'} of the two commits, so it cannot be given as a state that only one has.`);
+  }
+};
+
+export const findDifferences = ({ before, after, into, known }: Folders): Difference[] => {
   const [old, now] = [new Set(picturesIn(before)), new Set(picturesIn(after))];
+  assertAlone(known, old, now);
   return [...new Set([...old, ...now])].sort().flatMap((file) => {
     const name = file.slice(0, -'.png'.length);
+    if (known.includes(name)) return [];
     if (!now.has(file)) return [{ name, what: 'only before' }];
     if (!old.has(file)) return [{ name, what: 'only after' }];
     const [one, other] = [readFileSync(join(before, file)), readFileSync(join(after, file))];

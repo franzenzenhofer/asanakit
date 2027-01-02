@@ -1,6 +1,6 @@
 /** The page with every building block, in the build of the tests. */
 import type { Locator, Page } from 'playwright';
-import { secureStudio } from '../browser/studio.js';
+import { secureStudio } from '../studio.js';
 
 export const openKit = async (page: Page): Promise<void> => {
   await page.goto(`${secureStudio()}/kit/`);

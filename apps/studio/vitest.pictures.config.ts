@@ -3,10 +3,13 @@ import { defineConfig } from 'vitest/config';
 
 const resolve = { conditions: ['asanakit-source', ...defaultServerConditions] };
 
+// The browser takes its time zone from here, so a day begins at the same moment on every machine.
+process.env['TZ'] = 'Europe/Vienna';
+
 const shares = Number(process.env['PICTURE_SHARES'] ?? 1);
 
 /**
- * Takes the pictures that `npm run pictures:compare` compares. It is no test and belongs to no gate. The states are dealt out to
+ * Takes the pictures that `npm run compare` compares. It is no test and belongs to no gate. The states are dealt out to
  * several workers, each with a browser of its own.
  */
 export default defineConfig({
@@ -17,7 +20,7 @@ export default defineConfig({
       ssr: { resolve },
       test: {
         name: `share ${share + 1}`,
-        include: ['tests/pictures/take.pictures.ts'],
+        include: ['tests/browser/pictures/take.pictures.ts'],
         environment: 'node' as const,
         testTimeout: 60_000,
         hookTimeout: 60_000,

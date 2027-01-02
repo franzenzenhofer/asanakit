@@ -5,9 +5,9 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { inject, it } from 'vitest';
-import type { ScreenState } from '../browser/access/state.js';
-import { TABLE } from '../browser/access/table.js';
-import { LAPTOP, openForEachTest, page, PHONE } from '../browser/builder-tab.js';
+import type { ScreenState } from '../access/state.js';
+import { TABLE } from '../access/table.js';
+import { LAPTOP, openForEachTest, page, PHONE } from '../builder-tab.js';
 import { blocksOn, openKit } from './kit.js';
 import { pictureAtRest, showWhole, STILL } from './still.js';
 
@@ -22,7 +22,7 @@ const SIZES = { phone: PHONE, laptop: LAPTOP } as const;
 type Device = keyof typeof SIZES;
 
 const folder = process.env['PICTURES_TO'];
-if (folder === undefined) throw new Error('PICTURES_TO has to name a folder. `npm run pictures:compare` does that.');
+if (folder === undefined) throw new Error('PICTURES_TO has to name a folder. `npm run compare` does that.');
 
 /** Two states with one name would be one picture, so the second one is refused. */
 const keep = (name: string, picture: Buffer): Promise<void> => writeFile(join(folder, `${name.replace(/[^\w ,.'()-]/g, '_')}.png`), picture, { flag: 'wx' });
