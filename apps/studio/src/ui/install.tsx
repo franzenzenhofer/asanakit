@@ -7,7 +7,7 @@ import { Dialog } from './dialog.js';
 import { Icon } from './icon.js';
 
 /** Where somebody looks at what there is. Everywhere else a question would come between two steps of their work. */
-const PAGES_TO_LOOK_AT: ReadonlySet<Route['page']> = new Set(['asana', 'sheet', 'collection', 'home', 'asanas', 'import', 'receive']);
+const PAGES_TO_LOOK_AT: ReadonlySet<Route['page']> = new Set(['asana', 'sheet', 'collection', 'home', 'my-work', 'asanas', 'import', 'receive']);
 
 /** The two steps to the home screen, once, after the first own object was made in a tab on an iPhone or iPad. */
 export const Install = ({ route }: { readonly route: Route }): JSX.Element | null => {

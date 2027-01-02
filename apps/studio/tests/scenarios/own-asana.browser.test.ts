@@ -41,6 +41,7 @@ scenario('d', 'an asana of the Library is made their own with one pull', async (
   await teacher.picture('03-mine');
 
   await teacher.goTo('Home');
+  await teacher.press('Your asanas', 'link');
   await teacher.page.getByRole('link', { name: MINE }).waitFor();
   expect(await teacher.page.locator('.object-rows > li').count()).toBe(1);
   await teacher.goTo('Asanas');

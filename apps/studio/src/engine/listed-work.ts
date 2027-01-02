@@ -16,6 +16,8 @@ export interface ListedWork<Listed> extends SearchablePose {
   readonly baseId?: string | undefined;
   /** An asana, whole. A sheet and a collection have none: their cover has to be found. */
   readonly pose?: PoseSpec;
+  /** How many steps a sheet has. */
+  readonly steps?: number;
   /** What a collection holds. */
   readonly items?: readonly CollectionItem[];
 }
@@ -42,7 +44,8 @@ export const listWork = <Listed extends Source>(object: Listed): ListedWork<List
   const document = checkedDocument(object.text);
   if (document.kind === 'pose') return listAsana(object, document);
   const { name, derivedFrom } = document;
-  return { object, id: NO_ID, name, aliases: [], tags: [], ...(document.kind === 'collection' ? { items: document.items } : {}), ...fromOf(derivedFrom[0]) };
+  const held = document.kind === 'collection' ? { items: document.items } : { steps: document.sections.reduce((sum, { steps }) => sum + steps.length, 0) };
+  return { object, id: NO_ID, name, aliases: [], tags: [], ...held, ...fromOf(derivedFrom[0]) };
 };
 
 /** By the rules of the engine, for sheets too: accents and the usual spellings do not count. An empty query finds everything. */

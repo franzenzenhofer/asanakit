@@ -1,4 +1,4 @@
-/* The index of the Library: asanas as tiles, sheets as a row of small figures. */
+/* The index of the Library: asanas as tiles. */
 .library {
   display: grid;
   gap: var(--s4);
@@ -33,27 +33,23 @@
   list-style: none;
 }
 
-.index-card,
-.index-sheet {
+.index-card {
   display: grid;
   align-content: start;
   gap: var(--s1);
   height: 100%;
   color: var(--ink);
   font: var(--label);
+  text-align: center;
   text-decoration: none;
   transition: background-color var(--state-time) var(--ease);
-}
-
-.index-card {
-  text-align: center;
 }
 
 .index-card > .figure {
   order: -1;
 }
 
-:is(.index-card, .index-sheet):active {
+.index-card:active {
   background: var(--wash);
 }
 
@@ -66,16 +62,6 @@
 .index-sanskrit {
   color: var(--soft);
   font: var(--sanskrit);
-}
-
-.index-sheets {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.index-sample {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
 }
 
 .index-nothing {
@@ -101,9 +87,6 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .index-sheets {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: var(--bp-wide)) {
@@ -111,14 +94,10 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: var(--s6);
   }
-
-  .index-sheets {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: var(--bp-six)) {
-  .index:not(.index-sheets) {
+  .index {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }

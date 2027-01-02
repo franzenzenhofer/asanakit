@@ -1,0 +1,52 @@
+import type { DocumentKind } from '../../engine/documents.js';
+import { listWork } from '../../engine/listed-work.js';
+import type { FigureView } from '../../engine/render.js';
+import { formatRoute } from '../../router.js';
+import { lastBackup } from '../../store/backup.js';
+import { backupState, type BackupState } from '../../store/backup-age.js';
+import type { AsanaDraft } from '../../store/draft-record.js';
+import type { ObjectStore } from '../../store/objects.js';
+import { lastOpenedFirst, openedTimes } from '../../store/recent.js';
+import type { UnreadableObject } from '../../store/record.js';
+import type { Work } from '../my-work/cover.js';
+import { draftPageOf } from '../object-route.js';
+
+export interface ListedDraft {
+  readonly id: string;
+  readonly name: string;
+  readonly href: string;
+  /** The asana as it is now. */
+  readonly view: FigureView;
+}
+
+export interface HomeWork {
+  /** The sheets that were opened last. */
+  readonly sheets: readonly Work[];
+  /** All of them: nothing else leads to one. */
+  readonly drafts: readonly ListedDraft[];
+  /** What there is more of than stands here. */
+  readonly kinds: ReadonlySet<DocumentKind>;
+  readonly unreadable: readonly UnreadableObject[];
+  /** Missing when there is nothing that a backup could hold. */
+  readonly backup: BackupState | undefined;
+}
+
+const MOST_SHEETS = 3;
+
+const listDraft = ({ id, name, source, now }: AsanaDraft): ListedDraft => {
+  const { pose } = listWork(now);
+  if (pose === undefined) throw new Error(`the draft "${id}" is no asana`);
+  return { id, name, href: formatRoute(draftPageOf(source)), view: { pose, ground: 'page' } };
+};
+
+export const loadHome = async (store: ObjectStore): Promise<HomeWork> => {
+  const [{ objects, unreadable, drafts }, times, backedUp] = await Promise.all([store.work(), openedTimes(), lastBackup()]);
+  const isNothing = [objects, unreadable, drafts.drafts, drafts.unreadable].every(({ length }) => length === 0);
+  return {
+    sheets: lastOpenedFirst(objects.filter(({ kind }) => kind === 'sheet'), times).slice(0, MOST_SHEETS).map((sheet) => listWork(sheet)),
+    drafts: drafts.drafts.map(listDraft),
+    kinds: new Set(objects.map(({ kind }) => kind)),
+    unreadable,
+    backup: isNothing ? undefined : backupState(objects, backedUp, new Date()),
+  };
+};

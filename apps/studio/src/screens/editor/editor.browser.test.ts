@@ -229,7 +229,7 @@ describe('a change', () => {
     await button('Done').click();
     await said('Your last changes are only on this page, not in My work. This device has no room left for Studio.');
     await page.evaluate(() => { location.hash = '#/home'; });
-    await page.getByRole('heading', { level: 1, name: 'My work' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'Home' }).waitFor();
     await addressIs('#/asana/own/edit');
     await said('Your last changes are only on this page');
     await limitStorage(page, 100_000_000);

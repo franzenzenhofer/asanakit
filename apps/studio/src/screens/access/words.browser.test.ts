@@ -23,7 +23,7 @@ it('of a picture to choose from begin with what it is', async () => {
 
 it('of a sheet in a list begin with its name, and not with that of its first asana', async () => {
   await addFlow();
-  await open('#/home');
+  await open('#/home/sheets');
   await drawn('.object-cover');
   const words = await heard();
   expect(words.indexOf('link "Tuesday beginners"')).toBeGreaterThan(0);

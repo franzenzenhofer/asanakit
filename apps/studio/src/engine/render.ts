@@ -23,6 +23,8 @@ export interface FigureView {
   readonly style?: StyleId;
   /** The side to practise. The pose is mirrored when it shows the other one; `hash` stays that of `pose`. */
   readonly side?: BodySide;
+  /** `page`: the page draws one ground for a whole row, so the figure has none of its own. */
+  readonly ground?: 'page';
 }
 
 /** One that can be drawn. Nobody here puts a style in the place of one that is missing. */
@@ -70,9 +72,18 @@ interface Seen {
   readonly options: Required<Pick<RenderOptions, 'skeleton' | 'style'>> & { readonly camera: ReturnType<typeof resolveCamera> };
 }
 
+/** What a pose lies or stands on is a line, seen from eye level: the floor itself, or a mat on it. */
+const FLOORS: ReadonlySet<string> = new Set(['ground', 'mat']);
+
+/** From eye level, as the ground of the page is seen: a camera that looks down would show feet below it. */
+const onPage = (pose: PoseSpec): PoseSpec => ({
+  ...pose, props: pose.props.filter(({ type }) => !FLOORS.has(type)), camera: { ...resolveCamera(pose.camera), elevation: 0 },
+});
+
 const seenAs = (view: StyledView): Seen => {
-  const { style } = view;
-  const pose = seenPose(view);
+  const { style, ground } = view;
+  const seen = seenPose(view);
+  const pose = ground === 'page' ? onPage(seen) : seen;
   return { pose, options: { skeleton: solvePose(pose), style, camera: resolveCamera(pose.camera) } };
 };
 
@@ -115,9 +126,9 @@ const drawFigure = (view: StyledView, size: Size, company: Company): FigurePictu
 };
 
 /** Everything a picture depends on besides its pose, as text. */
-export const lookOf = ({ pose, camera = pose.camera, style, side = pose.shows }: StyledView, size: Size): string => {
+export const lookOf = ({ pose, camera = pose.camera, style, side = pose.shows, ground }: StyledView, size: Size): string => {
   const { azimuth, elevation, roll } = resolveCamera(camera);
-  return [azimuth, elevation, roll, style, side, size.width, size.height].join(' ');
+  return [azimuth, elevation, roll, style, side, ground ?? 'own', size.width, size.height].join(' ');
 };
 
 /** Kept as long as every pose in it has a hash and nobody holds the room. */

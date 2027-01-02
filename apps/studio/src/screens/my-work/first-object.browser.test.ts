@@ -83,11 +83,11 @@ describe('in a tab on an iPhone', () => {
     await importTwo();
     await invitation().waitFor();
     await invitation().getByRole('link', { name: 'asanakit' }).click();
-    await line().waitFor();
+    await button('New sheet').waitFor();
     expect(await invitation().count()).toBe(0);
   });
 
-  it('My work warns until there is a backup, whatever its age is then', async () => {
+  it('Home warns until there is a backup, whatever its age is then', async () => {
     await start({ standalone: false });
     await newSheet();
     await go('#/home');
@@ -129,6 +129,9 @@ it.each([['on the home screen', true], ['in any other browser', undefined]])('%s
   await inBuilder();
   expect(await invitation().count()).toBe(0);
   await go('#/home');
+  await page.getByRole('heading', { name: 'Continue' }).waitFor();
+  expect(await line().count()).toBe(0);
+  await go('#/home/sheets');
   await line().getByText('No backup yet', { exact: true }).waitFor();
 });
 

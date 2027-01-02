@@ -76,7 +76,7 @@ it('a visitor of the app before gets the Studio by coming back, with nothing lef
 
   await site.goAway();
   await page.reload();
-  await page.getByRole('heading', { level: 1, name: 'My work' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'Home' }).waitFor();
   await page.goto(`${site.address}/#/sheet/hatha-beginner`);
   await page.getByRole('heading', { level: 1, name: 'Hatha Beginner Flow' }).waitFor();
   await site.comeBack();

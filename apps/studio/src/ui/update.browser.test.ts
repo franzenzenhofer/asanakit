@@ -131,7 +131,7 @@ describe('without a network, after one visit', () => {
     await page.addInitScript(() => { Object.assign(window, { print: () => Object.assign(window, { isPrinted: true }) }); });
     await site.goAway();
     await page.reload();
-    await heading('My work');
+    await heading('Home');
     await page.getByRole('link', { name: 'Asanas', exact: true }).click();
     await heading('Asanas');
     await page.getByRole('searchbox').first().fill('virabhadrasana');
@@ -328,7 +328,7 @@ describe('a new version', () => {
     await limitStorage(page, 1e9);
     await notice().getByRole('button', { name: 'Retry' }).click();
     await page.waitForFunction(() => !('isSamePage' in window));
-    await heading('My work');
+    await heading('Home');
     expect((await (await openStoreIn(page)).list()).objects.map(({ name }) => name)).toEqual(['Never lost']);
   });
 
@@ -394,7 +394,7 @@ describe('nobody is stuck', () => {
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
     expect(await notice().count()).toBe(0);
     await page.reload();
-    await heading('My work');
+    await heading('Home');
     expect(await wordmark()).toBe('asanakit');
     site.spoil(undefined);
     await expect.poll(async () => {
@@ -408,7 +408,7 @@ describe('nobody is stuck', () => {
     expect(await tab.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active ?? null)).toBeNull();
     site.spoil(undefined);
     await tab.getByRole('button', { name: 'Retry' }).click();
-    await heading('My work', tab);
+    await heading('Home', tab);
     await isKept(tab);
     await tab.context().close();
   });
@@ -426,10 +426,10 @@ describe('nobody is stuck', () => {
   it('on a wrong font that the device has kept: the site is asked, and its answer is kept instead', async () => {
     await page.evaluate(async (path) => (await caches.open('studio-app')).put(path, new Response('Log in first.')), await regular());
     await page.reload();
-    await heading('My work');
+    await heading('Home');
     await site.goAway();
     await page.reload();
-    await heading('My work');
+    await heading('Home');
   });
 
   it.each([
@@ -444,7 +444,7 @@ describe('nobody is stuck', () => {
     await expect.poll(() => site.asked.filter((path) => path === '/').length, SOON).toBeGreaterThan(before);
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
     await page.reload();
-    await heading('My work');
+    await heading('Home');
     expect(await wordmark()).toBe('asanakit');
     site.spoil(undefined);
     await expect.poll(async () => {

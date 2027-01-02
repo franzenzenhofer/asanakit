@@ -20,10 +20,8 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   await teacher.press('Add to sheet');
   await teacher.press('New sheet');
   await teacher.reads(/Extended Triangle is in 'New sheet'/);
-  await teacher.goTo('Asanas');
-
-  await teacher.press('Sheets', 'tab');
-  await teacher.picture('02-sheets');
+  await teacher.goTo('Home');
+  await teacher.picture('02-home');
   await teacher.press(new RegExp(FLOW), 'link');
   const original = await teacher.figuresOf(FLOW);
   await teacher.picture('03-ready-sheet');
@@ -74,12 +72,11 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
 
   await teacher.open();
   await teacher.goTo('Home');
-  await teacher.picture('13-my-work');
+  await teacher.picture('13-home');
   await teacher.press('New sheet', 'link');
   expect(await teacher.figuresOf('New sheet')).toContain('Extended Triangle');
   await teacher.picture('14-other-sheet');
-  await teacher.goTo('Asanas');
-  await teacher.press('Sheets', 'tab');
-  await teacher.press(new RegExp(FLOW), 'link');
+  await teacher.goTo('Home');
+  await teacher.tap(teacher.page.locator('.series').getByRole('link', { name: FLOW }));
   expect(await teacher.figuresOf(FLOW)).toBe(original);
 });

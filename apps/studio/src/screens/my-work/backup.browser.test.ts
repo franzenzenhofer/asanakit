@@ -92,7 +92,7 @@ describe('a backup', () => {
     await work();
     const before = await kept();
     expect(before).toHaveLength(7);
-    await go('#/home');
+    await go('#/home/sheets');
     const { name, text } = await backUp();
     expect(name).toMatch(/^asanakit-backup-\d{4}-\d\d-\d\d\.asanakit\.yaml$/);
     await page.getByText('Last backup today').waitFor();
@@ -116,7 +116,7 @@ describe('a backup', () => {
     expect(await button('Import').count()).toBe(0);
     expect(await everything()).toBe(restored);
 
-    await go('#/home');
+    await go('#/home/sheets');
     await page.getByText('Last backup today').waitFor();
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await page.locator('.object-row', { hasText: 'Low palm' }).locator('svg').first().waitFor();
@@ -126,10 +126,10 @@ describe('a backup', () => {
   it('replaces what was not changed since, and asks about what was', async () => {
     const tree = await add(FIRST);
     await add(PALM);
-    await go('#/home');
+    await go('#/home/sheets');
     const older = await backUp();
     const [changed] = await store.change([{ do: 'replace', was: tree, ...mine(poseText('tree', 'Tree', 48)) }]);
-    await go('#/home');
+    await go('#/home/sheets');
     const newer = await backUp();
     await choose(older.text);
     await page.getByText('You have a newer version of this asana in My work.').waitFor();
@@ -151,7 +151,7 @@ describe('a backup', () => {
 
     const backUpCourse = async (): Promise<string> => {
       for (const text of [MONDAY, bareSheet('friday', 'Friday'), FIRST, COURSE]) await add(text);
-      await go('#/home');
+      await go('#/home/sheets');
       return (await backUp()).text;
     };
 
@@ -201,7 +201,7 @@ describe('a backup', () => {
     const healthy = await add(poseText('healthy', 'Healthy'));
     const old = { ...healthy, id: 'old', name: 'Old one', text: 'asanakit: 3\nid: old\nname: Old one\n' };
     await askDatabase(page, 'put', old);
-    await go('#/home');
+    await go('#/home/sheets');
     const { text } = await backUp();
     await said('1 entry that Studio cannot read is in it as it is.');
     expect(text).toContain('asanakit: 3');
@@ -224,7 +224,7 @@ describe('a backup', () => {
     };
     expect(await faultOf(fill())).toEqual({ code: 'storage-full' });
     const { objects } = await store.list();
-    await go('#/home');
+    await go('#/home/sheets');
     const { text } = await backUp();
     for (const { hash } of objects) expect(text).toContain(hash);
   });
@@ -252,8 +252,8 @@ describe('the reminder', () => {
   };
 
   it('comes with the tenth new object, and goes with a backup', async () => {
-    await go('#/home');
-    await page.getByRole('link', { name: 'Open the Hatha Beginner Flow' }).waitFor();
+    await go('#/home/sheets');
+    await page.getByText('You have no sheets yet.').waitFor();
     expect(await line().count()).toBe(0);
     await some(0, 9);
     await page.getByText('No backup yet').waitFor();
@@ -268,7 +268,7 @@ describe('the reminder', () => {
 
   it('comes 30 days after the last backup', async () => {
     await some(0, 1);
-    await go('#/home');
+    await go('#/home/sheets');
     await backUp();
     await page.clock.setFixedTime(Date.now() + 29 * DAY);
     await page.reload();
@@ -281,7 +281,7 @@ describe('the reminder', () => {
 
   it('stands below the search on a phone and below Import on a laptop, and a finger can use it', async () => {
     await some(0, 10);
-    await go('#/home');
+    await go('#/home/sheets');
     await line().waitFor();
     const top = async (of: Locator) => (await of.boundingBox()) ?? { x: 0, y: 0, height: 0, width: 0 };
     const search = page.getByRole('searchbox');

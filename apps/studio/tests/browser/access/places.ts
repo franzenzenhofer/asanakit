@@ -1,10 +1,10 @@
-/** The screens around the objects: Library, My work, Recently deleted, Settings, and an address without a page. */
+/** The screens around the objects: Home, Library, My work, Recently deleted, Settings, and an address without a page. */
 import type { Route } from '../../../src/router.js';
 import { add, bareSheet, button, open, other, page, said, store, title } from '../builder-tab.js';
 import { collectionText } from '../collection-tab.js';
 import { askDatabase } from '../store-tab.js';
 import { insecureStudio } from '../studio.js';
-import { addFlow, addShort, damage, dialog, drawn, row, search, shows, tab } from './fixtures.js';
+import { addDraft, addFlow, addShort, damage, dialog, drawn, row, search, shows, tab } from './fixtures.js';
 import type { States } from './state.js';
 
 const openLibrary = async (): Promise<void> => {
@@ -32,8 +32,6 @@ const LIBRARY: States = [
     name: 'a search while one of mine is damaged',
     reach: async () => { await damage(await addShort()); await openLibrary(); await search('tree'); await said('One of your own asanas is damaged'); },
   },
-  { name: 'the sheets', reach: async () => { await openLibrary(); await tab('Sheets'); await drawn('.index-sheet'); } },
-  { name: 'no sheet found', reach: async () => { await openLibrary(); await tab('Sheets'); await search('zzz'); await shows("Nothing called 'zzz'."); } },
   { name: 'the question to which sheet an asana goes', reach: async () => { await addFlow(); await askWhereTo(); await row('Tuesday beginners').waitFor(); } },
   { name: 'an asana that went into a new sheet', reach: async () => { await askWhereTo(); await button('New sheet').click(); await button('Undo').waitFor(); } },
   { name: 'settings that Studio cannot use', reach: async () => { await refuseSettings(); await open('#/asanas'); await button('Open Settings').waitFor(); } },
@@ -55,7 +53,7 @@ const addWork = async (): Promise<void> => {
 };
 
 const openWork = async (): Promise<void> => {
-  await open('#/home');
+  await open('#/home/sheets');
   await page.getByRole('tablist').waitFor();
 };
 
@@ -72,20 +70,18 @@ const selectMonday = async (): Promise<void> => {
   await shows('1 selected');
 };
 
-const MY_WORK: States = [
-  { name: 'with nothing in it', reach: async () => { await open('#/home'); await shows('Three ways to start'); } },
-  { name: 'sheets', reach: async () => { await openFilled(); await tab('Sheets'); await drawn('.object-cover'); } },
-  { name: 'asanas', reach: async () => { await openFilled(); await tab('Asanas'); await row('Short stance').waitFor(); } },
-  { name: 'collections', reach: async () => { await openFilled(); await tab('Collections'); await row('Course').waitFor(); } },
-  { name: 'no sheets yet', reach: async () => { await addShort(); await openWork(); await tab('Sheets'); await shows('You have no sheets yet.'); } },
-  { name: 'a search that finds it in another tab', reach: async () => { await openFilled(); await search('short'); await button('Show 1 asana').waitFor(); } },
-  { name: 'a search that finds nothing', reach: async () => { await openFilled(); await search('zzz'); await shows("Nothing called 'zzz'"); } },
-  { name: 'some selected', reach: selectMonday },
-  { name: 'after something was deleted', reach: async () => { await selectMonday(); await button('Delete').click(); await button('Undo').waitFor(); } },
-  { name: 'something that nobody can read', reach: async () => { await damage(await addFlow()); await openWork(); await said('Studio cannot read the sheet'); } },
+const openHome = async (): Promise<void> => {
+  await open('#/home');
+  await drawn('.series-figures');
+};
+
+const HOME: States = [
+  { name: 'on a first visit', reach: async () => { await openHome(); await shows('Start your own'); } },
+  { name: 'with work to continue', reach: async () => { await addWork(); await addDraft(); await openHome(); await drawn('.continue-figure'); } },
+  { name: 'something that nobody can read', reach: async () => { await damage(await addFlow()); await openHome(); await said('Studio cannot read the sheet'); } },
   {
-    name: 'after a backup',
-    reach: async () => { await openFilled(); await Promise.all([page.waitForEvent('download'), button('Back up now').click()]); await said('Your backup is the file'); },
+    name: 'when a backup is due',
+    reach: async () => { for (let n = 0; n < 10; n += 1) await add(bareSheet(`day-${n}`, `Day ${n}`)); await openHome(); await button('Back up now').waitFor(); },
   },
   {
     name: 'the way to the home screen of an iPhone',
@@ -99,6 +95,23 @@ const MY_WORK: States = [
     },
   },
   { name: 'on an address without https', reach: async () => { await page.goto(`${insecureStudio()}/#/home`); await said('Studio can keep your work only on a page'); } },
+];
+
+const MY_WORK: States = [
+  { name: 'with nothing in it', reach: async () => { await openWork(); await shows('You have no sheets yet.'); } },
+  { name: 'sheets', reach: async () => { await openFilled(); await tab('Sheets'); await drawn('.object-cover'); } },
+  { name: 'asanas', reach: async () => { await openFilled(); await tab('Asanas'); await row('Short stance').waitFor(); } },
+  { name: 'collections', reach: async () => { await openFilled(); await tab('Collections'); await row('Course').waitFor(); } },
+  { name: 'no sheets yet', reach: async () => { await addShort(); await openWork(); await tab('Sheets'); await shows('You have no sheets yet.'); } },
+  { name: 'a search that finds it in another tab', reach: async () => { await openFilled(); await search('short'); await button('Show 1 asana').waitFor(); } },
+  { name: 'a search that finds nothing', reach: async () => { await openFilled(); await search('zzz'); await shows("Nothing called 'zzz'"); } },
+  { name: 'some selected', reach: selectMonday },
+  { name: 'after something was deleted', reach: async () => { await selectMonday(); await button('Delete').click(); await button('Undo').waitFor(); } },
+  { name: 'something that nobody can read', reach: async () => { await damage(await addFlow()); await openWork(); await said('Studio cannot read the sheet'); } },
+  {
+    name: 'after a backup',
+    reach: async () => { await openFilled(); await Promise.all([page.waitForEvent('download'), button('Back up now').click()]); await said('Your backup is the file'); },
+  },
 ];
 
 const deleteFlow = async (): Promise<void> => {
@@ -121,4 +134,4 @@ const SETTINGS: States = [
 
 const UNKNOWN: States = [{ name: 'an address without a page', reach: async () => { await open('#/nowhere'); await title('Page not found').waitFor(); } }];
 
-export const PLACES = { asanas: LIBRARY, home: MY_WORK, deleted: DELETED, settings: SETTINGS, unknown: UNKNOWN } satisfies Partial<Record<Route['page'], States>>;
+export const PLACES = { asanas: LIBRARY, home: HOME, 'my-work': MY_WORK, deleted: DELETED, settings: SETTINGS, unknown: UNKNOWN } satisfies Partial<Record<Route['page'], States>>;

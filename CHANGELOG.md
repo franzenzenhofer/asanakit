@@ -454,7 +454,9 @@ by itself, at the second or third visit.
   ground line in place of boxes and hairlines. The logo, somebody who sits, is on top of every screen and leads Home; the icon at
   the top right opens the settings and Back leads to the same place. The two places are called Home and Asanas, and their addresses are
   `#/home` and `#/asanas`. The old addresses `#/library` and `#/my-work` are unknown. The app opens on Home.
-- **Two places.** Asanas has every asana and every ready sheet of the Library. Home has your own work: sheets, asanas and collections, each stored
+- **Home goes on where you stopped.** It begins with the three sheets you opened last and everything you have not saved yet, then a new sheet, then
+  every series of the Library, the easiest first. "All sheets" leads to the whole list. On a first visit a new sheet and the series come first.
+- **Two places.** Asanas has every asana of the Library. Home has the series and your own work: sheets, asanas and collections, each stored
   as you go, with Undo, earlier versions, and thirty days to bring back what you deleted.
 - **"Make my own"** on any sheet or asana gives you a copy to change. It says where it came from, and the original stays as it is.
 - **Build a sheet** by tapping asanas. Swap one, move it with a finger, set breaths, side and notes, take a section out of another sheet, and

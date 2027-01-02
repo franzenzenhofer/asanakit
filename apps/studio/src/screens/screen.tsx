@@ -8,6 +8,7 @@ import { SheetBuilder } from './builder/sheet-builder.js';
 import { CollectionEditor, type CollectionEditorRoute } from './collection/collection-editor.js';
 import { CollectionView, type CollectionRoute } from './collection/collection-view.js';
 import { AsanaEditor } from './editor/asana-editor.js';
+import { Home } from './home/home.js';
 import { Library } from './library/library.js';
 import { MyWork } from './my-work/my-work.js';
 import { RecentlyDeleted } from './my-work/recently-deleted.js';
@@ -18,6 +19,7 @@ import { Import } from './receive/import.js';
 import { ReceiveLink } from './receive/received.js';
 import { Settings } from './settings/settings.js';
 import { SheetView } from './sheet/sheet-view.js';
+import { useNoteOpened } from './sheet/use-note-opened.js';
 import { OTHER_DRAWING } from './words.js';
 
 const UnknownPage = (): JSX.Element => (
@@ -65,13 +67,14 @@ const TrailScreen = ({ route }: { readonly route: Route }): JSX.Element => {
 };
 
 /** The pages that are not about one object. */
-const PLAIN_SCREENS: Partial<Record<Route['page'], () => JSX.Element>> = { asanas: Library, deleted: RecentlyDeleted, import: Import, settings: Settings };
+const PLAIN_SCREENS: Partial<Record<Route['page'], () => JSX.Element>> = { home: Home, asanas: Library, deleted: RecentlyDeleted, import: Import, settings: Settings };
 
 /** The screen of a route. A screen that gets built has a folder of its own and its line here. */
 export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
+  useNoteOpened(route);
   const Plain = PLAIN_SCREENS[route.page];
   if (Plain !== undefined) return <Plain />;
-  if (route.page === 'home') return <MyWork tab={route.tab} />;
+  if (route.page === 'my-work') return <MyWork tab={route.tab} />;
   if (isAsana(route)) return <AsanaView key={route.id} route={route} />;
   if (route.page === 'asana-other') return <OtherDrawing id={route.id} />;
   // Another sheet is another screen: nothing of the one before stays, and the lock on the display goes with it.

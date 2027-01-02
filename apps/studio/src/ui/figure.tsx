@@ -21,7 +21,7 @@ interface FigureProps extends Company<FigureView> {
 
 /** What a picture depends on, for the views it is compared with: they are new objects at every call. */
 const looksOf = ({ beside = [], inTurnWith, room }: Company<FigureView>): string =>
-  JSON.stringify(room ?? [beside, inTurnWith === undefined ? [] : [inTurnWith]].map((views) => views.map(({ pose, hash, camera, style, side }) => [hash ?? pose, camera, style, side])));
+  JSON.stringify(room ?? [beside, inTurnWith === undefined ? [] : [inTurnWith]].map((views) => views.map(({ pose, hash, camera, style, side, ground }) => [hash ?? pose, camera, style, side, ground])));
 
 /** Undefined when nobody knows in which style. */
 const styled = (view: FigureView, chosen: StyleId | undefined): StyledView | undefined => {
@@ -40,10 +40,10 @@ const pictureOf = (view: FigureView, size: Size, { beside = [], inTurnWith, room
 /** Drawn again only when something in it changes. A pose without a hash has changed when it is another object. */
 const usePicture = (view: FigureView, size: Size | undefined, company: Company<FigureView>): FigurePicture | undefined => {
   const chosen = useContext(SheetStyle) ?? chosenStyle.value;
-  const { pose, hash, camera, style, side } = view;
+  const { pose, hash, camera, style, side, ground } = view;
   return useMemo(
     () => size && pictureOf(view, size, { ...company, chosen }),
-    [hash ?? pose, JSON.stringify(camera), style, chosen, side, size, looksOf(company)],
+    [hash ?? pose, JSON.stringify(camera), style, chosen, side, ground, size, looksOf(company)],
   );
 };
 

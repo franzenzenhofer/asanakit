@@ -58,7 +58,7 @@ scenario('b', 'a sheet goes to a colleague, who takes a part of it', async (arri
   await colleague.page.getByRole('link', { name: 'From Tuesday beginners' }).waitFor();
 
   await colleague.goTo('Home');
-  await colleague.picture('06-my-work');
+  await colleague.picture('06-home');
   await colleague.press('Thursday', 'link');
   await colleague.sees('Thursday');
   await colleague.press('Edit');
@@ -86,7 +86,7 @@ scenario('b', 'a sheet goes to a colleague, who takes a part of it', async (arri
   await third.open();
   await third.goTo('Home');
   await third.picture('11-no-work-yet');
-  await third.press('Import');
+  await third.press('Import', 'link');
   await third.picture('12-import');
   const [chooser] = await Promise.all([third.page.waitForEvent('filechooser'), third.press('Choose a file')]);
   await chooser.setFiles(file.path);

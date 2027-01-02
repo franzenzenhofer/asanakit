@@ -11,7 +11,7 @@ import type { Work } from './cover.js';
 import { WorkList } from './work-list.js';
 
 /** The chosen tab is in the address, so whoever comes back from an object finds it again. */
-export const openTab = (tab: WorkTab): void => replaceRoute({ page: 'home', tab });
+export const openTab = (tab: WorkTab): void => replaceRoute({ page: 'my-work', tab });
 
 /** It outlives the screen for the same reason. */
 export const query = signal('');
@@ -54,7 +54,7 @@ const NothingFound = ({ works, unreadable, tab }: ListsProps & { readonly tab: W
 
 const NothingYet = ({ tab, none }: { readonly tab: WorkTab; readonly none: string }): JSX.Element => {
   if (tab === 'collections') return <p>{none} A collection keeps sheets and asanas together, such as those of one course.</p>;
-  if (tab === 'sheets') return <p>{none} Make a new one, or <a href={formatRoute({ page: 'asanas' })}>open one under Asanas</a> and edit it.</p>;
+  if (tab === 'sheets') return <p>{none} Make a new one, or <a href={formatRoute({ page: 'home' })}>open a series on Home</a> and edit it.</p>;
   return <p>{none} <a href={formatRoute({ page: 'asanas' })}>Open one under Asanas</a> and edit it.</p>;
 };
 

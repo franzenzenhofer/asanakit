@@ -5,7 +5,7 @@ import { libraryPoses } from '../../engine/library.js';
 import { listWork, type ListedWork } from '../../engine/listed-work.js';
 import type { FigureView } from '../../engine/render.js';
 import { isTyped, search, type Findings } from '../../engine/search.js';
-import { listedSheets } from '../../engine/sheet-sample.js';
+import { allSeries } from '../../engine/series.js';
 import type { Origin } from '../../store/record.js';
 import type { MemberWork, Shelves } from './members.js';
 
@@ -25,7 +25,7 @@ export interface CandidateShelves {
 
 const bundledOf = (kind: DrawnKind): readonly Candidate[] => {
   if (kind === 'sheet') {
-    return listedSheets().map(({ id, name, aliases, tags, sample: [view] }) => ({ id, name, aliases, tags, item: { kind, id }, origin: 'library', picture: { view } }));
+    return allSeries().map(({ id, name, aliases, tags, cover: view }) => ({ id, name, aliases, tags, item: { kind, id }, origin: 'library', picture: { view } }));
   }
   return libraryPoses().map((view) => {
     const { id, name, sanskrit, translation, aliases, tags } = view.pose;

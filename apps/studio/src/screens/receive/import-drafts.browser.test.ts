@@ -45,7 +45,7 @@ const said = (text: string): Promise<void> => page.locator('.message', { hasText
 const go = (address: string): Promise<void> => page.evaluate((to) => { location.hash = to; }, address);
 
 const backUp = async (): Promise<string> => {
-  await go('#/home');
+  await go('#/home/sheets');
   const [download] = await Promise.all([page.waitForEvent('download'), button('Back up now').click()]);
   return readFile(await download.path(), 'utf8');
 };

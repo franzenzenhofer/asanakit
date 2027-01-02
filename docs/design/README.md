@@ -169,7 +169,7 @@ Every object opens read-only, with Edit as its one primary command. For a Librar
 
 [Phone](mockups/01-library-phone.webp) · [Laptop](mockups/01-library-desktop.webp)
 
-Phone. Put search below the title and mark. Follow with Asanas / Sheets tabs, paired Family and Level filters and the two-track index. Filter choices show families and levels 1 to 5. Show matching personal asanas first with Mine in label type. The open button reads both names. Plus or long press opens a sheet picker with recent sheets and New sheet. The sheet index uses a first-row sample and title. Changing tabs preserves each query and scroll position.
+Phone. Put search below the title and mark. Follow with paired Family and Level filters and the two-track index. Filter choices show families and levels 1 to 5. Show matching personal asanas first with Mine in label type. The open button reads both names. Plus or long press opens a sheet picker with recent sheets and New sheet. The sheet index uses a first-row sample and title. Changing tabs preserves each query and scroll position.
 
 Laptop. Full-width search and compact adjacent filters, then five or six tracks. Use the same search order and spelling rules as concept section 10. For an empty result quote the search, offer the three closest names and Clear filters. Announce result changes without moving focus.
 
@@ -245,9 +245,15 @@ Laptop. Put page stack left and tools right with output actions at the bottom. A
 
 [Phone](mockups/09-my-work-phone.webp)
 
-Phone. New sheet and Import, then search, backup age with Back up now and Sheets / Asanas / Collections tabs. Rows have a cover, name, changed date or received status, optional source and chevron. Most recently changed first. A collection opens a named list of sheets and asanas. Use the same object rows, check picker for membership and a field for the collection name. Share the collection as one `.asanakit.yaml` file. Keep Recently deleted beneath the list. A line above the rows has the number of objects at the left and Select at the right. Select turns the rows into check rows with Delete and Done in that line. Empty offers Open the Hatha Beginner Flow, Make a sheet and Open a file or link.
+Phone. New sheet and Import, then search, backup age with Back up now and Sheets / Asanas / Collections tabs. Rows have a cover, name, changed date or received status, optional source and chevron. Most recently changed first. A collection opens a named list of sheets and asanas. Use the same object rows, check picker for membership and a field for the collection name. Share the collection as one `.asanakit.yaml` file. Keep Recently deleted beneath the list. A line above the rows has the number of objects at the left and Select at the right. Select turns the rows into check rows with Delete and Done in that line. An empty tab says what it is for and where to begin. Back leads Home.
 
 Laptop. Keep lists to reading width and move backup status and file actions into the tools column. Show a review line after ten changed objects or thirty days without backup. Include objects, history identifiers and settings in the backup. Expose the last twenty revisions on the object with dated rows and Restore. Deleted items retain Restore for thirty days. On first creation in iPhone Safari show the two illustrated home screen steps and Not now before writing. If deferred, keep the backup warning until a backup succeeds.
+
+### Home
+
+Phone. Continue first: a figure on the left, standing on a ground from edge to edge, with the name and one fact beside it. Then New sheet with the ways to My work, then Series: three figures on one ground each, with the name and the number of steps below. Import and Recently deleted close the page. A first visit has Start your own in the place of Continue.
+
+Laptop. Continue in two columns and Series in three. All figures of a line stand on one ground.
 
 ### 10 Settings
 

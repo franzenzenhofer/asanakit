@@ -236,3 +236,12 @@ describe('a picture that is kept', () => {
     expect(figurePicture({ ...turned, side: 'left' }, TILE).svg).toBe(figurePicture(other, TILE).svg);
   });
 });
+
+it('a figure that stands on the ground of the page has none of its own, and is another picture than the one that has', () => {
+  const size = { width: 96, height: 96 };
+  const own = figurePicture({ pose: warrior, style: 'stick' }, size).svg;
+  const onPage = figurePicture({ pose: warrior, style: 'stick', ground: 'page' }, size).svg;
+  expect(own).toContain('data-prop="mat"');
+  expect(onPage).not.toContain('data-prop');
+  expect(lookOf({ pose: warrior, style: 'stick', ground: 'page' }, size)).not.toBe(lookOf({ pose: warrior, style: 'stick' }, size));
+});

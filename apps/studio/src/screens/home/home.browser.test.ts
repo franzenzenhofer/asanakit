@@ -1,0 +1,122 @@
+import type { Locator } from 'playwright';
+import { describe, expect, it } from 'vitest';
+import { add, bareSheet, button, LAPTOP, open, openForEachTest, page, said, store, title } from '../../../tests/browser/builder-tab.js';
+import { addDraft, addFlow } from '../../../tests/browser/access/fixtures.js';
+import { insecureStudio } from '../../../tests/browser/studio.js';
+import { poseText } from '../../../tests/store-documents.js';
+import { allSeries } from '../../engine/series.js';
+
+openForEachTest();
+
+const link = (name: string): Locator => page.getByRole('link', { name, exact: true });
+
+const rowOf = (name: string): Locator => page.locator('.continue-row', { hasText: name });
+
+const heading = (name: string): Locator => page.getByRole('heading', { level: 2, name, exact: true });
+
+const continued = (): Promise<string[]> => page.locator('.continue .home-name').allTextContents();
+
+const topOf = async (place: Locator): Promise<number> => (await place.boundingBox())?.y ?? Number.NaN;
+
+describe('on a first visit', () => {
+  it('a new sheet is one tap away, and so is every series, the easiest first', async () => {
+    await open('#/');
+    await heading('Or begin with a series').waitFor();
+    expect(await page.locator('.series .home-name').allTextContents()).toEqual(allSeries().map(({ name }) => name));
+    expect(await page.locator('.series .home-name').first().getAttribute('href')).toBe(`#/sheet/${allSeries()[0]?.id ?? ''}`);
+    expect(await heading('Continue').count()).toBe(0);
+    expect(await link('All sheets').count()).toBe(0);
+    await button('New sheet').click();
+    await title('New sheet').waitFor();
+    const { objects: [sheet] } = await store.list();
+    expect(sheet).toMatchObject({ kind: 'sheet', name: 'New sheet', origin: 'made-here' });
+    expect(new URL(page.url()).hash).toBe(`#/sheet/${sheet?.id ?? ''}/edit`);
+    await page.goBack();
+    await rowOf('New sheet').getByText('No steps yet').waitFor();
+  });
+
+  it('a file can be brought in, and what was deleted can be found', async () => {
+    await open('#/home');
+    expect(await link('Import').getAttribute('href')).toBe('#/import');
+    expect(await link('Recently deleted').getAttribute('href')).toBe('#/home/deleted');
+  });
+
+  it('all figures of a line stand on one ground, which goes from edge to edge', async () => {
+    for (const size of [{ width: 390, height: 844 }, LAPTOP]) {
+      await page.setViewportSize(size);
+      await open('#/home');
+      await page.locator('.series-figures svg').nth(2).waitFor();
+      const ground = await page.locator('.series-list .ground').first().boundingBox();
+      const foot = await page.locator('.series-figures [data-bone]').evaluateAll((all) => Math.max(...all.map((one) => one.getBoundingClientRect().bottom).slice(0, 40)));
+      expect(Math.abs(foot - ((ground?.y ?? 0) + (ground?.height ?? 0) / 2))).toBeLessThan(3);
+      expect(ground?.x).toBeLessThanOrEqual(0);
+      expect((ground?.x ?? 0) + (ground?.width ?? 0)).toBeGreaterThanOrEqual(size.width);
+      expect(await page.locator('.series-list .ground:visible').count()).toBe(size === LAPTOP ? Math.ceil(allSeries().length / 3) : allSeries().length);
+    }
+  });
+});
+
+describe('on a later visit', () => {
+  it('of 37 sheets the three that were opened last come first, and one tap leads to all of them', async () => {
+    for (let n = 1; n <= 37; n += 1) await add(bareSheet(`class-${n}`, `Class ${n}`));
+    for (const id of ['class-5', 'class-20', 'class-11']) {
+      await open(`#/sheet/${id}`);
+      await title(`Class ${id.slice(6)}`).waitFor();
+      await page.waitForTimeout(50);
+    }
+    await open('#/home');
+    await heading('Continue').waitFor();
+    expect(await continued()).toEqual(['Class 11', 'Class 20', 'Class 5']);
+    expect(await topOf(heading('Continue'))).toBeLessThan(await topOf(button('New sheet')));
+    expect(await topOf(button('New sheet'))).toBeLessThan(await topOf(heading('Series')));
+    await link('All sheets').click();
+    await title('My work').waitFor();
+    await page.getByText('37 sheets', { exact: true }).waitFor();
+    await button('Back').click();
+    await heading('Continue').waitFor();
+    await link('Class 20').click();
+    await title('Class 20').waitFor();
+    await page.goBack();
+    await expect.poll(continued).toEqual(['Class 20', 'Class 11', 'Class 5']);
+  });
+
+  it('a row says what it is: a version of a series, a length, what was shared, or a draft that goes on where it was begun', async () => {
+    await addFlow();
+    await add(bareSheet('monday', 'Monday'), 'received');
+    await addDraft();
+    await open('#/home');
+    await rowOf('Tuesday beginners').getByText('Your version of Hatha Beginner Flow').waitFor();
+    await rowOf('Monday').getByText('Shared with you').waitFor();
+    await rowOf('Tree Pose').getByText('Draft. Continue editing').waitFor();
+    await rowOf('Tree Pose').locator('.figure svg').first().waitFor();
+    expect(await link('Tree Pose').getAttribute('href')).toBe('#/asana/vrksasana/edit');
+    expect((await continued()).at(-1)).toBe('Tree Pose');
+  });
+
+  it('who has asanas and no sheet finds the way to them', async () => {
+    await add(poseText('tree', 'Tree'));
+    await open('#/home');
+    await heading('Start your own').waitFor();
+    await link('Your asanas').click();
+    await link('Tree').waitFor();
+  });
+});
+
+it('a backup that is due is asked for here, and what became of it is said here', async () => {
+  for (let n = 0; n < 10; n += 1) await add(bareSheet(`day-${n}`, `Day ${n}`));
+  await open('#/home');
+  await Promise.all([page.waitForEvent('download'), button('Back up now').click()]);
+  await said('Your backup is the file');
+  await page.reload();
+  await heading('Continue').waitFor();
+  expect(await button('Back up now').count()).toBe(0);
+});
+
+it('without a store it says why, can be tried again, and has the series all the same', async () => {
+  await page.goto(`${insecureStudio()}/#/home`);
+  await said('Studio can keep your work only on a page whose address begins with https.');
+  await button('Retry').click();
+  await said('Studio can keep your work only on a page whose address begins with https.');
+  expect(await page.locator('.series').count()).toBe(allSeries().length);
+  expect(await page.locator('nav a[aria-current]').allTextContents()).toEqual(['Home']);
+});

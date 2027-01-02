@@ -138,8 +138,7 @@ describe('going back', () => {
 
   it('finds the place in My work too, whose list is read again', async () => {
     for (let n = 10; n < 40; n += 1) await add(poseText(`tree-${n}`, `Tree ${n}`));
-    await open('#/home');
-    await page.getByRole('tab', { name: 'Asanas' }).click();
+    await open('#/home/asanas');
     const row = page.getByRole('link', { name: 'Tree 12', exact: true });
     await row.scrollIntoViewIfNeeded();
     const top = await scrollTop();
@@ -179,29 +178,10 @@ describe('when nothing is there', () => {
 
   it('My work offers its closest names', async () => {
     await add(poseText('palm', 'Swaying palm'));
-    await open('#/home');
-    await page.getByRole('tab', { name: 'Asanas' }).click();
+    await open('#/home/asanas');
     await field().fill('swayingpolmx');
     await button('Swaying palm').click();
     await page.getByRole('link', { name: 'Swaying palm' }).waitFor();
-  });
-});
-
-describe('the sheets', () => {
-  it('have a search of their own, and each tab keeps what it had', async () => {
-    await open('#/asanas');
-    await field().fill('tree');
-    await page.getByRole('tab', { name: 'Sheets' }).click();
-    await status('8 sheets');
-    expect(await field().inputValue()).toBe('');
-    await field().fill('hatha');
-    await status('1 sheet');
-    expect(await page.locator('.index-sheet').getAttribute('href')).toBe('#/sheet/hatha-beginner');
-    await page.locator('.index-sample svg').nth(3).waitFor();
-    await page.getByRole('tab', { name: 'Asanas' }).click();
-    expect(await field().inputValue()).toBe('tree');
-    await page.getByRole('tab', { name: 'Sheets' }).click();
-    expect(await field().inputValue()).toBe('hatha');
   });
 });
 

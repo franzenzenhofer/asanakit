@@ -2,8 +2,9 @@
 import type { Locator } from 'playwright';
 import { packLink } from '../../../src/share/codec.js';
 import type { Origin, StoredObject } from '../../../src/store/record.js';
+import { draftOf } from '../../drafts.js';
 import { olderAsana } from '../../older-asana.js';
-import { libraryHash, poseText, variationText } from '../../store-documents.js';
+import { bundledText, libraryHash, poseText, variationText } from '../../store-documents.js';
 import { add, open, other, page, store, title } from '../builder-tab.js';
 import { askDatabase } from '../store-tab.js';
 import { secureStudio } from '../studio.js';
@@ -22,6 +23,12 @@ export const tab = (name: string): Promise<void> => page.getByRole('tab', { name
 export const shows = (text: string): Promise<void> => page.getByText(text).first().waitFor();
 
 export const search = (words: string): Promise<void> => page.getByRole('searchbox').fill(words);
+
+/** A change of Tree Pose that nobody has saved. */
+export const addDraft = async (): Promise<void> => {
+  const draft = await draftOf({ text: bundledText('vrksasana') }, 40, { isMine: false });
+  await store.change([{ do: 'keep-draft', was: undefined, draft }]);
+};
 
 /** Until a figure is drawn in the element. */
 export const drawn = (place: string): Promise<void> => page.locator(`${place} svg`).first().waitFor();

@@ -1,0 +1,38 @@
+import type { JSX } from 'preact';
+import type { FigureView } from '../../engine/render.js';
+import { allSeries, type Series } from '../../engine/series.js';
+import { formatRoute } from '../../router.js';
+import { Figure } from '../../ui/figure.js';
+import { Ground } from '../../ui/ground.js';
+import { countWords } from '../words.js';
+
+/** The same objects at every call, so that no figure is drawn again. */
+const SAMPLES = new WeakMap<Series, readonly FigureView[]>();
+
+const sampleOf = (series: Series): readonly FigureView[] => {
+  const known = SAMPLES.get(series);
+  if (known !== undefined) return known;
+  const sample = series.sample.map((view): FigureView => ({ ...view, ground: 'page' }));
+  SAMPLES.set(series, sample);
+  return sample;
+};
+
+/** The figures are silent here: the name of the series is what counts, and its page says them all. */
+const SeriesCard = ({ series }: { readonly series: Series }): JSX.Element => {
+  const sample = sampleOf(series);
+  return (
+    <li>
+      <Ground />
+      <div class="series">
+        <span class="series-figures" aria-hidden="true">
+          {sample.map((view) => <Figure key={view.pose.id} view={view} place="sample" caption="beside" beside={sample} />)}
+        </span>
+        <a class="home-name" href={formatRoute({ page: 'sheet', id: series.id })}>{series.name}</a>
+        <span>{countWords(series.steps, 'step')}</span>
+      </div>
+    </li>
+  );
+};
+
+/** Every series that comes with the Studio, the easiest first. */
+export const SeriesList = (): JSX.Element => <ul class="series-list">{allSeries().map((series) => <SeriesCard key={series.id} series={series} />)}</ul>;

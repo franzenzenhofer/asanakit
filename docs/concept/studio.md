@@ -280,23 +280,23 @@ The app, all library asanas and all own work are available offline after the fir
 ## 6. Screens and flow
 
 ```
-Library ----> Asana view ----> Asana editor
-   |              |                 |
-   |              v                 v
-   +-------> Sheet view <----> Sheet builder ----> Print and export
-                 ^                  |
-My work ---------+                  +--> Swap / Insert from a sheet
-   |                                
-   +--> Share, Import, Backup       Origin (from any copy)
+Asanas -----> Asana view ----> Asana editor
+                  |                 |
+                  v                 v
+Home -------> Sheet view <----> Sheet builder ----> Print and export
+   |             ^                  |
+   +--> My work -+                  +--> Swap / Insert from a sheet
+   |
+   +--> Import                      Origin (from any copy)
 ```
 
-Navigation: two places, **Home** and **Asanas**, at the bottom of a phone on these two screens alone, and in the top bar on a laptop. The logo on every screen leads Home, and the icon at the top right to the settings. Home shows My work, and Asanas the Library. Everything else is opened from an object. Rejected: today's "Editor" and "Sheets" tabs, because a tab for a single open document hides which document it is and lets a second one replace it.
+Navigation: two places, **Home** and **Asanas**, at the bottom of a phone on these two screens alone, and in the top bar on a laptop. The logo on every screen leads Home, and the icon at the top right to the settings. Home begins with what the teacher worked on last and has the series; My work, the list of everything, is one tap further. Asanas has the asanas of the Library. Everything else is opened from an object. Rejected: today's "Editor" and "Sheets" tabs, because a tab for a single open document hides which document it is and lets a second one replace it.
 
 Shared rules: text at least 16px, touch targets at least 44px, light background only, no hover effects, one primary button per screen, the browser's back button always works. Laptop layout starts at 900px width.
 
 ### 6.1 Library
-- **Purpose:** find an asana or a ready-made sheet in seconds.
-- **On it:** search field, switch Asanas / Sheets, chips for family (Standing, Seated, Twist, ...) and level (1 to 5), grid of figures with English and Sanskrit name. Two columns on a phone, five or six on a laptop. Own asanas that match appear first, marked "Mine".
+- **Purpose:** find an asana in seconds. The ready-made sheets stand on Home, as series.
+- **On it:** search field, chips for family (Standing, Seated, Twist, ...) and level (1 to 5), grid of figures with English and Sanskrit name. Two columns on a phone, five or six on a laptop. Own asanas that match appear first, marked "Mine".
 - **Actions:** open; long press or the "+" on a card to add it to a sheet.
 - **Empty state:** "Nothing called 'xyz'." with the three closest names and "Clear filters".
 
@@ -374,8 +374,16 @@ Rejected: sliders first (today), because azimuth and elevation are engine words.
 
 ### 6.9 My work
 - **On it:** Sheets, Asanas, Collections, sorted by last change; search; the age of the last backup; New sheet, Import, Backup; Select, to delete one or several; Recently deleted. What cannot be read is named above the lists.
-- **Opens on:** the tab of what was changed last, so nobody looks for the asana they just made. A tab that somebody chose is in the address. Without any work it is Sheets.
-- **Empty state:** three starting points: "Open the Hatha Beginner Flow", "Make a sheet", "Open a file or link".
+- **Opens from:** Home, with "All sheets", "Your asanas" or "Your collections". The tab is in the address.
+- **Empty state:** each tab says what it is for and where to begin.
+
+### 6.9a Home
+- **Purpose:** whoever comes back goes on with one tap, and a new teacher opens a series or starts a sheet with one tap.
+- **First visit:** "Start your own" with New sheet, then "Or begin with a series".
+- **Later:** "Continue" with the three sheets that were opened last and every draft, then New sheet and the ways to My work, then "Series".
+- **Series:** every sheet of the Library, the easiest first by the mean difficulty of its asanas, each with three figures from all over it. None is named in the code.
+- **Backup:** its line is here only when one is due. What cannot be read is named above everything.
+- **At the end:** Import and Recently deleted.
 
 ### 6.10 Settings
 Added on 2026-12-25 after the owner's decision on the figure.

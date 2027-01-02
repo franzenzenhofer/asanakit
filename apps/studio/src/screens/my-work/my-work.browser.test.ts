@@ -59,22 +59,6 @@ const selectAndDelete = async (name: string): Promise<void> => {
   await button('Delete').click();
 };
 
-describe('without any work', () => {
-  it('shows three ways to start, and a new sheet is stored and opened', async () => {
-    await open('#/home');
-    expect(await link('Open the Hatha Beginner Flow').getAttribute('href')).toBe('#/sheet/hatha-beginner');
-    expect(await link('Open a file or link').getAttribute('href')).toBe('#/import');
-    await button('Make a sheet').click();
-    await page.getByRole('heading', { level: 1, name: 'New sheet' }).waitFor();
-    const { objects: [sheet] } = await store.list();
-    expect(sheet).toMatchObject({ kind: 'sheet', name: 'New sheet', origin: 'made-here' });
-    expect(new URL(page.url()).hash).toBe(`#/sheet/${sheet?.id ?? ''}/edit`);
-    await page.goBack();
-    await rows().filter({ hasText: 'No steps yet' }).waitFor();
-    expect(await names()).toEqual(['New sheet']);
-  });
-});
-
 describe('the lists', () => {
   it('have the last change first, with its day, where it comes from and its figure', async () => {
     const tree = await add(poseText('tree', 'Tree'));
@@ -82,7 +66,7 @@ describe('the lists', () => {
     const [received] = await store.change([{ do: 'add', text: poseText('gift', 'Gift'), origin: 'received' }]);
     await store.change([{ do: 'replace', was: tree, ...mine(poseText('tree', 'Tall tree')) }]);
     await askDatabase(page.context().pages()[0] as Page, 'put', { ...received, changedAt: '2020-03-07T12:00:00.000Z' });
-    await open('#/home');
+    await open('#/home/sheets');
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await rows().first().locator('svg').first().waitFor();
     expect(await names()).toEqual(['Tall tree', 'My mountain', 'Gift']);
@@ -96,7 +80,7 @@ describe('the lists', () => {
 
   it('open an object by a tap anywhere in its row, but not where it says its source', async () => {
     await add(variationText('mine', 'My mountain', { base: 'tadasana', hash: await libraryHash('tadasana') }));
-    await open('#/home');
+    await open('#/home/sheets');
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await link('From Mountain Pose').click();
     await page.waitForURL(/#\/asana\/mine\/origin$/);
@@ -109,7 +93,7 @@ describe('the lists', () => {
     const tree = await add(poseText('tree', 'Tree'));
     await add(poseText('palm', 'Palm'));
     await treeSheet(tree);
-    await open('#/home');
+    await open('#/home/sheets');
     await page.getByRole('searchbox', { name: 'Search my work' }).fill('palm');
     await page.getByText("Nothing called 'palm' among your sheets.").waitFor();
     await button('Show 1 asana').click();
@@ -124,30 +108,10 @@ describe('the tab that is open', () => {
   const shown = (): Promise<string | null> => page.getByRole('tab', { selected: true }).textContent();
   const hash = (): string => new URL(page.url()).hash;
 
-  it('is that of the last change, from the first picture on, and no later change moves it', async () => {
+  it('stands in the address, also after a reload and on the way back', async () => {
     await add(bareSheet('flow', 'Flow'));
     await add(poseText('tree', 'Tree'));
-    await page.addInitScript(() => {
-      const seen: string[] = [];
-      Object.assign(window, { seen });
-      new MutationObserver(() => {
-        const name = document.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
-        if (name && seen.at(-1) !== name) seen.push(name);
-      }).observe(document, { childList: true, subtree: true, attributes: true });
-    });
-    await open('#/home');
-    await link('Tree').waitFor();
-    await add(bareSheet('other', 'Other'));
-    await selectAndDelete('Tree');
-    await page.getByText('You have no asanas of your own yet.').waitFor();
-    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['Asanas']);
-    expect(hash()).toBe('#/home');
-  });
-
-  it('stays in the address when somebody chose it, and Home in the navigation leads to the last change again', async () => {
-    await add(bareSheet('flow', 'Flow'));
-    await add(poseText('tree', 'Tree'));
-    await open('#/home');
+    await open('#/home/asanas');
     await link('Tree').waitFor();
     await page.getByRole('tab', { name: 'Sheets' }).click();
     await expect.poll(hash).toBe('#/home/sheets');
@@ -158,9 +122,6 @@ describe('the tab that is open', () => {
     await page.goBack();
     await link('Flow').waitFor();
     expect(await shown()).toBe('Sheets');
-    await page.locator('nav').getByRole('link', { name: 'Home' }).click();
-    await link('Tree').waitFor();
-    expect(await shown()).toBe('Asanas');
   });
 });
 
@@ -181,7 +142,7 @@ describe('deleting', () => {
   it('can be undone, and later taken back from Recently deleted, and the sheet still draws the asana', async () => {
     const tree = await add(poseText('tree', 'Tree'));
     await treeSheet(tree);
-    await open('#/home');
+    await open('#/home/sheets');
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await selectAndDelete('Tree');
     await said('Tree is in Recently deleted.');
@@ -208,7 +169,7 @@ describe('deleting', () => {
 
   it('takes only what is selected and in view, and one Undo brings all of it back', async () => {
     for (const name of ['Tree', 'Palm', 'Oak tree']) await add(poseText(name.toLowerCase().replace(' ', '-'), name));
-    await open('#/home');
+    await open('#/home/sheets');
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await button('Select').click();
     expect(await button('Delete').isDisabled()).toBe(true);
@@ -241,7 +202,7 @@ describe('deleting', () => {
     await context.close();
     context = await browser.newContext();
     page = await context.newPage();
-    await open('#/home');
+    await open('#/home/sheets');
     await limitStorage(page, 1_000_000);
     store = await openStoreIn(page);
     const fill = async (): Promise<void> => {
@@ -262,15 +223,15 @@ describe('deleting', () => {
 });
 
 it('what another tab adds, changes and deletes shows up without a reload', async () => {
-  await open('#/home');
-  await link('Open the Hatha Beginner Flow').waitFor();
+  await open('#/home/sheets');
+  await page.getByText('You have no sheets yet.').waitFor();
   const tree = await add(poseText('tree', 'Tree'));
   await page.getByRole('tab', { name: 'Asanas' }).click();
   await link('Tree').waitFor();
   const [tall] = await store.change([{ do: 'replace', was: tree, ...mine(poseText('tree', 'Tall tree')) }]);
   await link('Tall tree').waitFor();
   await store.change([{ do: 'remove', was: tall }]);
-  await link('Open the Hatha Beginner Flow').waitFor();
+  await page.getByText('You have no asanas of your own yet.').waitFor();
 });
 
 describe('what goes wrong', () => {
@@ -280,7 +241,7 @@ describe('what goes wrong', () => {
     if (other === undefined) throw new Error('no other tab');
     const record = { ...healthy, id: 'old', name: 'Old one', text: poseText('old', 'Old one').replace('asanakit: 4', 'asanakit: 3') };
     await askDatabase(other, 'put', record);
-    await open('#/home');
+    await open('#/home/sheets');
     await said("Studio cannot read the asana 'Old one'. It stays on this device as it is.");
     await said('is format 3');
     await page.locator('.message', { hasText: 'Old one' }).getByRole('button', { name: 'Delete' }).click();
@@ -297,7 +258,7 @@ describe('what goes wrong', () => {
     const [other] = context.pages();
     if (other === undefined) throw new Error('no other tab');
     await askDatabase(other, 'put', { ...flow, text: flow.text.replace('asanakit: 4', 'asanakit: 3') });
-    await open('#/home');
+    await open('#/home/sheets');
     await said("Studio cannot read the sheet 'Old one'.");
     await page.getByText('You have no sheets that Studio can read.').waitFor();
     expect(await page.getByText('You have no sheets yet').count()).toBe(0);
@@ -306,10 +267,9 @@ describe('what goes wrong', () => {
   });
 
   it('a store that cannot be opened says why, and can be tried again', async () => {
-    await page.goto(`${insecureStudio()}/#/home`);
+    await page.goto(`${insecureStudio()}/#/home/sheets`);
     await said('Studio can keep your work only on a page whose address begins with https.');
     await button('Retry').click();
     await said('Studio can keep your work only on a page whose address begins with https.');
-    expect(await marked()).toEqual(['Home']);
   });
 });

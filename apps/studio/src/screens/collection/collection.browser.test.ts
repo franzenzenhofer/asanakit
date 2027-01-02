@@ -26,7 +26,7 @@ const file = (...texts: readonly string[]): string => texts.join('---\n');
 
 const importFile = async (text: string): Promise<void> => {
   await open('#/home');
-  await title('My work').waitFor();
+  await title('Home').waitFor();
   await open('#/import');
   await title('Import').waitFor();
   await drop(text);
@@ -37,8 +37,7 @@ describe('a collection', () => {
     await add(bareSheet('monday', 'Monday'));
     await add(bareSheet('friday', 'Friday'));
     await add(variationText('low', 'Low mountain', { base: 'tadasana', hash: await libraryHash('tadasana') }));
-    await open('#/home');
-    await tab('Collections').click();
+    await open('#/home/collections');
     await page.getByText('You have no collections yet.').waitFor();
     await button('New collection').click();
     await field('Name of this collection').waitFor();
@@ -94,8 +93,7 @@ describe('a collection', () => {
     await nameIs('course', 'Retreat');
     await page.reload();
     await title('Retreat').waitFor();
-    await open('#/home');
-    await tab('Collections').click();
+    await open('#/home/collections');
     await page.locator('.object-row', { hasText: 'Retreat' }).getByText('3 asanas').waitFor();
     await tab('Sheets').click();
     await page.getByRole('searchbox').fill('retreat');
@@ -265,8 +263,7 @@ describe('what a collection holds', () => {
   it('stays in My work when the collection is deleted, and the collection comes back whole', async () => {
     await three();
     await add(COURSE);
-    await open('#/home');
-    await tab('Collections').click();
+    await open('#/home/collections');
     await button('Select').click();
     await tick('Course');
     await button('Delete').click();

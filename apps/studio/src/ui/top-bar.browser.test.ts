@@ -45,7 +45,7 @@ it('the logo leads Home, also out of a dialog', async () => {
     await open(address);
     await page.locator('h1').first().waitFor();
     await tap('.logo');
-    await title('My work').waitFor();
+    await title('Home').waitFor();
     expect(await page.locator('dialog').count()).toBe(0);
   }
 });

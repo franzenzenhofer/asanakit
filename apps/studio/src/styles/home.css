@@ -1,0 +1,144 @@
+/* Home: figures on a ground from edge to edge, with their names. Nothing else parts one row from the next. */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s8);
+}
+
+.home > section + section {
+  margin-top: var(--s4);
+}
+
+/* Without a message it is out of the grid, which would give it a gap of its own. */
+.home > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+.home h2 {
+  margin: var(--flat);
+  font: var(--title);
+}
+
+/* A ground is placed against its list and not its item, so the items of one line of the list stand on one ground. */
+.continue,
+.series-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: var(--s4) 0 0;
+  padding: var(--flat);
+  list-style: none;
+}
+
+.continue {
+  gap: var(--s6);
+}
+
+.series-list {
+  gap: var(--s16) var(--s8);
+}
+
+:is(.continue, .series-list) .ground {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+
+/* At the end of it lies the ground, also below a name that is taller than the figure. */
+.continue > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+
+.continue-row {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: end;
+  gap: var(--s4);
+  transition: background-color var(--state-time) var(--ease);
+}
+
+/* The place of a figure goes on below its floor, and there the ground lies. */
+.continue-figure {
+  flex: none;
+  width: var(--sample);
+  height: var(--sample);
+  margin-bottom: calc(var(--s2) * -1);
+}
+
+.continue-words {
+  display: grid;
+  gap: var(--s1);
+  align-self: center;
+  min-width: 0;
+  padding-block: var(--s2) var(--s4);
+}
+
+.home-name {
+  font: var(--name);
+}
+
+/* The figure and the words lead to the same page as the name. */
+.home-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.home-mark {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.home-start,
+.home-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s6);
+}
+
+.home h2 + .home-start {
+  margin-top: var(--s4);
+}
+
+.series-list .ground {
+  margin-top: calc(var(--sample) - var(--s4));
+}
+
+.series {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--s1);
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.series-figures {
+  display: flex;
+  justify-content: space-around;
+  justify-self: stretch;
+}
+
+:is(.continue-row, .series):has(.home-name:active) {
+  background: var(--wash);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .continue {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .series-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* One ground for a line, and not the same one twice. */
+  .continue > :nth-child(2n) .ground,
+  .series-list > :not(:nth-child(3n + 1)) .ground {
+    display: none;
+  }
+}

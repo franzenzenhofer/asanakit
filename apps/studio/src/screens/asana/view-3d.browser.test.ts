@@ -319,7 +319,7 @@ describe('the graphics of the device', () => {
     await show3d();
     const isFreeAfterLeaving = await watchMemory();
     await page.getByRole('link', { name: 'asanakit' }).click();
-    await page.getByRole('heading', { level: 1, name: 'My work' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'Home' }).waitFor();
     await expect.poll(isFreeAfterLeaving).toBe(true);
   });
 

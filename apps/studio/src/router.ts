@@ -46,16 +46,17 @@ const OBJECT_PAGES = {
   'collection-share': { path: 'collection/:id/share', title: 'Share', place: 'home' },
 } as const satisfies Record<string, Page>;
 
-/** The tabs of Home, as its address names them. */
+/** The lists of everything the teacher has, as their addresses name them. */
 const WORK_TABS = ['sheets', 'asanas', 'collections'] as const;
 
 export type WorkTab = typeof WORK_TABS[number];
 
-/** Without a tab nobody has chosen one yet. */
 interface WorkRoute {
-  readonly page: 'home';
-  readonly tab?: WorkTab;
+  readonly page: 'my-work';
+  readonly tab: WorkTab;
 }
+
+const WORK_PAGE: Page = { path: 'home', title: 'My work', place: 'home' };
 
 type PlainPage = keyof typeof PLAIN_PAGES;
 type ObjectPage = keyof typeof OBJECT_PAGES;
@@ -74,7 +75,7 @@ interface StepRoute {
 type WholeObjectPage = Exclude<ObjectPage, StepRoute['page']>;
 
 export type KnownRoute =
-  | { [P in Exclude<PlainPage, WorkRoute['page']>]: { readonly page: P } }[Exclude<PlainPage, WorkRoute['page']>]
+  | { [P in PlainPage]: { readonly page: P } }[PlainPage]
   | WorkRoute
   | { [P in WholeObjectPage]: { readonly page: P; readonly id: string } }[WholeObjectPage]
   | StepRoute
@@ -117,8 +118,8 @@ export const parseRoute = (address: string): Route => {
   const path = address.startsWith('#/') ? address.slice(2) : '';
   const plain = plainPages.find((name) => PLAIN_PAGES[name].path === path);
   if (plain !== undefined) return { page: plain };
-  const tab = WORK_TABS.find((name) => path === `${PLAIN_PAGES.home.path}/${name}`);
-  if (tab !== undefined) return { page: 'home', tab };
+  const tab = WORK_TABS.find((name) => path === `${WORK_PAGE.path}/${name}`);
+  if (tab !== undefined) return { page: 'my-work', tab };
   return parseObjectPage(path) ?? parseStepPage(path) ?? { page: 'unknown', address };
 };
 
@@ -129,14 +130,14 @@ export const formatRoute = (route: KnownRoute): string => {
     const path = OBJECT_PAGES[route.page].path.replace(':id', () => encodeURIComponent(route.id));
     return `#/${route.page === 'sheet-asana' ? path.replace(':step', `${route.section + 1}-${route.step + 1}`) : path}`;
   }
-  const tab = 'tab' in route ? `/${route.tab}` : '';
-  return `#/${PLAIN_PAGES[route.page].path}${tab}`;
+  return `#/${route.page === 'my-work' ? `${WORK_PAGE.path}/${route.tab}` : PLAIN_PAGES[route.page].path}`;
 };
 
 /** The title of a page, and the place it belongs to when its object is one of the library. A received link and an unknown address belong to neither. */
 export const pageOf = (route: Route): { readonly title: string; readonly place?: Place } => {
   if (route.page === 'receive') return { title: 'Shared with you' };
   if (route.page === 'unknown') return { title: 'Page not found' };
+  if (route.page === 'my-work') return WORK_PAGE;
   return 'id' in route ? OBJECT_PAGES[route.page] : PLAIN_PAGES[route.page];
 };
 

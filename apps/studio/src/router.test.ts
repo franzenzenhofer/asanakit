@@ -5,6 +5,7 @@ import { formatRoute, pageOf, parseRoute, placeOf, type KnownRoute } from './rou
 const ADDRESSES: { [Page in KnownRoute['page']]: [address: string, route: Extract<KnownRoute, { page: Page }>] } = {
   asanas: ['#/asanas', { page: 'asanas' }],
   home: ['#/home', { page: 'home' }],
+  'my-work': ['#/home/sheets', { page: 'my-work', tab: 'sheets' }],
   deleted: ['#/home/deleted', { page: 'deleted' }],
   settings: ['#/settings', { page: 'settings' }],
   import: ['#/import', { page: 'import' }],
@@ -40,9 +41,9 @@ describe('the address of a page', () => {
     expect(formatRoute(route)).toBe(address);
   });
 
-  it.each(['sheets', 'asanas', 'collections'] as const)('names the tab %s of My work that somebody chose', (tab) => {
-    expect(parseRoute(`#/home/${tab}`)).toEqual({ page: 'home', tab });
-    expect(formatRoute({ page: 'home', tab })).toBe(`#/home/${tab}`);
+  it.each(['sheets', 'asanas', 'collections'] as const)('has a page for the %s of the teacher', (tab) => {
+    expect(parseRoute(`#/home/${tab}`)).toEqual({ page: 'my-work', tab });
+    expect(formatRoute({ page: 'my-work', tab })).toBe(`#/home/${tab}`);
   });
 
   it.each(['a/b', 'a b', '100%', 'Vṛkṣāsana', '#', '?', 'edit'])('carries the id "%s" unharmed', (id) => {

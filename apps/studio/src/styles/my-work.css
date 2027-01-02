@@ -75,14 +75,6 @@
   margin-right: calc(var(--s4) * -1);
 }
 
-.starting-points {
-  display: grid;
-  justify-items: start;
-  margin: var(--flat);
-  padding: var(--flat);
-  list-style: none;
-}
-
 .page-link {
   display: inline-flex;
   align-items: center;

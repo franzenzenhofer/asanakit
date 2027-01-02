@@ -166,7 +166,7 @@ describe('settings that this Studio cannot use', () => {
   it('make no new sheet, and an asana still goes into one that is there', async () => {
     await go('#/home');
     await button('New sheet').first().click();
-    await page.locator('.my-work .message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
+    await page.locator('.home .message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
     expect(await store.refs()).toEqual([]);
     const added = page.locator('.added-place .message');
     await go('#/asana/savasana');
@@ -262,14 +262,14 @@ describe('a store that does not answer', () => {
 });
 
 describe('Settings', () => {
-  it('has the paper and the side for new sheets, and Back leads to My work', async () => {
+  it('has the paper and the side for new sheets, and Back leads Home', async () => {
     await go('#/home');
     await page.getByRole('link', { name: 'Settings' }).click();
     await page.getByRole('radiogroup', { name: 'Paper size' }).getByText('Letter').click();
     await page.getByRole('radiogroup', { name: 'Start side' }).getByText('Left').click();
     await expect.poll(stored).toEqual({ style: 'stick', paper: 'letter', startSide: 'left' });
     await button('Back').click();
-    await page.getByRole('heading', { level: 1, name: 'My work' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'Home' }).waitFor();
     await button('New sheet').click();
     await page.waitForURL(/sheet\/new-sheet-.*\/edit/);
     const [{ text } = { text: '' }] = (await store.list()).objects;
@@ -318,7 +318,7 @@ describe('Settings', () => {
 
 describe('the settings in a backup', () => {
   const backUp = async (): Promise<string> => {
-    await go('#/home');
+    await go('#/home/sheets');
     const [download] = await Promise.all([page.waitForEvent('download'), button('Back up now').click()]);
     return readFile(await download.path(), 'utf8');
   };

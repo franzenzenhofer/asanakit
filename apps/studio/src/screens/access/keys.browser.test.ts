@@ -28,6 +28,7 @@ it('the steps of the builder and the asanas to add are one link apart on a lapto
 it('whoever has ticked a whole sheet to insert is one link away from where it goes', async () => {
   await openFlow('/edit/insert');
   const keys = keyboard(page);
+  await keys.isOn('heading', 'Insert from a sheet');
   await keys.tabTo('button', 'Ashtanga Primary Series');
   await keys.press('Enter');
   await field('The whole sheet').waitFor();
