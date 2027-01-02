@@ -1,4 +1,4 @@
-/* Save: the button, and the list "Save to". */
+/* Save: the button of the editor, and the list "Save to": one card, a line for each sheet. */
 .save-button {
   display: grid;
   min-height: var(--control);
@@ -15,74 +15,70 @@
   color: var(--red);
 }
 
-/* The figure stands on the ground beside its name. */
-.save-asana {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  gap: 0 var(--s4);
-  margin-bottom: var(--s4);
+.save-sheets {
+  padding: 0;
+  overflow: hidden;
 }
 
-.save-asana > .ground {
-  grid-column: 1 / -1;
+.save-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--s16);
+  padding: var(--s1) var(--s4);
 }
 
-/* On a laptop the list is narrower than the window, and the ground is as wide as the list. */
-@media (min-width: var(--bp-laptop)) {
-  .save-asana > .ground {
-    width: 100%;
-    margin-inline: 0;
-  }
+:is(.save-row, .save-steps) + :is(.save-row, .save-steps) {
+  border-top: var(--between);
 }
 
-.save-asana h3 {
-  margin: 0;
+.save-row > .check-row {
+  flex: 1;
+  min-width: 0;
+  gap: var(--s3);
   font: var(--name);
 }
 
-.save-asana p {
-  margin: 0 0 var(--s2);
+.save-row > .check-row .radio-note {
+  color: var(--soft);
   font: var(--label);
 }
 
-.save-asana .asana-sanskrit {
-  font: var(--sanskrit);
+.save-figure {
+  flex: none;
+  width: var(--thumb);
 }
 
-.save-sheets {
-  display: grid;
-  gap: var(--s2);
+.save-figure .figure-drawing {
+  height: calc(var(--thumb) * 0.8);
 }
 
 .save-steps > p {
   margin: 0;
+  padding: var(--s3) var(--s4) 0;
+  font: var(--name);
 }
 
-/* Each step stands under the name of its sheet, as far in as the names of the others are. */
-.save-steps > .check-row {
-  margin-left: calc(var(--tick) + var(--s2));
-}
-
-/* The name stands beside the tick, and below it where the words are large. */
-.save-new {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0 var(--s4);
-}
-
-.save-new > .field-error {
-  grid-column: 2;
-  margin: 0;
+/* Each step stands under the name of its sheet. */
+.save-steps > .save-row > .check-row {
   font: var(--label);
+}
+
+/* The plus and the tick have the same room, so the field stays where it is. */
+.save-new > :is(.save-plus, .check) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tick);
+  min-height: var(--hit);
+  color: var(--soft);
 }
 
 .save-nothing {
   margin: 0;
+  text-align: center;
 }
 
-/* It gives its gap away as long as it says nothing. */
-.save-nothing:empty {
-  position: absolute;
+.save-nothing:not(:empty) {
+  margin-top: var(--s4);
 }

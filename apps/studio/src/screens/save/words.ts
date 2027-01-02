@@ -47,8 +47,6 @@ export const sheetWords = ({ id, was, rows }: SaveSheet): string | undefined => 
 export const twinWords = ({ id, name, was }: SaveSheet, sheets: readonly SaveSheet[], now: Date): string | undefined =>
   (was !== undefined && sheets.some((other) => other.id !== id && other.name === name) ? versionWords(was.changedAt, now) : undefined);
 
-export const NAME_IT = 'Type a name for the new sheet.';
-
 /** Nothing was written. Where a sheet was changed elsewhere, the list has been read again by now. */
 export const notSavedWords = (fault: StoreFault): string =>
   `${faultWords(fault)}${fault.code === 'changed-elsewhere' || fault.code === 'gone' ? ' The list shows it as it is now, and your ticks are still there.' : ''}`;

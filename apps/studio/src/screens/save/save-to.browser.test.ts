@@ -22,8 +22,9 @@ const textOf = async (id: string): Promise<string | undefined> => (await store.r
 
 const named = async (name: string): Promise<StoredObject | undefined> => (await store.list()).objects.find((object) => object.name === name);
 
-/** The names of the boxes from top to bottom, without what stands below them. */
-const boxes = (): Promise<string[]> => list().locator('.check-row').evaluateAll((all) => all.map((one) => {
+/** The rows from top to bottom, without what stands below their names. */
+const boxes = (): Promise<string[]> => list().locator(':is(.check-row, .save-new)').evaluateAll((all) => all.map((one) => {
+  if (one.matches('.save-new')) return 'New sheet';
   const note = one.querySelector('.radio-note')?.textContent ?? '';
   return (one.textContent ?? '').slice(0, (one.textContent ?? '').length - note.length);
 }));
@@ -114,7 +115,7 @@ describe('a new sheet', () => {
     await open(`${TREE}/save`);
     await newName().fill('E');
     await newName().fill('');
-    expect([await box('New sheet').isChecked(), await box('General').isChecked()]).toEqual([false, true]);
+    expect([await box('New sheet').count(), await box('General').isChecked()]).toEqual([0, true]);
     await box('General').uncheck();
     await box('General').check();
     await newName().fill('Evening');
@@ -131,15 +132,20 @@ describe('a new sheet', () => {
     expect(await box('general').isChecked()).toBe(true);
   });
 
-  it('that is ticked has the focus in its name, and without one it is asked for', async () => {
+  it('has a plus that leads into its name, and a tick only once it has one', async () => {
     await open(`${TREE}/save`);
-    await box('New sheet').check();
+    await list().locator('.save-plus').click();
     await expect.poll(() => newName().evaluate((one) => one === document.activeElement)).toBe(true);
-    await save();
-    await list().getByText('Type a name for the new sheet.').waitFor();
-    expect(await store.refs()).toEqual([]);
+    expect(await box('New sheet').count()).toBe(0);
+    await newName().fill('   ');
+    expect([await box('New sheet').count(), await box('General').isChecked()]).toEqual([0, true]);
+  });
+
+  it('is saved by the key "done" of the keyboard too', async () => {
+    await open(`${TREE}/save`);
     await newName().fill('Evening');
-    expect(await list().getByText('Type a name for the new sheet.').count()).toBe(0);
+    await newName().press('Enter');
+    await said('Saved to Evening');
   });
 });
 
@@ -170,7 +176,7 @@ describe('from a bundled series', () => {
 
 describe('a way through Settings', () => {
   const thereAndBack = async (): Promise<void> => {
-    await list().getByRole('link', { name: 'Settings' }).click();
+    await page.evaluate(() => { location.hash = '#/settings'; });
     await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
     await page.goBack();
     await list().waitFor();
@@ -190,7 +196,7 @@ describe('a way through Settings', () => {
     await said('Saved to Evening and 1 more');
     await button(SAVED).click();
     await box('Evening').waitFor();
-    expect([await box('New sheet').isChecked(), await newName().inputValue()]).toEqual([false, '']);
+    expect([await box('New sheet').count(), await newName().inputValue()]).toEqual([0, '']);
   });
 
   it('leaves the copy of the series in the list, with its tick', async () => {
@@ -207,6 +213,37 @@ describe('a way through Settings', () => {
   });
 });
 
+describe('leaving it', () => {
+  const unsaved = async (leave: () => Promise<unknown>): Promise<void> => {
+    await open(TREE);
+    await open(`${TREE}/save`);
+    await newName().fill('Evening');
+    await leave();
+    await list().waitFor({ state: 'detached' });
+    expect(await store.refs()).toEqual([]);
+  };
+
+  it.each<[string, () => Promise<unknown>]>([
+    ['Close', () => list().getByRole('button', { name: 'Close' }).click()],
+    ['Escape', () => page.keyboard.press('Escape')],
+    ['a tap beside it', () => page.mouse.click(20, 20)],
+    ['Back', () => page.goBack()],
+  ])('by %s drops what was not saved', async (_, leave) => {
+    await unsaved(leave);
+  });
+
+  it('does not happen when a finger only lets go beside it', async () => {
+    await open(`${TREE}/save`);
+    const field = await newName().boundingBox();
+    if (field === null) throw new Error('The field is not on the page.');
+    await page.mouse.move(field.x + 40, field.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(20, 20);
+    await page.mouse.up();
+    expect(await list().isVisible()).toBe(true);
+  });
+});
+
 describe('many sheets', () => {
   it('have a search from 8 on, and what it hides keeps its tick', async () => {
     for (let n = 1; n <= 7; n += 1) await add(bareSheet(`s-${n}`, `Class ${n}`));
@@ -220,7 +257,7 @@ describe('many sheets', () => {
     await box('Class 3').waitFor({ state: 'detached' });
     expect(await boxes()).toEqual(['General', 'New sheet', 'Évening']);
     await list().getByRole('searchbox').fill('zzz');
-    await list().getByText("Nothing called 'zzz'.").waitFor();
+    await list().getByText('No sheet of this name', { exact: true }).waitFor();
     await save();
     await said('Saved to General and 1 more');
     expect(await textOf('s-3')).toContain('vrksasana');

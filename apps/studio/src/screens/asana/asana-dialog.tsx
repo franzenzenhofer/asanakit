@@ -22,12 +22,12 @@ interface AsanaDialogProps {
 }
 
 /** What the address opens over the asana. Save and Share take the asana itself, and Download makes pictures of what is seen. */
-export const AsanaDialog = ({ route, asana: { view, origin, source }, seen, saving }: AsanaDialogProps): JSX.Element | null => {
+export const AsanaDialog = ({ route, asana: { view, source }, seen, saving }: AsanaDialogProps): JSX.Element | null => {
   const { page, id } = route;
   const { pose: { name } } = view;
   const close = useCloseDialog({ isOpen: page !== 'asana', parent: { page: 'asana', id } });
   if (page === 'asana') return null;
-  if (page === 'asana-save') return <SaveTo view={view} origin={origin} saving={saving} onClose={close} onSaved={close} />;
+  if (page === 'asana-save') return <SaveTo saving={saving} onClose={close} onSaved={close} />;
   if (page === 'asana-share') {
     return <ShareDialog name={name} source={source} onClose={close}><Figure view={view} place="tile" caption="beside" sideKey /></ShareDialog>;
   }

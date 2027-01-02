@@ -112,3 +112,22 @@
     color: graytext;
   }
 }
+
+/* While somebody types there is little room, so the main button is one line. */
+.main-button:is([data-typing='true'] *) {
+  display: flex;
+  align-items: center;
+  min-height: var(--field);
+  padding-inline: var(--s6);
+  border-radius: var(--corner-field);
+  background: var(--red);
+  color: var(--card);
+}
+
+.main-button:is([data-typing='true'] *) > .round-disc {
+  width: auto;
+  height: auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}

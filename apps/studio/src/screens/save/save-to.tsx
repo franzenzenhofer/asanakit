@@ -1,28 +1,23 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { FigureView } from '../../engine/render.js';
+import { findWork, listWork } from '../../engine/listed-work.js';
 import { isGeneral } from '../../remix/general.js';
 import type { SaveSheet } from '../../remix/save-list.js';
+import { goTo } from '../../router.js';
 import type { DraftSource } from '../../store/draft-record.js';
-import type { Origin } from '../../store/record.js';
-import { Button } from '../../ui/button.js';
-import { Dialog } from '../../ui/dialog.js';
-import { Figure } from '../../ui/figure.js';
-import { Ground } from '../../ui/ground.js';
+import { BottomSheet } from '../../ui/bottom-sheet.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
-import { OwnerMark } from '../../ui/owner-mark.js';
+import { MainButton } from '../../ui/round-button.js';
+import { SearchField } from '../../ui/search-field.js';
 import { faultWords } from '../words.js';
 import type { Offer } from './load-offer.js';
 import { NewSheetRow } from './new-sheet-row.js';
 import { SaveRows } from './save-rows.js';
-import { SheetList } from './sheet-list.js';
 import type { Saving } from './use-saving.js';
 import { useTicks, type UsedTicks } from './use-ticks.js';
-import { NAME_IT } from './words.js';
+import { twinWords } from './words.js';
 
 interface SaveToProps {
-  readonly view: FigureView;
-  readonly origin: Origin | 'library';
   readonly saving: Saving;
   /** The step of an own sheet that it was opened from. */
   readonly at?: DraftSource['at'];
@@ -31,57 +26,48 @@ interface SaveToProps {
   readonly onSaved: (id: string) => void;
 }
 
-/** What is saved here. */
-const Asana = ({ view, origin }: Pick<SaveToProps, 'view' | 'origin'>): JSX.Element => {
-  const { name, sanskrit } = view.pose;
-  return (
-    <div class="save-asana">
-      <Figure view={view} place="sample" caption="beside" />
-      <div>
-        <h3>{name}</h3>
-        <OwnerMark of={{ kind: 'pose', origin, name }} />
-        {origin === 'library' && sanskrit !== undefined && <p class="asana-sanskrit" lang="sa-Latn">{sanskrit}</p>}
-      </div>
-      <Ground />
-    </div>
-  );
-};
+/** From so many own sheets on somebody rather types than looks. */
+const MANY = 8;
 
 const troubleOf = ({ offer, message, retry }: Saving): Message | undefined => {
   if (message?.tone === 'error') return message;
   if (offer === undefined) return undefined;
   if ('fault' in offer) return { text: faultWords(offer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] };
   const { refused } = offer.value;
-  return refused && { text: faultWords(refused), tone: 'warning', actions: [] };
+  return refused && { text: faultWords(refused), tone: 'warning', actions: [{ label: 'Open Settings', run: () => goTo({ page: 'settings' }) }] };
 };
+
+/** General and a copy of the series. They come before the new sheet. */
+const isFirst = ({ id, was }: SaveSheet): boolean => was === undefined || isGeneral({ kind: 'sheet', id });
+
+const found = (query: string, sheets: readonly SaveSheet[]): readonly SaveSheet[] =>
+  (query.trim() === '' ? sheets : findWork(query, sheets.map((sheet) => listWork({ ...sheet.source, sheet }))).map(({ object }) => object.sheet));
 
 interface ListProps {
   readonly offer: Offer;
   readonly used: UsedTicks;
-  readonly error: string | undefined;
+  readonly onDone: () => void;
 }
 
-/** General and a copy of the series, then a new sheet, then the sheets that are there. */
-const List = ({ offer: { list: { sheets }, refused }, used, error }: ListProps): JSX.Element => {
-  const isFirst = ({ id, was }: SaveSheet): boolean => was === undefined || isGeneral({ kind: 'sheet', id });
+/** General and a copy of the series, then a new sheet, then the own ones, with a search when there are many. What a search hides keeps its tick. */
+const List = ({ offer: { list: { sheets }, refused }, used: { ticks, toggle, ...fresh }, onDone }: ListProps): JSX.Element => {
+  const [query, setQuery] = useState('');
+  const own = sheets.filter((sheet) => !isFirst(sheet));
+  const shown = found(query, own);
   return (
-    <div class="save-sheets">
-      {sheets.filter(isFirst).map((sheet) => <SaveRows key={sheet.id} sheet={sheet} ticks={used.ticks} onToggle={used.toggle} />)}
-      {refused === undefined && <NewSheetRow {...used} error={error} />}
-      <SheetList sheets={sheets.filter((sheet) => !isFirst(sheet))} {...used} />
-    </div>
+    <>
+      {own.length >= MANY && <SearchField label="Search your sheets" hint="Search" value={query} onInput={setQuery} />}
+      <div class="card save-sheets">
+        {sheets.filter(isFirst).map((sheet) => <SaveRows key={sheet.id} sheet={sheet} ticks={ticks} onToggle={toggle} />)}
+        {refused === undefined && <NewSheetRow {...fresh} onDone={onDone} />}
+        {shown.map((sheet) => <SaveRows key={sheet.id} sheet={sheet} twin={twinWords(sheet, own, new Date())} ticks={ticks} onToggle={toggle} />)}
+      </div>
+      <p class="save-nothing" role="status">{shown.length === 0 && query.trim() !== '' ? 'No sheet of this name' : ''}</p>
+    </>
   );
 };
 
-interface SaveCommandProps {
-  readonly step: Saving['step'];
-  readonly isReady: boolean;
-  readonly onClick: () => void;
-}
-
-const SaveCommand = ({ step, isReady, onClick }: SaveCommandProps): JSX.Element => (
-  <Button kind="primary" disabled={!isReady} busy={step === 'busy'} busyLabel="Saving..." onClick={onClick}>{step === 'failed' ? 'Try again' : 'Save'}</Button>
-);
+const WORDS: Readonly<Partial<Record<Saving['step'], string>>> = { busy: 'Saving', failed: 'Try again' };
 
 /** The list begins without the fault of a tap on the page before. Back takes it away without its Close. */
 const useNoOldFault = (forgetFault: () => void): void => {
@@ -92,31 +78,32 @@ const useNoOldFault = (forgetFault: () => void): void => {
 };
 
 /** The list "Save to": a tick says that exactly this asana is in the sheet, or will be. Nothing is stored before Save. */
-export const SaveTo = ({ view, origin, saving, at, onClose, onSaved }: SaveToProps): JSX.Element => {
+export const SaveTo = ({ saving, at, onClose, onSaved }: SaveToProps): JSX.Element => {
   const { offer, step, saveTicks, forgetFault } = saving;
   const known = offer && 'value' in offer ? offer.value : undefined;
   const used = useTicks(known?.list, at);
-  const { ticks, fresh: { name, isTicked } } = used;
-  const [isAsked, setAsked] = useState(false);
-  const isNameless = isTicked && name.trim() === '';
   useNoOldFault(forgetFault);
   const close = (): void => {
     used.forget();
     onClose();
   };
   const save = async (): Promise<void> => {
-    setAsked(isNameless);
-    if (known === undefined || isNameless) return;
+    if (known === undefined || step === 'busy') return;
+    const { ticks, fresh: { name, isTicked } } = used;
     const savedAs = await saveTicks({ list: known.list, ticks, ...(isTicked ? { newName: name.trim() } : {}) });
     if (savedAs === undefined) return;
     used.forget();
     onSaved(savedAs);
   };
-  return (
-    <Dialog title="Save to" onClose={close} commands={<SaveCommand step={step} isReady={known !== undefined} onClick={() => void save()} />}>
-      <Asana view={view} origin={origin} />
+  const foot = (
+    <>
       <MessagePlace message={troubleOf(saving)} />
-      {known !== undefined && <List offer={known} used={used} error={isAsked && isNameless ? NAME_IT : undefined} />}
-    </Dialog>
+      <MainButton icon="save" word={WORDS[step] ?? 'Save'} atLimit={known === undefined} onClick={() => void save()} />
+    </>
+  );
+  return (
+    <BottomSheet title="Save to" onClose={close} foot={foot}>
+      {known !== undefined && <List offer={known} used={used} onDone={() => void save()} />}
+    </BottomSheet>
   );
 };

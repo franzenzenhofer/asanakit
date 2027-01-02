@@ -108,6 +108,9 @@
   --reading: 680px;
   --page: 1200px;
   --column: 640px;
+  --over: 560px;
+  /* What a keyboard covers of the lower edge. The page measures it. */
+  --covered: 0px;
   --hit: 44px;
   --control: 48px;
   --field: 54px;

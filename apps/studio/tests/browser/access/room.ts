@@ -165,6 +165,8 @@ const isInTheMiddle = ({ left, right }: DOMRect, { left: from, right: to }: DOMR
 
 /** The logo stands at the top of every screen, also of a dialog, and leads Home: in the middle on a phone, and at the left on a laptop. */
 const withoutLogo = (scope: Element): Trouble[] => {
+  // A few choices over a page are no screen: the bar of the page is behind them.
+  if (scope.matches('.bottom-sheet')) return [];
   const logo = [...scope.querySelectorAll('.top-bar > .logo')].find((one) => one.textContent.trim() === 'asanakit' && one.getAttribute('href') === '#/home' && !isUnseen(one));
   if (logo === undefined) return [{ rule: 'no-logo', element: scope, why: 'there is none' }];
   const box = logo.getBoundingClientRect();
@@ -176,6 +178,7 @@ const withoutLogo = (scope: Element): Trouble[] => {
 
 /** The icon for the settings stands at the top right of every screen. */
 const withoutSettings = (scope: Element): Trouble[] => {
+  if (scope.matches('.bottom-sheet')) return [];
   const icon = scope.querySelector('.top-bar > .settings-link[href="#/settings"]');
   if (icon === null || isUnseen(icon)) return [{ rule: 'no-settings', element: scope, why: 'there is none' }];
   const box = icon.getBoundingClientRect();

@@ -1,5 +1,6 @@
 /** The screens that show one asana, one sheet or one collection, and the pages about where it comes from. */
 import type { Route } from '../../../src/router.js';
+import { daySheet, stance, STANCE } from '../../save-documents.js';
 import { poseText } from '../../store-documents.js';
 import { add, bareSheet, button, field, firstChange, open, page, said, SAVED, store, title } from '../builder-tab.js';
 import { collectionText } from '../collection-tab.js';
@@ -59,9 +60,9 @@ const ASANA_PAGES = {
     { name: 'of the Library', reach: async () => { await addFlow(); await open('#/asana/vrksasana/save'); await page.getByRole('checkbox', { name: 'Tuesday beginners' }).waitFor(); } },
     { name: 'of my own', reach: async () => { await addShort(); await open('#/asana/short/save'); await page.getByRole('checkbox', { name: 'General' }).waitFor(); } },
     { name: 'with a new sheet', reach: async () => { await open(`${WARRIOR}/save`); await field('Name of the new sheet').fill('Evening'); } },
-    { name: 'with a new sheet that has no name', reach: async () => { await open(`${WARRIOR}/save`); await dialog().getByText('New sheet').click(); await dialog().getByRole('button', { name: 'Save' }).click(); await shows('Type a name for the new sheet.'); } },
+    { name: 'with an older drawing that goes out', reach: async () => { await add(stance(40)); await add(await daySheet('tuesday', [STANCE])); await open('#/asana/stance-k7q2m/save'); await drawn('.save-figure'); } },
     { name: 'with two sheets of one name', reach: async () => { await add(bareSheet('one', 'Tuesday')); await add(bareSheet('two', 'Tuesday')); await open(`${WARRIOR}/save`); await page.getByText(/^Changed today at/).first().waitFor(); } },
-    { name: 'with many sheets', reach: async () => { await addMany(); await open(`${WARRIOR}/save`); await search('zzz'); await shows("Nothing called 'zzz'."); } },
+    { name: 'with many sheets', reach: async () => { await addMany(); await open(`${WARRIOR}/save`); await search('zzz'); await shows('No sheet of this name'); } },
   ],
   'asana-share': [
     { name: 'of the Library', reach: async () => { await open(`${WARRIOR}/share`); await shows('What is included'); } },

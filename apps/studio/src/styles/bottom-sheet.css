@@ -1,0 +1,89 @@
+/* A sheet of choices over a page: on the lower edge, or on the keyboard. */
+.bottom-sheet {
+  width: 100%;
+  max-width: none;
+  max-height: calc((100dvh - var(--covered)) * 0.92);
+  margin: auto 0 var(--covered);
+  padding: 0;
+  border: none;
+  border-radius: var(--corner-over) var(--corner-over) 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.bottom-sheet[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  animation: over-in var(--over-time) var(--ease);
+}
+
+@keyframes over-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+.bottom-sheet::backdrop {
+  background: var(--veil);
+}
+
+.over-title {
+  display: grid;
+  grid-template-columns: var(--hit) minmax(0, 1fr) var(--hit);
+  align-items: center;
+  padding: var(--s3) var(--s3) var(--s2);
+}
+
+.over-title > h2 {
+  margin: 0;
+  font: var(--section);
+  letter-spacing: var(--space-section);
+  text-align: center;
+}
+
+.over-title > h2:focus-visible {
+  outline: none;
+}
+
+.over-body {
+  padding: var(--s1) var(--side) var(--s4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.over-body > .search {
+  margin-bottom: var(--s3);
+}
+
+.over-foot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  padding: var(--s1) var(--side) max(var(--s6), var(--safe));
+}
+
+/* What scrolls below it fades out. */
+.over-foot::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--s4);
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+}
+
+.bottom-sheet[data-typing='true'] .over-foot {
+  padding-bottom: var(--s3);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .bottom-sheet {
+    width: var(--over);
+    margin-inline: auto;
+  }
+}

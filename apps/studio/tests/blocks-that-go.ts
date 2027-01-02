@@ -16,7 +16,6 @@ export const BLOCKS_THAT_GO: Readonly<Record<string, { readonly ticket: string; 
       'screens/collection/add-dialog.tsx',
       'screens/collection/share-collection.tsx',
       'screens/print/print-bar.tsx',
-      'screens/save/save-to.tsx',
       'screens/share/share-dialog.tsx',
       'ui/install.tsx',
     ],
@@ -63,7 +62,6 @@ export const BLOCKS_THAT_GO: Readonly<Record<string, { readonly ticket: string; 
   ground: {
     ticket: 'E17-25',
     users: [
-      'screens/save/save-to.tsx',
       'screens/sheet/reading-list.tsx',
     ],
   },

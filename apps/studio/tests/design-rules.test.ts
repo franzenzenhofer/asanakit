@@ -113,6 +113,14 @@ describe('a planted breach is found', () => {
     expect(rulesOf(checkSource(line))).toEqual(['style outside the style sheets']);
   });
 
+  it('beside the one number that only the running page can measure, which itself passes', () => {
+    const measured = "style={{ '--covered': `${covers}px` }}";
+    expect(checkSource(measured)).toEqual([]);
+    for (const line of [`${measured} style={{ top: 3 }}`, "style={{ '--covered': `${covers}px`, color: 'red' }}", "style={{ '--card': '#000' }}"]) {
+      expect(rulesOf(checkSource(line))).toEqual(['style outside the style sheets']);
+    }
+  });
+
   it('in a question a script asks the browser', () => {
     expect(rulesOf(checkSource("matchMedia('(prefers-reduced-motion: reduce)')"))).toEqual(['motion or theme preference']);
   });

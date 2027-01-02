@@ -50,6 +50,9 @@ const SHARE = /^(100%|100dvh|100vw|[\d.]+fr)$/;
 
 const PREFERENCE = /prefers-(?:reduced-motion|color-scheme)/;
 
+/** What only the running page can measure: how much of the lower edge a keyboard covers. The style sheet says what follows from it. */
+const MEASURED = "style={{ '--covered': `${covers}px` }}";
+
 /** An inline style, a style element, or an attribute that gives an SVG its look. */
 const STYLE_IN_SOURCE = /\bstyle=|<style\b|\.style\b|\.cssText\b|\s(?:fill|stroke|color|opacity|font-?\w+|stroke-?\w+)=["{]/i;
 
@@ -177,6 +180,6 @@ export const checkStyles = (css: string, tokens: Tokens): Breach[] => {
 /** For .ts, .tsx and .html: the look belongs into the style sheets, where the rules above can read it. */
 export const checkSource = (text: string): Breach[] =>
   text.split('\n').flatMap((found, index) => [
-    ...(STYLE_IN_SOURCE.test(found) ? [{ rule: 'style outside the style sheets' as const, line: index + 1, found }] : []),
+    ...(STYLE_IN_SOURCE.test(found.replace(MEASURED, '')) ? [{ rule: 'style outside the style sheets' as const, line: index + 1, found }] : []),
     ...(PREFERENCE.test(found) ? [{ rule: 'motion or theme preference' as const, line: index + 1, found }] : []),
   ]);
