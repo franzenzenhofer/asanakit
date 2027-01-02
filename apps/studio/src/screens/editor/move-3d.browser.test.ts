@@ -1,7 +1,8 @@
+import { LANDMARK_IDS, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import type { CDPSession, Locator } from 'playwright';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { add, button, field, open, openForEachTest, openMove, page, store, storedAtRest } from '../../../tests/browser/builder-tab.js';
-import { placeOf } from '../../../tests/pose-places.js';
+import { apart, placeOf } from '../../../tests/pose-places.js';
 import { bundledText, poseOf } from '../../../tests/store-documents.js';
 import type { PartId } from '../../engine/drag.js';
 
@@ -88,8 +89,18 @@ const pull = async (part: PartId, [right, up]: readonly [number, number], body: 
   await send('touchEnd');
 };
 
+/**
+ * Two pulls never end on the same part of a pixel, and that is enough for another whole degree here or there. So every joint may be
+ * a hundredth of the body height away, which is a pixel and a half in 3D, and all that is not a number of the figure is the same.
+ */
+const expectSameAsana = (text: string, other: string): void => {
+  const [one, two] = [text, other].map(poseOf) as [PoseSpec, PoseSpec];
+  expect({ ...one, figure: undefined }).toEqual({ ...two, figure: undefined });
+  expect(LANDMARK_IDS.filter((id) => apart(one, two, id) > 0.01)).toEqual([]);
+};
+
 describe('a finger on a dot in 3D', () => {
-  it.each([['handR', [-0.05, 0.12]], ['hips', [0, -0.09]]] as const)('gives the same YAML as the same pull in 2D from the same angle: %s', async (part, by) => {
+  it.each([['handR', [-0.05, 0.12]], ['hips', [0, -0.09]]] as const)('gives the same asana as the same pull in 2D from the same angle: %s', async (part, by) => {
     const text = await edit();
     await pull(part, by, await pixelsPerBody(text));
     const drawn = await storedAtRest('own', text);
@@ -97,7 +108,7 @@ describe('a finger on a dot in 3D', () => {
     await expect.poll(storedText).toBe(text);
     await show3d();
     await pull(part, by, await pixelsPerBody(text));
-    expect(await storedAtRest('own', text)).toBe(drawn);
+    expectSameAsana(await storedAtRest('own', text), drawn);
     await button('Undo').click();
     await expect.poll(storedText).toBe(text);
   });

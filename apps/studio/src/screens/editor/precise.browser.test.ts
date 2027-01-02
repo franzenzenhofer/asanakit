@@ -316,7 +316,8 @@ describe('the slider of a joint', () => {
 
 describe('from a direction to joint angles', () => {
   it('the figure stays, the body check says what it finds, the panel says why it does now, and Undo takes it back', async () => {
-    await addVariationOf('utthita-parsvakonasana');
+    // Its right knee is given by a direction and bends sideways by 5 degrees, which only joint angles show.
+    await addVariationOf('parighasana');
     await openPrecise('mine');
     await field('Joint').selectOption('Right knee');
     await slider('Azimuth').waitFor();
