@@ -35,7 +35,8 @@ describe.each([['phone', undefined], ['laptop', LAPTOP]] as const)('on a %s', (d
     await tap('.settings-link');
     await title('Settings').waitFor();
     await page.getByRole('button', { name: 'Back', exact: true }).click();
-    await expect.poll(scrolled).toEqual(before);
+    // At the end of a page whose height is no whole number, a browser may stop one pixel earlier.
+    await expect.poll(async () => { const now = await scrolled(); return now.length === before.length && now.every((top, i) => Math.abs(top - (before[i] ?? 0)) <= 1); }).toBe(true);
     expect(page.url()).toBe(address);
   });
 });

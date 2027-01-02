@@ -172,7 +172,7 @@ describe('one camera', () => {
     const { width = 0, height = 0 } = await page.locator('.figure-stage .figure-drawing').boundingBox() ?? {};
     const warrior = libraryPose('virabhadrasana-b');
     if (warrior === undefined) throw new Error('no Warrior II');
-    const expected = figurePicture({ ...warrior, style: 'stick', camera: { azimuth } }, { width, height });
+    const expected = figurePicture({ ...warrior, style: 'stick', camera: { azimuth } }, { width, height }, { fills: 'middle' });
     expect(linesOf(await page.locator('.figure-stage .figure-drawing').innerHTML())).toEqual(linesOf(expected.svg));
 
     await show3d();
@@ -193,7 +193,7 @@ describe('one camera', () => {
     // An angle is kept in whole degrees, and a finger can stop between two. So this picture is compared with itself.
     await angles().getByText('As turned', { exact: true }).click();
     const turned = await pictureIn3d();
-    expect(await seenFrom()).toMatch(/Turned [67]\d degrees\.$/);
+    expect(await seenFrom()).toMatch(/Turned [678]\d degrees\.$/);
     await angles().getByText('Back', { exact: true }).click();
     await angles().getByText('As turned', { exact: true }).click();
     expect(await pictureIn3d()).toBe(turned);

@@ -117,13 +117,13 @@ describe('on a later visit', () => {
     expect(await firstName()).toBe('Tuesday beginners');
   });
 
-  it('a card shows figures of its sheet, and says what was shared', async () => {
+  it('a card shows the figures of its sheet that are not seen from above, and says what was shared', async () => {
     await addFlow();
     await add(bareSheet('monday', 'Monday'), 'received');
     await open('#/sheet/flow');
     await title('Tuesday beginners').waitFor();
     await open('#/home');
-    await expect.poll(() => first().locator('.figure').count()).toBe(4);
+    await expect.poll(() => first().locator('.figure').count()).toBe(3);
     await listOf('Your sheets').getByText('No asanas yet, shared with you').waitFor();
   });
 

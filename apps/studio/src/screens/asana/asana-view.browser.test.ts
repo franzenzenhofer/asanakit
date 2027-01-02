@@ -73,7 +73,7 @@ const picture = (): Promise<string> => stage().locator('.figure-drawing').innerH
 const boxOf = async (place: string): Promise<{ readonly x: number; readonly y: number; readonly width: number; readonly height: number }> =>
   await page.locator(place).boundingBox() ?? expect.fail(`no ${place}`);
 
-const variation = (): Locator => page.locator('.variation');
+const variation = (): Locator => page.locator('.picture-row .picture');
 
 const variationNames = (): Promise<string[]> => variation().locator('.figure + span').allTextContents();
 
@@ -286,7 +286,7 @@ describe('an asana of the teacher', () => {
     await page.getByText('Shared with you').waitFor();
     await addVariation('soft', 'Soft arms', 'virabhadrasana-b');
     await open(WARRIOR);
-    await expect.poll(async () => (await page.locator('.variation .owner-words').allTextContents()).sort()).toEqual(['Shared with you', 'Yours']);
+    await expect.poll(async () => (await page.locator('.picture-row .owner-words').allTextContents()).sort()).toEqual(['Shared with you', 'Yours']);
   });
 
   it('that is seen from an angle of its own has a way back to it', async () => {

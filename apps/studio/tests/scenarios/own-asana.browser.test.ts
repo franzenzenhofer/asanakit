@@ -38,7 +38,7 @@ scenario('d', 'an asana of the Library is made their own and saved to a new shee
   await teacher.picture('03-save-to');
   await teacher.write('Name of the new sheet', SHEET);
   await teacher.press('Save');
-  await teacher.reads(`Saved to ${SHEET}.`);
+  await teacher.reads(`Saved to ${SHEET}`);
   await teacher.sees(MINE);
   expect(await figure(teacher)).not.toBe(original);
   expect(teacher.taps, 'Asanas, open, Edit, pull, name, Save, Save').toBe(7);

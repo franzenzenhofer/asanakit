@@ -146,7 +146,7 @@ const checked = (): Promise<string[]> => page.locator('.settings input:checked')
 
 /** How many styles look chosen. The browser has a state of its own for a group without a choice, and that has a look, too. */
 const filled = (): Promise<number> => page.locator('.radio-row input')
-  .evaluateAll((all) => all.filter((one) => getComputedStyle(one).backgroundColor !== 'rgb(255, 255, 255)').length);
+  .evaluateAll((all) => all.filter((one) => getComputedStyle(one).backgroundColor === 'rgb(28, 27, 27)').length);
 
 describe('settings that this Studio cannot use', () => {
   beforeEach(() => refuse(BROKEN));
@@ -166,7 +166,7 @@ describe('settings that this Studio cannot use', () => {
   it('make no new sheet, and an asana still goes into one that is there', async () => {
     await go('#/home');
     await button('New sheet').first().click();
-    await page.locator('.home .message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
+    await page.locator('.new-sheet .message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
     expect(await store.refs()).toEqual([]);
     const told = page.locator('.dock .message');
     await go('#/asana/savasana');
@@ -176,7 +176,7 @@ describe('settings that this Studio cannot use', () => {
     await store.change([{ do: 'add', ...mine(OWN_STYLE.replace('pose: savasana', 'pose: tadasana').replace('id: savasana, name: Corpse', 'id: tadasana, name: Mountain')) }]);
     await go('#/asana/savasana/save');
     await page.getByRole('dialog').getByText('Nothing was made, because it needs your settings').waitFor();
-    await page.getByRole('checkbox', { name: 'Solid' }).check();
+    await page.getByRole('dialog').locator('.check-row', { hasText: 'Solid' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
     await told.getByText('Saved to Solid').waitFor();
   });

@@ -49,7 +49,7 @@ describe('ticks', () => {
     await button(SAVED).click();
     await box('tuesday').uncheck();
     await save();
-    await said('Taken out of tuesday.');
+    await said('Taken out of tuesday');
     await button('Save').waitFor();
     expect(await textOf('tuesday')).not.toContain('stance-k7q2m');
     expect((await store.read('pose', 'stance-k7q2m'))?.text).toBe(text);

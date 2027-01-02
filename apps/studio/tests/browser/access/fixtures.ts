@@ -25,9 +25,10 @@ export const shows = (text: string): Promise<void> => page.getByText(text).first
 export const search = (words: string): Promise<void> => page.getByRole('searchbox').fill(words);
 
 /** A change of Tree Pose that nobody has saved. */
+/** Begun just now, so it is what was touched last. */
 export const addDraft = async (): Promise<void> => {
   const draft = await draftOf({ text: bundledText('vrksasana') }, 40, { isMine: false });
-  await store.change([{ do: 'keep-draft', was: undefined, draft }]);
+  await store.change([{ do: 'keep-draft', was: undefined, draft: { ...draft, changedAt: new Date().toISOString() } }]);
 };
 
 /** Until a figure is drawn in the element. */
