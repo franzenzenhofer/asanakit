@@ -94,14 +94,15 @@ const wrongTones = (pose: PoseSpec, camera: CameraInput): string[] => {
   });
 };
 
-/** In how many directions round an elbow or a knee the trunk comes right up to what grows out of a limb that points at the camera. */
+/** In how many directions round an elbow or a knee the trunk comes right up to what grows out of a limb that points at the camera. What lies before them both may hide the gap. */
 const brokenRings = (pose: PoseSpec, camera: CameraInput): string[] => {
   const { painted, gap, seen } = pictureOf(pose, camera);
-  const isBodyAt = (place: Point): boolean => ['torso', 'upperArmR', 'thighR'].includes(seenAt(painted, place) ?? '');
   return RIGHT.map(seen).filter(({ length, radius }) => length < 0.9 * radius).flatMap(({ limb, joint, along, length, endRadius }) => {
     const order = painted.map(({ name }) => name);
     const own = limb.from === 'shoulderR' ? 'upperArmR' : 'thighR';
     if (order.indexOf(limb.next) < Math.max(order.indexOf('torso'), order.indexOf(own))) return [];
+    const behind = new Set(order.slice(0, order.indexOf(limb.next)));
+    const isBodyAt = (place: Point): boolean => ['torso', 'upperArmR', 'thighR'].some((part) => behind.has(part) && seenAt(painted, place) === part);
     const knee: Point = [joint[0] + along[0] * length, joint[1] + along[1] * length];
     const close = Array.from({ length: 24 }, (_, i) => (i * Math.PI) / 12)
       .filter((turn) => isBodyAt([knee[0] + (endRadius + gap / 2) * Math.cos(turn), knee[1] + (endRadius + gap / 2) * Math.sin(turn)])).length;
@@ -112,35 +113,47 @@ const brokenRings = (pose: PoseSpec, camera: CameraInput): string[] => {
 /** Beside the ball, and not as far out as a straight cut across the limb. */
 const CORNERS: readonly Point[] = [[0.95, 0.8], [0.95, -0.8]];
 
-/** A limb under the trunk with a black corner beside the round end of the trunk. */
+/** A limb with a black corner beside the ball out of which it grows, as a straight cut across it leaves one. */
 const blackCorners = (pose: PoseSpec, camera: CameraInput): string[] => {
   const { painted, seen } = pictureOf(pose, camera);
-  const order = painted.map(({ name }) => name);
   return LEFT.map(seen).flatMap((one) => {
     const own = one.limb.from === 'shoulderL' ? 'upperArmL' : 'thighL';
-    if (order.indexOf(own) > order.indexOf('torso') || one.length + one.endRadius < 2 * one.radius) return [];
+    if (one.length + one.endRadius < 2 * one.radius) return [];
     const count = CORNERS.filter((at) => seenAt(painted, placeOn(one, at)) === `${own}Cap`).length;
     return count > 0 ? [`${pose.id} ${own} from ${JSON.stringify(camera)}: ${count}`] : [];
   });
 };
 
-/** Places just outside a ball that lies over the trunk, each with one inside it. */
-const OVER_ITS_RIM: readonly (readonly [outside: Point, inside: Point])[] = Array.from({ length: 24 }, (_, i) => {
+/** Places just outside a ball that lies over the trunk, each with one inside it and one on its rim. */
+const OVER_ITS_RIM: readonly (readonly [outside: Point, inside: Point, rim: Point])[] = Array.from({ length: 24 }, (_, i) => {
   const turn = (i * Math.PI) / 12;
   const at = (radius: number): Point => [radius * Math.cos(turn), radius * Math.sin(turn)];
-  return [at(1.04), at(0.85)];
+  return [at(1.04), at(0.85), at(0.998)];
 });
 
 /** A ball that only touches the trunk round it. In a small picture the paper shines through between two edges that touch. */
 const seams = (pose: PoseSpec, camera: CameraInput): string[] => {
   const { painted, seen } = pictureOf(pose, camera);
   const order = painted.map(({ name }) => name);
-  const isInTrunk = (place: Point): boolean => windingAt(painted[order.indexOf('torso')]?.contours ?? [], place) !== 0;
+  const isIn = (name: string, place: Point): boolean => windingAt(painted[order.indexOf(name)]?.contours ?? [], place) !== 0;
   return LEFT.map(seen).flatMap((one) => {
     const own = one.limb.from === 'shoulderL' ? 'upperArmL' : 'thighL';
     if (order.indexOf(own) < order.indexOf('torso')) return [];
-    const count = OVER_ITS_RIM.filter(([outside, inside]) => seenAt(painted, placeOn(one, outside)) === 'torso' && seenAt(painted, placeOn(one, inside)) === `${own}Cap` && !isInTrunk(placeOn(one, inside))).length;
+    const count = OVER_ITS_RIM.filter(([outside, inside, rim]) => seenAt(painted, placeOn(one, outside)) === 'torso'
+      && seenAt(painted, placeOn(one, inside)) === `${own}Cap` && !isIn('torso', placeOn(one, rim)) && !isIn(own, placeOn(one, rim))).length;
     return count > 0 ? [`${pose.id} ${own} from ${JSON.stringify(camera)}: ${count}`] : [];
+  });
+};
+
+/** A limb of which nothing is drawn but corners beside its ball. They are specks of its tone that hang on nothing. */
+const loneCorners = (pose: PoseSpec, camera: CameraInput): string[] => {
+  const { painted, seen } = pictureOf(pose, camera);
+  return LEFT.map(seen).flatMap((one) => {
+    const { joint, along, radius } = one;
+    const own = one.limb.from === 'shoulderL' ? 'upperArmL' : 'thighL';
+    const ways = painted.filter(({ name }) => name === own).flatMap(({ contours }) => contours.flat())
+      .map(([x, y]) => ((x - joint[0]) * along[0] + (y - joint[1]) * along[1]) / radius);
+    return ways.length > 0 && Math.max(...ways) < 1.05 ? [`${pose.id} ${own} from ${JSON.stringify(camera)}`] : [];
   });
 };
 
@@ -161,17 +174,9 @@ const trunksUnderGrey = (pose: PoseSpec, camera: CameraInput): string[] => {
 };
 
 /**
- * Marichyasana C: the hair between the head and the ball of the shoulder is grey and not white, because the arm goes on under it. Niralamba
- * Sarvangasana II: the thigh lies in front of the forearm, and the gap round the elbow is whole as far as the thigh leaves it to be seen. Tittibhasana C
- * and Prasarita Padottanasana B: the place lies beside the pointed end of a gap, where the ball and the trunk are one black without a seam. Ardha
- * Salabhasana: the gap is whole, it has a bend here and the place lies on its edge. Eka Pada Sirsasana is an open fault: a sliver of grey between
- * the gap and the ball of the hip.
+ * Ardha Salabhasana: the gap is whole, it has a bend here and the place lies on its edge.
  */
-const KNOWN: readonly string[] = [
-  'marichyasana-c shoulderL from "top": 2 grey in the joint', 'niralamba-sarvangasana-ii forearmR from "top": 8 of 24 closed',
-  'tittibhasana-c upperArmL from "back": 1', 'prasarita-padottanasana-b thighL from "top": 1',
-  'ardha-salabhasana forearmR from "back": 1 of 24 closed', 'eka-pada-sirsasana hipJointL from "top": 1 grey in the joint',
-];
+const KNOWN: readonly string[] = ['ardha-salabhasana forearmR from "back": 1 of 24 closed'];
 
 const poses = asanasFor(import.meta.url, KNOWN);
 const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
@@ -190,12 +195,16 @@ describe.each(CAMERAS)('seen from %s', (camera) => {
     expect(await foundFrom(camera, wrongTones)).toEqual([]);
   });
 
-  test('a limb under the trunk has no black corner beside the round end of the trunk', async () => {
+  test('a limb has no black corner beside the ball out of which it grows', async () => {
     expect(await foundFrom(camera, blackCorners)).toEqual([]);
   });
 
   test('the trunk goes on under the ball of a limb that lies over it', async () => {
     expect(await foundFrom(camera, seams)).toEqual([]);
+  });
+
+  test('a limb of which only corners beside its ball would be seen is not drawn', async () => {
+    expect(await foundFrom(camera, loneCorners)).toEqual([]);
   });
 
   test('the trunk ends where the grey of a limb over it begins', async () => {

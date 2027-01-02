@@ -204,9 +204,9 @@ interface Looked {
   readonly whole: Paths;
 }
 
-/** Points of it nearer to a part in front than the gap, where the two do not meet in a joint. At the trunk, with which both are one, a gap comes to its end. */
+/** Points of it nearer to a part in front than the gap, where the two do not meet in a joint. At the trunk and the balls of its joints, with which both are one, a gap comes to its end. */
 const tightIn = ({ grid, left, inkOf, part, fronts, drawn }: Looked): number => {
-  const trunk = inkOf(part === 'torso' ? [] : ['torso', `${part}Cap`], drawn);
+  const trunk = inkOf(part === 'torso' ? [] : ['torso', ...[...drawn.keys()].filter(isCap)], drawn);
   const others = inkOf(fronts.filter((id) => !isFamily(id, part) && areAlikeInTone(id, part) && !HEAD.includes(id)), drawn);
   const within = stepsWithin(GAP - BOTH_EDGES, grid.width);
   const atTrunk = stepsWithin(GAP + GRID, grid.width);

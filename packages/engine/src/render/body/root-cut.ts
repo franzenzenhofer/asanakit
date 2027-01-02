@@ -1,29 +1,34 @@
 /**
  * The near end of an arm or a leg that has another tone than the trunk. The ball in which the two meet belongs to both, so which tone it
  * had was decided by which of them lay in front: a thigh over the trunk began with a grey disc on it, one under the trunk had a black cap,
- * and the same hip changed when the camera went round the body. Now the trunk has the ball in every view, and the tone of the
- * limb begins at a cut straight across it, one radius of the ball away from the joint.
+ * and the same hip changed when the camera went round the body. Now the trunk has the ball in every view, and the limb grows out of it.
  *
- * A limb that lies under the trunk has no cut: there the round end of the trunk is its border, and beside it the corner of a cut would stick out.
+ * What is drawn of the limb begins at a cut straight across it, just behind where its two sides touch the ball. So the cut lies under the ball, and
+ * behind the ball there is nothing of the other tone that could shine through at its rim.
  */
 import { add, dist, dot, lerp, scale, sub, type Vec2 } from '../../core/vec2.js';
 import type { RenderContext } from '../context.js';
 import { type Corners, type Outline, outlineOf, sharedBy } from './convex.js';
 import { limbTaper } from './limbs.js';
 import type { OutlinesAt, PartId } from './parts.js';
-import type { IsOver } from './pile.js';
-import { wholeIslands } from './remainder.js';
+import { type Cover, wholeIslands } from './remainder.js';
 import { isSmall, statureOf } from './scraps.js';
 import { type Taper, taperOutline } from './taper.js';
 
 /** The limbs that grow out of the trunk and do not have its tone. */
 const ROOTS: readonly PartId[] = ['upperArmL', 'thighL'];
 
-/** In statures: so far a cap lies over the trunk all round and over its limb at the cut, or the paper would shine through. */
+/** In statures: so much larger than the ball is its cap, and so far the limb goes on behind its cut, or the paper would shine through. */
 const OVER = 0.0008;
 
-/** In radii of the ball: a limb that points at the camera and looks out beyond the cut by less is a crescent, and the trunk has all of it. */
+/** In radii of the ball: what looks out beyond it by less is a crescent, and the trunk has all of it. So it is with a limb that points at the camera. */
 const LEAST_BEYOND = 0.5;
+
+/**
+ * In radii of the ball: so far the cut lies behind the place where the sides touch the ball. That is halfway to the next corner of the outline
+ * (`CORNER_STEP` of `taper.ts`), so that a cover has the same corners behind the cut in both its sizes.
+ */
+const BEHIND = 0.045;
 
 /** In radii of the ball: farther than any limb reaches. */
 const FAR = 40;
@@ -38,38 +43,67 @@ const across = ({ from, to }: Taper, cut: number, end: number): Outline => {
 
 interface Root {
   readonly taper: Taper;
-  /** Whether nothing of it looks out beyond the cut. */
+  /** Whether nothing of it looks out beyond the ball. */
   readonly isAllCap: boolean;
-  /** Whether the trunk lies over it. */
-  readonly isUnder: boolean;
+  /** In radii of the ball: so far along the limb from its joint is the cut. */
+  readonly out: number;
 }
 
-const rootOf = (part: PartId, isOver: IsOver, ctx: RenderContext): Root | null => {
+const rootOf = (part: PartId, ctx: RenderContext): Root | null => {
   const { stroke, strokeLeft } = ctx.style.figure;
   const taper = part === 'torso' || !ROOTS.includes(part) || stroke === strokeLeft ? null : limbTaper(part, ctx);
   if (taper === null) return null;
   const { from, to } = taper;
-  return { taper, isAllCap: dist(from.centre, to.centre) + to.radius < (1 + LEAST_BEYOND) * from.radius, isUnder: isOver('torso', part) };
+  const length = dist(from.centre, to.centre);
+  return { taper, isAllCap: length + to.radius < (1 + LEAST_BEYOND) * from.radius, out: (from.radius - to.radius) / length - BEHIND };
 };
 
-/** The ball of a joint as an outline. */
-const ballOf = ({ from }: Taper, margin: number): Outline => outlineOf(taperOutline({ from, to: from }, margin));
-
 /** What of a limb has the tone of the trunk, or null for a part of which nothing has. */
-export const capOf = (part: PartId, isOver: IsOver, ctx: RenderContext): Outline | null => {
-  const root = rootOf(part, isOver, ctx);
+export const capOf = (part: PartId, ctx: RenderContext): Outline | null => {
+  const root = rootOf(part, ctx);
   if (root === null) return null;
-  const { taper, isAllCap, isUnder } = root;
-  if (isUnder && !isAllCap) return ballOf(taper, OVER * ctx.proj.s);
-  const whole = outlineOf(taperOutline(taper, OVER * ctx.proj.s));
-  return isAllCap ? whole : sharedBy(whole, across(taper, taper.from.radius, -FAR * taper.from.radius));
+  const { taper: { from, to }, isAllCap } = root;
+  return outlineOf(taperOutline({ from, to: isAllCap ? to : from }, OVER * ctx.proj.s));
+};
+
+/**
+ * What the cap hides of its limb, in two sizes, or null where the limb has no cap or is nothing else. It is taken out of the limb, because the cap keeps
+ * clear of a hand that lies over it, and in that gap the other tone would come out.
+ */
+export const hiddenByCap = (part: PartId, ctx: RenderContext): Pick<Cover, 'narrow' | 'wide' | 'band'> | null => {
+  const root = rootOf(part, ctx);
+  if (root === null || root.isAllCap) return null;
+  const { from } = root.taper;
+  const ball = (margin: number): Outline => outlineOf(taperOutline({ from, to: from }, margin));
+  const over = OVER * ctx.proj.s;
+  return { narrow: ball(-over), wide: ball(-over / 2), band: over / 2 };
 };
 
 /** Whether nothing is seen of a limb but its cap: it points at the camera. Its own tone would come out in the gaps that the cap keeps. */
-export const isAllCap = (part: PartId, isOver: IsOver, ctx: RenderContext): boolean => rootOf(part, isOver, ctx)?.isAllCap === true;
+export const isAllCap = (part: PartId, ctx: RenderContext): boolean => rootOf(part, ctx)?.isAllCap === true;
 
-/** Whether a limb begins at a straight cut. */
-export const isCut = (part: PartId, isOver: IsOver, ctx: RenderContext): boolean => rootOf(part, isOver, ctx)?.isUnder === false;
+/** Whether a limb begins at a cut under its cap. */
+export const isCut = (part: PartId, ctx: RenderContext): boolean => rootOf(part, ctx) !== null;
+
+/** In radii of the ball: a limb that is seen shorter than this points more at the camera than past it. */
+const SHORT = 3.4;
+
+/** In radii of the ball: what reaches no farther along a limb lies between the ball and a side of the limb. */
+const CORNER = 1.05;
+
+/**
+ * Whether a piece of a limb is no more than a corner beside its cap. Nobody can tell a limb from it if the rest is hidden. Of a short limb a
+ * crescent is such a corner too. A long one goes on behind what hides it, and without its beginning it would hang on nothing.
+ */
+export const isBesideCap = (part: PartId, { corners }: Outline, ctx: RenderContext): boolean => {
+  const taper = rootOf(part, ctx)?.taper;
+  if (taper === undefined) return false;
+  const { from, to } = taper;
+  const length = dist(from.centre, to.centre);
+  const reach = length + to.radius < SHORT * from.radius ? 1 + LEAST_BEYOND : CORNER;
+  const way = (corner: Vec2): number => dot(sub(corner, from.centre), sub(to.centre, from.centre)) / length;
+  return corners.every((corner) => way(corner) < reach * from.radius);
+};
 
 /** Where a shape is cut: so far along the limb from its joint. */
 interface Cut {
@@ -95,23 +129,23 @@ const laidOnto = (corners: Corners, { joint, along, out }: Cut): Corners => {
 };
 
 /** The shapes with which a limb covers the trunk, without its cap. Under the cap the trunk goes on: two edges that only touch let the paper shine through. */
-export const coveringBeyondCap = (part: PartId, shapes: readonly OutlinesAt[], isOver: IsOver, ctx: RenderContext): readonly OutlinesAt[] => {
-  const root = rootOf(part, isOver, ctx);
-  if (root === null || root.isUnder) return shapes;
+export const coveringBeyondCap = (part: PartId, shapes: readonly OutlinesAt[], ctx: RenderContext): readonly OutlinesAt[] => {
+  const root = rootOf(part, ctx);
+  if (root === null) return shapes;
   if (root.isAllCap) return [];
   const { from, to } = root.taper;
   const along = scale(sub(to.centre, from.centre), 1 / dist(from.centre, to.centre));
-  const cut = (margin: number): Cut => ({ joint: from.centre, along, out: from.radius - margin });
+  const cut = (margin: number): Cut => ({ joint: from.centre, along, out: root.out * (from.radius + margin) });
   // Its side of the arch between the thighs, every shape after the first, lies in the cap.
   return shapes.slice(0, 1).map((at) => (margins) => at(margins).map((corners, i) => laidOnto(corners, cut(margins[i] ?? 0))));
 };
 
 /** The same pieces of a part without what has the tone of the trunk. */
-export const beyondCap = (part: PartId, pieces: readonly Outline[], isOver: IsOver, ctx: RenderContext): readonly Outline[] => {
-  const root = rootOf(part, isOver, ctx);
-  if (root === null || root.isAllCap || root.isUnder) return pieces;
-  const { taper } = root;
-  const beyond = across(taper, taper.from.radius - OVER * ctx.proj.s, FAR * taper.from.radius);
+export const beyondCap = (part: PartId, pieces: readonly Outline[], ctx: RenderContext): readonly Outline[] => {
+  const root = rootOf(part, ctx);
+  if (root === null || root.isAllCap) return pieces;
+  const { taper, out } = root;
+  const beyond = across(taper, out * taper.from.radius - OVER * ctx.proj.s, FAR * taper.from.radius);
   // Its side of the arch between the thighs lies in the cap but for a speck.
   const isLarge = (rest: Outline): boolean => !isSmall(wholeIslands([rest]), statureOf(ctx));
   return pieces.map((piece) => sharedBy(piece, beyond)).filter((rest, i): rest is Outline => rest !== null && (i === 0 || isLarge(rest)));

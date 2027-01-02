@@ -10,7 +10,7 @@ import { limbTaper, reversed } from './limbs.js';
 import { type Body, bodyOf, discOf, type OutlinesAt, type PartId } from './parts.js';
 import type { IsOver, Pile } from './pile.js';
 import { type Cover, type Island, remainderOf, wholeIslands } from './remainder.js';
-import { beyondCap, coveringBeyondCap, isCut } from './root-cut.js';
+import { beyondCap, coveringBeyondCap, hiddenByCap, isCut } from './root-cut.js';
 import { type Disc, type Taper, taperBeyond, taperOutline } from './taper.js';
 
 /**
@@ -74,8 +74,10 @@ export interface Figure extends Body {
   /** One for each of its pieces. */
   readonly outlines: readonly Outline[];
   readonly tone: string;
-  /** Whether it begins at a straight cut, because the trunk has its near end (`root-cut.ts`). */
+  /** Whether it begins at a cut, because the trunk has its near end (`root-cut.ts`). */
   readonly isCut: boolean;
+  /** What the cap over its near end hides of it. */
+  readonly underCap: readonly Cover[];
   /** What it covers of another one. Beside one of the other tone it has no gap: the tone tells the two apart. */
   readonly coversFor: (behind: Figure) => readonly Cover[];
   /** The gap round it: that of the style and the margin of its own. */
@@ -107,7 +109,7 @@ const coversOver = (behind: Figure, front: Figure, ctx: RenderContext): readonly
 export const islandsOf = (behind: Figure, fronts: readonly Figure[], ctx: RenderContext): Island[] | null => {
   const over = (figures: readonly Figure[]): readonly Cover[] => figures.flatMap((front) => coversOver(behind, front, ctx));
   const beside = over(fronts.filter(({ part }) => part !== 'head'));
-  const all = [...beside, ...over(fronts.filter(({ part }) => part === 'head'))];
+  const all = [...beside, ...over(fronts.filter(({ part }) => part === 'head')), ...behind.underCap];
   if (all.length === 0) return null;
   // The head sits on the neck, so it hides the rest of the trunk and not that.
   const [neck, rest] = [true, false].map((isNeck) => behind.outlines.filter((_, i) => behind.pieces[i]?.isNeck === isNeck)) as [Outline[], Outline[]];
@@ -133,26 +135,28 @@ export const withCovers = (figure: Omit<Figure, 'coversFor'>, { clear, close }: 
 };
 
 /** The same with other covers for the trunk, which goes on under the cap of the limb (`root-cut.ts`). */
-const overTrunk = (figure: Figure, close: readonly OutlinesAt[], isOver: IsOver, ctx: RenderContext): Figure => {
+const overTrunk = (figure: Figure, close: readonly OutlinesAt[], ctx: RenderContext): Figure => {
   if (!figure.isCut) return figure;
-  const beyondIt = withCovers(figure, { clear: [], close: coveringBeyondCap(figure.part, close, isOver, ctx) });
+  const beyondIt = withCovers(figure, { clear: [], close: coveringBeyondCap(figure.part, close, ctx) });
   return { ...figure, coversFor: (behind) => (behind.part === 'torso' ? beyondIt : figure).coversFor(behind) };
 };
 
 const toneOf = (part: PartId, { style }: RenderContext): string => (part.endsWith('L') ? style.figure.strokeLeft : style.figure.stroke);
 
-const figuresIn = ({ parts, isOver }: Pile, ctx: RenderContext): Figure[] => {
+const figuresIn = ({ parts }: Pile, ctx: RenderContext): Figure[] => {
   const gap = ctx.style.figure.occlusionGap * ctx.proj.s;
   return parts.map((part, place) => {
     const body = bodyOf(part, ctx);
     const own = (i: number): number => (place * OUTLINES_OF_A_PART + i) * OWN_MARGIN * gap;
+    const hidden = hiddenByCap(part, ctx);
     const figure: Omit<Figure, 'coversFor'> = {
-      part, parent: parentOf(part, ctx), tone: toneOf(part, ctx), isCut: isCut(part, isOver, ctx), ...body, gap: gap + own(0),
-      outlines: beyondCap(part, body.pieces.map(({ at }, i) => outlineOf(at([own(i)])[0] as Corners)), isOver, ctx),
+      underCap: hidden === null ? [] : [{ ...hidden, hiding: hidden.narrow }],
+      part, parent: parentOf(part, ctx), tone: toneOf(part, ctx), isCut: isCut(part, ctx), ...body, gap: gap + own(0),
+      outlines: beyondCap(part, body.pieces.map(({ at }, i) => outlineOf(at([own(i)])[0] as Corners)), ctx),
     };
     const apart = (at: OutlinesAt, i: number): OutlinesAt => (margins) => at(margins.map((margin) => margin + own(i)));
     const close = (body.pieces.length > 0 ? body.pieces.map(({ at }) => at) : body.cover).map(apart);
-    return overTrunk(withCovers(figure, { clear: body.cover.map(apart), close }), close, isOver, ctx);
+    return overTrunk(withCovers(figure, { clear: body.cover.map(apart), close }), close, ctx);
   });
 };
 
