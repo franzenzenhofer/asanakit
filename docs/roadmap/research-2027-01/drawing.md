@@ -611,8 +611,8 @@ Looked at again on the narrower hips of E13-04, which repaired a part of them. T
 | urdhva-padmasana | ugly: free ends round the right knee | Right as it is. Measured: the edge of the forearm runs 0.9 line widths beside that of the trunk, so the two are one line, and the line of the thumb ends there |
 | pindasana | ugly: lines of two arms and two legs on one spot, with black fillings between them | Open. No single rule is behind it. The camera of the asana is to change, in the pose file |
 | chaturanga-dandasana, salabhasana-a | tiny: a second stroke, or a step, about 5 line widths long where the arm lies along the trunk | Open, same cause as marichyasana-d |
-| parsva-dhanurasana, krounchasana, bharadvajasana-ii | tiny: a dark drop, 1 to 2 line widths, where three lines meet | Open, not looked into |
-| karnapidasana, from the top | tiny, new: the ring of the head ends in the open at both sides of the neck, 3.4 line widths from the next line | Open. Supposed: the folded trunk lies over the head there and has no line of its own |
+| parsva-dhanurasana, krounchasana, karnapidasana from the top; also tittibhasana from the back, supta-padangusthasana from three quarters, dwi-pada-sirsasana-b from the front | tiny or small | Open, see "Small places, traced" below |
+| bharadvajasana-ii, ardha-baddha-padmottanasana | looked like loose bits | Right as they are, see below |
 
 Two edges that run together at a flat angle (marichyasana-d, chaturanga-dandasana, salabhasana-a). In `crowd.ts` two rules contradict each other there. Nearer than 1.7
 line widths the farther edge gives way to the nearer one (`ONE_BLOT`), and nearer than 1.0 the inner one gives way to the outer one (`TOUCHING`). So the outline jumps from one
@@ -625,8 +625,31 @@ from their own camera; those and 18 pictures from other views were looked at.
 
 It is not in the drawing. It is done only when nothing on the second list is worse than today.
 
-Right as they are: in padmasana and agnistambhasana the curve of the waist is drawn at one arm only, and in salabhasana from the top at none. Measured in padmasana
-and salabhasana: between the middle of the line of the arm and that of the waist are at most 1.6 and 1.7 line widths, so the white between them would be 0.7 of a line
-at most, and the two would be one thick line. At the other arm of padmasana there is room.
+### Small places, traced
+
+Looked at enlarged, Outline beside Solid, on the narrower hips and with the repaired ring of the head. The lengths are in line widths, read from the lines after every step of
+`contour.ts`. None has one small cause that could be repaired alone, so all that are open wait with marichyasana-d.
+
+| Asana and view | What is seen | Cause |
+|---|---|---|
+| tittibhasana, back | fault: Solid has a small three-cornered hole between upper arm, waist and thigh, Outline has none | Each side of the hole goes for the sake of another. The thigh (3.7) gives way to its neighbours in `crowd.ts`, the arm (2.3) goes in `mend.ts` as a scrap, and then the waist (3.3) stands alone and goes in `withoutScraps` |
+| supta-padangusthasana, three-quarter | fault: the air between the raised leg and the arm ends above the hip | `crotch.ts` rounds the corner of trunk and thigh and moves it up by 3.5. What is left of the line of the trunk (10) then gives way in `crowd.ts` |
+| dwi-pada-sirsasana-b, front | fault: a black corner between shoulder and thigh, where Solid has a hole narrower than a line | The trunk (2.7) and the arm (1.3) run 0.3 to 0.5 apart. Both are at the edge of the body, so neither gives way, and the arm is no scrap, because that asks for a neighbour of 3 or more. The short grey line at the other shoulder is right: Solid has the grey arm there |
+| parsva-dhanurasana | fault: a grey speck of 0.9 under the chin | The last bit of the left upper arm. Both its ends are within 0.6 of the end of the line of the trunk, so it counts as a link between two lines and not as a stub |
+| krounchasana | fault: a black dash of 2.5 on the grey line of the raised leg | The front of the trunk beside a sliver of air, which Solid has too. The line of the thigh ends there and that of the trunk takes its place. The round blob at the hands is right: a thumb seen from its tip, as in Solid |
+| karnapidasana, top | fault: the ring of the head ends in the open, 3.4 from the next line | Proven: the trunk is folded, and its upper end lies on other pieces of the same trunk. An edge inside another piece of its own part never gets a line |
+| bharadvajasana-ii | right | The black bits beside the knee are the far forearm between leg and trunk. Solid has them at the same places |
+| ardha-baddha-padmottanasana | right | The free line in the arm is its inner edge, which runs out in the shoulder as in Solid. The front edge of the folded shin has no line: it is at most 1.8 from that of the thigh, and only about 1 of its 16 has room |
+
+Tried for dwi-pada-sirsasana-b: a scrap needs a neighbour of only twice its own length. It changes ten pictures. The corner gets a little smaller and stays black; laghu-vajrasana and
+maha-mudra from the front and utkatasana from the top lose pieces of feet and hands. It is not in the drawing.
+
+Not traced: the waved lower edge of the abdominal muscle in dwi-pada-sirsasana-b from the front, in Anatomy. It is a matter of the muscles.
+
+Right as it is: in padmasana and agnistambhasana the curve of the waist is drawn at one arm only. Measured in padmasana: between the middle of the line of the arm and that
+of the waist are at most 1.6 line widths, so the white between them would be 0.6 of a line at most, and the two would be one thick line. At the other arm there is room.
+
+Salabhasana from the top has no line of the waist at either arm. Before the narrower hips it was at most 1.7 from the arm. Now, seen in Solid, it is about 1.9 at the narrowest
+place of the waist, and less above and below. What has room is so short that it would be a loose stroke. It stays, and waits with the others for a better rule.
 
 For the muscles, not for the lines: in bharadvajasana a round red spot stands alone beside the hip.
