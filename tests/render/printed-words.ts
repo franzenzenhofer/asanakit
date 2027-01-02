@@ -24,10 +24,20 @@ const unescape = (text: string): string => text.replaceAll('&lt;', '<').replaceA
 /** Weight and style, as in "600 normal". */
 const faceOf = (tag: string): string => `${attribute(tag, 'font-weight') ?? '400'} ${attribute(tag, 'font-style') ?? 'normal'}`;
 
+/** The widths of texts in units of their font. The pages of a sheet print the same words again in every format. */
+const advances = new Map<string, number>();
+
+const advanceOf = (font: Font, face: string, text: string): number => {
+  const key = `${face} ${text}`;
+  const advance = advances.get(key) ?? font.layout(text).advanceWidth;
+  advances.set(key, advance);
+  return advance;
+};
+
 const widthOf = (face: string, text: string, size: number): number => {
   const font = fonts.get(face);
   if (font === undefined) throw new Error(`no bundled face is ${face}`);
-  return (font.layout(text).advanceWidth * size) / font.unitsPerEm;
+  return (advanceOf(font, face, text) * size) / font.unitsPerEm;
 };
 
 /** The share of a line that lies left of its x. */
@@ -51,11 +61,25 @@ export const linesIn = (svg: string, origin: readonly [number, number] = [0, 0])
 export const layerIn = (svg: string, layer: string, origin?: readonly [number, number]): PrintedLine[] =>
   linesIn(new RegExp(`<g data-layer="${layer}">(.*?)</g>`, 's').exec(svg)?.[1] ?? '', origin);
 
+/** The cells of printed pages by their number. A page is split once, however many of its cells are asked for. */
+const cellsOf = new WeakMap<readonly string[], ReadonlyMap<string, string>>();
+
+const splitIntoCells = (pages: readonly string[]): ReadonlyMap<string, string> => {
+  const [, ...cells] = pages.join('').split('data-cell=');
+  const all = new Map<string, string>();
+  for (const cell of cells) {
+    const [, number, svg] = /^"(\d+)">(.*)$/s.exec(cell) ?? [];
+    if (number !== undefined && svg !== undefined && !all.has(number)) all.set(number, svg);
+  }
+  cellsOf.set(pages, all);
+  return all;
+};
+
 /** The SVG of the cell with this number, from its own corner. */
 export const cellIn = (pages: readonly string[], index: number): string => {
-  const [, cell] = pages.join('').split(`data-cell="${index}">`);
+  const cell = (cellsOf.get(pages) ?? splitIntoCells(pages)).get(String(index));
   if (cell === undefined) throw new Error(`no cell ${index}`);
-  return cell.split('data-cell=')[0] ?? '';
+  return cell;
 };
 
 /** A line that is broken inside a word has no space there and a hyphen more, so neither counts. */

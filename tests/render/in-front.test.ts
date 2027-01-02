@@ -7,9 +7,10 @@ import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, STYLES } from '@franzenzenhofer/asanakit-engine';
 import { breathe } from './breathe.js';
+import { once } from './once.js';
 import { nearbyIn, type Point } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
-import { type Contour, type Contours, isFilled, type Paths, pathsIn, sharedPlaces } from './shapes.js';
+import { type Contours, isFilled, type Paths, pathsIn, sharedPlaces } from './shapes.js';
 
 interface Pictures {
   readonly whole: Paths;
@@ -41,13 +42,20 @@ const pointsAlong = (lines: Contours, step: number): Point[] =>
     return Array.from({ length: count }, (_, k): Point => [from[0] + ((to[0] - from[0]) * (k + 1)) / count, from[1] + ((to[1] - from[1]) * (k + 1)) / count]);
   }));
 
-/** How many of these points lie deep in a shape: not near to its edge, and the edges of its pieces that run inside it are none. */
+/** Finds the edge of a shape near a place. The edges of its pieces that run inside it are none. A shape is compared with many others, and has one edge. */
+const edgeOf = once((shape: Contours, unit: number): ((at: Point) => Point[]) => {
+  const edge = shape.flatMap((piece) => {
+    const others = shape.filter((other) => other !== piece);
+    return pointsAlong([piece], STEP * unit).filter((place) => !isFilled(others, place));
+  });
+  return nearbyIn(edge, (place) => place, DEEP * unit);
+});
+
+/** How many of these points lie deep in a shape, not near to its edge. */
 const deepIn = (points: readonly Point[], shape: Contours, unit: number): number => {
   const inside = points.filter((place) => isFilled(shape, place));
   if (inside.length === 0) return 0;
-  const isEdge = (own: Contour) => (place: Point): boolean => !isFilled(shape.filter((piece) => piece !== own), place);
-  const edge = shape.flatMap((piece) => pointsAlong([piece], STEP * unit).filter(isEdge(piece)));
-  const edgeNear = nearbyIn(edge, (place) => place, DEEP * unit);
+  const edgeNear = edgeOf(shape, unit);
   return inside.filter((place) => edgeNear(place).length === 0).length;
 };
 
