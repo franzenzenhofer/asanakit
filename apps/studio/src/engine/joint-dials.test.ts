@@ -161,7 +161,7 @@ describe('from a direction to joint angles', () => {
   });
 
   it('tells when the body check finds something that it did not find before, and nothing else', () => {
-    const asana = bundled('utthita-parsvakonasana');
+    const asana = bundled('utthan-pristhasana');
     const knee = givenAs(asana, 'shinR', 'joint', 'one');
     expect(isHinge('shinR')).toBe(true);
     expect(dial(knee, 'shinR', 'abduct').amount).not.toBe(0);

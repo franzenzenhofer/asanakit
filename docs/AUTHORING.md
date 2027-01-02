@@ -168,7 +168,7 @@ $ asanakit lint equestrian.pose.yaml
 FAIL  ashva-sanchalanasana: "kneeL" is declared as a contact point but sits 0.25 above the ground.
 FAIL  ashva-sanchalanasana: "handTipL" is declared as a contact point but sits 0.41 above the ground.
 FAIL  ashva-sanchalanasana: "handTipR" is declared as a contact point but sits 0.41 above the ground.
-FAIL  ashva-sanchalanasana: "expect.1" is false, apart: [ankleR, kneeL]. In the figure they are 0.3 apart, and at least 0.35 is needed.
+FAIL  ashva-sanchalanasana: "expect.1" is false, apart: [ankleR, kneeL]. In the figure they are 0.27 apart, and at least 0.35 is needed.
 FAIL  ashva-sanchalanasana: The figure is the same on both sides, so it cannot show one of them. Take out "shows: right".
 
 0/1 poses sound
@@ -255,7 +255,7 @@ expect:
 
 ```console
 $ asanakit lint equestrian.pose.yaml
-FAIL  ashva-sanchalanasana: "expect.5" is false, apart: [handTipR, ankleR]. In the figure they are 0.04 apart, and at least 0.1 is needed.
+FAIL  ashva-sanchalanasana: "expect.5" is false, apart: [handTipR, ankleR]. In the figure they are 0.06 apart, and at least 0.1 is needed.
 
 0/1 poses sound
 ```

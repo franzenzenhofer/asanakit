@@ -113,7 +113,8 @@ describe('landmarks', () => {
 
   test('the numbers stand in columns, and a zero has no sign', () => {
     expect(lines).toContain('shoulderR   -0.100   0.791   0.000');
-    expect(lines).toContain('toeL         0.085   0.000   0.085');
+    // The joint of the hip is at 0.0615, right between two numbers of three digits.
+    expect(lines.find((line) => line.startsWith('toeL'))).toMatch(/^toeL {9}0\.06[12] {3}0\.000 {3}0\.085$/);
     expect(lines.join('\n')).not.toContain('-0.000');
   });
 });

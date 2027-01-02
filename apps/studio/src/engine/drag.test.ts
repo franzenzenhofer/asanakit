@@ -137,7 +137,7 @@ describe('the floor of a pull is the floor of lint', () => {
   });
 
   it('holds no wrist that is in the air while the fingers are down', () => {
-    const down = pull(pose('janu-sirsasana-a'), 'handL', [0, -1, 0]);
+    const down = pull(pose('baddha-konasana'), 'handL', [0, -1, 0]);
     expect(down.contact).toContain('handTipL');
     expect(inTheAir(down, ['wristL'])).toEqual(['wristL']);
     expect(down.contact).not.toContain('wristL');
