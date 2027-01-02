@@ -574,3 +574,15 @@ Written with the repairs of January 2027. Every fault that is not named here is 
 | anjaneyasana and utkatasana outline default (11, tiny) | The nib behind the arm is the front of the neck, seen between the arm and the head. |
 | utthita-trikonasana side, Solid (1) | The hand that ends as a spike is the lower arm seen along the leg. The front foot is there now. |
 | marichyasana-c back, Solid (1) | The hand is there now. The slits beside it are the gap between the fingers, the thumb and the back. |
+| pindasana stick default (8, wrong) | Every bone is in three pieces at most now and no piece between two gaps is a crumb. Two folded legs, two arms and the head still lie on one spot seen from the side, and in lines of one width that stays hard to read. Another camera for the asana would help, and that is a change of the pose file. |
+| marichyasana-d stick default (8, wrong) | The thigh and the shin of the folded leg, the spine and the left arm lie on each other in this view, at angles too flat for a gap. Nothing is cut into pieces. It is the camera of the asana here too. |
+| baddha-utthita-parsvakonasana stick default (8) | The V is the bound arm, which goes through under the thigh: what is above the thigh and what is below it is one arm with one gap. |
+| garbha-pindasana stick default (8) | Upper arm and forearm of a folded elbow lie within two lines of each other, so the space between them fills up near the elbow. |
+| parsvottanasana stick default (8) | The same: the forearms are folded up behind the back, and the elbow is a sharp point. |
+| bhujapidasana stick default (8, tiny) | The foot begins where the head stops hiding it, and its end is cut along the outline of the head, as every line behind another one. |
+| anjaneyasana stick default (9) | The arm begins at the spine now and runs along the ring, at 0.81 of its radius. A line that flat cuts nothing, and virabhadrasana-a looks the same. |
+| halasana back stick (9, wrong) | The ring is whole now. Both shins go over it, and with a gap for each only a cap and two horns were left. |
+| bitilasana stick default (12) | The knob at the hip is gone. At the shoulder the small triangle is right: the shoulder blades are drawn together, the shoulder lies above the spine, and that line is longer than two widths. |
+| urdhva-hastasana outline, solid, anatomy default (16) | The width of the hips is in the table of the body, not in the drawing: E13-04 and E13-19. |
+| savasana stick default (16, tiny) | The length of the hand is in the table of the body too: E13-04 and E13-19. |
+| tittibhasana-c front, Anatomy and Outline (new) | The two wavy lines are the sides of the waist. The trunk hangs in front of the thighs there, and the lines end where trunk and thigh become one at the hip and where the trunk goes behind the legs. Without them the thighs would have no inner edge. |

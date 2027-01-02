@@ -82,6 +82,17 @@ describe('the line behind stays whole', () => {
     expect(gapsWith(shinAt(50), ['shinL', shinAt(75)[1]], ['thighL', shinAt(100)[1]]).size).toBe(0);
   });
 
+  test('where a crumb of less than four line widths would be left between two gaps, and the two together are too long', () => {
+    expect(gapsWith(shinAt(35), ['shinL', shinAt(100)[1]]).size).toBe(0);
+    expect(gapsWith(shinAt(35), ['shinL', shinAt(105)[1]]).get('upperArmL')).toHaveLength(2);
+  });
+
+  test('where it would have more than two gaps in one bone', () => {
+    const long: Bone = ['thighL', { from: [0, 0], to: [400, 0], depths: FAR }];
+    const over = (...places: number[]): number => gapsOf(new Map([long, ...places.map((x, i): Bone => [(['shinR', 'forearmR', 'upperArmL'] as const)[i] as BoneId, shinAt(x)[1]])]), PEN).get('thighL')?.length ?? 0;
+    expect([over(60), over(60, 200), over(60, 200, 340)]).toEqual([1, 2, 0]);
+  });
+
   test('where the two touch in space', () => {
     const [bone, line] = shinAt(60);
     expect(gapsWith([bone, { ...line, depths: [7, 7] }]).size).toBe(0);
@@ -138,7 +149,7 @@ describe('with another pen than that of the style, as in a very small picture', 
   });
 
   test('the same bones have gaps, however thick it is, and no piece between them is lost', () => {
-    const others = [shinAt(45), ['shinL', shinAt(100)[1]] as const];
+    const others = [shinAt(35), ['shinL', shinAt(105)[1]] as const];
     const own = gapsAt(10, ...others);
     expect(own.get('upperArmL')).toHaveLength(2);
     for (const drawn of [15, 25, 50, 100]) {

@@ -411,6 +411,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - In Solid an arm or a leg that points at the camera has one whole gap round what grows out of it, and two gaps no longer run side by side round a knee behind an arm. Backs, heads and joints are smooth curves at the size of a printed page: an SVG of Solid is about 13 KB larger for it.
 - The hand that draws the line figures bends its way in slow bows, where it had small kinks, and the ring of a head has no corner where it begins. Every corner of a mat, a wall and a block is a corner: each side is a stroke of its own.
 - The line of the floor goes on past the whole figure on both sides, also where the mat is narrower than the arms or the legs reach.
+- Where two limbs cross in a line figure, no short crumb is left between two gaps, and a bone is in three pieces at most. The ring of a head makes way for one limb that runs over it, also off its middle, and stays whole under two.
+- A shoulder or a hip that points at the camera is no knob beside the spine any more in a line figure without dots: the arm or the leg begins at the spine.
 - In the line figures a foot seen from the front is a short stroke down and outward, where it was hidden behind the leg.
 - **Muscles are patches on the body, where they belong**, from every camera and in every turned or twisted figure. They run from
   where they begin to where they end, and bend with the body over a joint. You see the ones the pose names, on the side that faces

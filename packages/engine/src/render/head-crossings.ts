@@ -51,13 +51,16 @@ export const headCrossings = (ctx: RenderContext): HeadCrossing[] => {
 };
 
 /**
- * Farther from the middle of the head than this, in shares of its radius, a line cuts off only a sliver of the outline. It looks
- * like a crumb beside the line, so there the outline stays whole.
+ * Farther from the middle of the head than this, in shares of its radius, a line meets the outline at less than 37 degrees. It runs along it
+ * then, and the outline stays whole, as any line does behind one that crosses it so flat (`gaps.ts`).
  */
-const ALONG = 0.5;
+const ALONG = 0.8;
 
-/** With more bones than these over it the outline would be in shreds, and nobody would see a head. It stays whole then too. */
-const MOST = 2;
+/** The same for a limb that ends on the head. Farther out than this, its strip would take the side of the head away with nothing beside it. */
+const ALONG_AT_AN_END = 0.5;
+
+/** With more limbs than this over it the outline would be in shreds, a cap and two horns, and nobody would see a head. It stays whole then too. */
+const MOST = 1;
 
 /** In half strips: a line that ends this near to the outline goes on over it, or a crumb of the outline would be left past its end. */
 const PAST_END = 3;
@@ -75,12 +78,13 @@ const leavesAfter = (head: Ellipse, at: Vec2, way: Vec2): number => {
  * the limb ends in the head.
  */
 export const clearOfLimbs = (crossings: readonly HeadCrossing[], ctx: RenderContext): Edge[][] => {
-  const { style, proj } = ctx;
+  const { skeleton, style, proj } = ctx;
   if (style.figure.occlusionGap <= 0) return [];
   const head = headOutline(headShape(ctx));
   const reach = inkWidth({ hand: style.hand, width: style.figure.strokeWidth * proj.s }) / 2 + style.figure.occlusionGap * proj.s;
-  const over = crossings.filter(({ isInFront, line }) => isInFront && nearestIn(head, line) < ALONG);
-  return over.length > MOST ? [] : over.map(({ line: { from, to } }) => {
+  const over = crossings.filter(({ isInFront, line }) => isInFront && nearestIn(head, line) < (endsIn(head, line) ? ALONG_AT_AN_END : ALONG));
+  const limbs = new Set(over.map(({ bone }) => `${skeleton.source.bones[bone].group} ${skeleton.source.bones[bone].side}`));
+  return limbs.size > MOST ? [] : over.map(({ line: { from, to } }) => {
     const along = scale(sub(to, from), 1 / len(sub(to, from)));
     const right: Vec2 = [-along[1], along[0]];
     const edge = (at: Vec2, way: Vec2): Edge => (point) => dot(sub(point, at), way) - reach;
@@ -88,6 +92,9 @@ export const clearOfLimbs = (crossings: readonly HeadCrossing[], ctx: RenderCont
     return [edge(from, right), edge(from, scale(right, -1)), ...ends.map(([at, way]) => edge(at, way))];
   });
 };
+
+/** Whether the line stops on the head. The bones of a limb that goes on from there are looked at one by one: each of them stops there too. */
+const endsIn = (head: Ellipse, { from, to }: BoneLine): boolean => [from, to].some((end) => len(unplaced(head, end)) < 1);
 
 /** How near the line comes to the middle of the head if it goes on for ever: 0 is the middle and 1 the outline. */
 const nearestIn = (head: Ellipse, { from, to }: BoneLine): number => {

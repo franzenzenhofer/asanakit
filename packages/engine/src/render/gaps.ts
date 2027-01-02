@@ -64,8 +64,14 @@ const LONGEST = 5 / 3;
 /** The cosine of the largest turn, about 35 degrees, at which two bones still are one line. */
 const STRAIGHT = 0.82;
 
-/** The shortest piece of a line that still is one, and how far a line has to go on behind a crossing, in line widths. */
-const PIECE = 2;
+/** The shortest piece of a line between two gaps, in line widths. A shorter one is a crumb, and nobody can say of which limb. */
+const PIECE = 4;
+
+/** How far a line has to go on past a crossing, in line widths, the one in front and the one behind: to its end or to a bend, where it goes on. */
+const PAST = 2;
+
+/** In one bone. With more of them nobody can follow a limb, so then the line goes through, as under three lines side by side. */
+const MOST_IN_A_BONE = 2;
 
 /** Lines nearer to each other in space than this many line widths touch. */
 const TOUCHING = 0.8;
@@ -148,7 +154,7 @@ const isClearOf = (firm: readonly number[], [from, to]: Gap, piece: number): boo
  * back there, and then the last digit would say whether the two cross, so a crossing has to be off it by half a line.
  */
 const runsPast = ({ firm }: Limb, at: number, width: number): boolean =>
-  at >= PIECE * width && at <= (firm.at(-1) as number) - PIECE * width && firm.every((place) => Math.abs(place - at) >= width / 2);
+  at >= PAST * width && at <= (firm.at(-1) as number) - PAST * width && firm.every((place) => Math.abs(place - at) >= width / 2);
 
 /** From the middle of a line to where one behind it ends, straight across: half of its width, the paper, and a round end. */
 const clearOf = (line: number, { gap, ends }: Pen): number => line / 2 + gap + (ends === 'round' ? line / 2 : 0);
@@ -165,7 +171,7 @@ const liftAt = (a: Part, b: Part, pen: Pen): void => {
   const slant = isFirstInFront ? -crossing.slant : crossing.slant;
   const around = (line: number): Gap => [under - clearOf(line, pen) / crossing.sine, under + clearOf(line, pen) / crossing.sine, [slant, slant]];
   const lift: Lift = { gap: around(width), wanted: around(drawn) };
-  if (runsPast(front.limb, over, width) && isClearOf(back.limb.firm, lift.gap, PIECE * width)) back.limb.lifts.push(lift);
+  if (runsPast(front.limb, over, width) && isClearOf(back.limb.firm, lift.gap, PAST * width)) back.limb.lifts.push(lift);
 };
 
 /** From the first end of two gaps to the last one. */
@@ -213,12 +219,14 @@ const LEFT = 1 / 2;
 const swallow = (lifts: readonly Lift[], { start, length }: Part): boolean =>
   lifts.reduce((sum, { gap: [from, to] }) => sum + Math.max(Math.min(to, start + length) - Math.max(from, start), 0), 0) > length * (1 - LEFT);
 
+const isOn = ({ start, length }: Part, { gap: [from, to] }: Lift): boolean => from < start + length && to > start;
+
 /** The gaps of a limb that are short enough and leave enough of each of its bones. */
 const bearable = ({ lifts, parts }: Limb, pen: Pen): Lift[] => {
   const longest = 2 * clearOf(pen.width, pen) * LONGEST;
   const short = fused(lifts, PIECE * pen.width).filter(({ gap: [from, to] }) => to - from <= longest);
-  const torn = parts.filter((part) => swallow(short, part));
-  return short.filter(({ gap: [from, to] }) => !torn.some(({ start, length }) => from < start + length && to > start));
+  const torn = parts.filter((part) => swallow(short, part) || short.filter((lift) => isOn(part, lift)).length > MOST_IN_A_BONE);
+  return short.filter((lift) => !torn.some((part) => isOn(part, lift)));
 };
 
 /** For every bone the lengths along its line at which the pen is lifted. A bone that is drawn in one go is not in it. */
