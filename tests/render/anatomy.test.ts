@@ -49,6 +49,19 @@ test('a scrap that the crossed shins leave of a hip flexor is not drawn, and the
   expect(seen).not.toContain('hipFlexors');
 });
 
+test.each(['dhanurasana', 'bhujangasana', 'tadasana'])('from behind no muscle of %s reaches into the head', (id) => {
+  const pose = bundledLibrary().poses.get(id);
+  if (pose === undefined) throw new Error(`The library has no ${id}.`);
+  const svg = anatomySvg(pose, 'back');
+  const [head = []] = [...svg.matchAll(/<path data-part="occiput" d="([^"]+)"/g)].map(([, d = '']) => pathContours(d).flat());
+  const [top, bottom] = [Math.min(...head.map(([, y]) => y)), Math.max(...head.map(([, y]) => y))];
+  const [left, right] = [Math.min(...head.map(([x]) => x)), Math.max(...head.map(([x]) => x))];
+  const isInHead = ([x, y]: Point): boolean => ((2 * x - left - right) / (right - left)) ** 2 + ((2 * y - top - bottom) / (bottom - top)) ** 2 < 1;
+  const muscles = [...svg.matchAll(/<path data-muscle="[^>]* d="([^"]+)"/g)].flatMap(([, d = '']) => pathContours(d).flat());
+  expect(head.length).toBeGreaterThan(0);
+  expect(muscles.filter(isInHead)).toEqual([]);
+});
+
 test('every muscle can be seen from somewhere on a standing figure, if no other one lies over it', () => {
   const cameras: CameraInput[] = ['front', 'back', 'left', 'right', { azimuth: 45 }, { azimuth: 135 }];
   const seen = new Set(MUSCLE_IDS.flatMap((id) => cameras.flatMap((camera) => [...drawnIn(anatomySvg(figureWith({ engaged: [id] }), camera))])));

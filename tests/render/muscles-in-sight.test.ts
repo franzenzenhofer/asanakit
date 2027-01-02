@@ -46,6 +46,7 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'gomukhasana front forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
   'pincha-mayurasana back rotatorCuff': 'trapezius and latissimus lie over it, and leave a crumb of it',
   'ardha-baddha-padma-paschimottanasana top quadricepsL': 'the leg lies folded under the trunk, and a sliver of its thigh comes out',
+  'salamba-sarvangasana back pectoralis': 'the chin is pressed to the chest, and the head is drawn over it',
   'marjaryasana front erectorSpinae': 'the trapezius is stretched too, and lies over it',
   'supta-kurmasana top erectorSpinae': 'the trapezius is stretched too, and lies over it',
   'ardha-baddha-padmottanasana three-quarter erectorSpinae': 'the latissimus works, and lies over it',

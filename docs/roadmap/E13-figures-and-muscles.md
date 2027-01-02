@@ -74,6 +74,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Decided: a muscle of the front of a limb that is looked at from behind, or the other way round, is not drawn if less than a fifth of the width of the limb is seen of it
   everywhere. Of a muscle that others cover, less than 15 % is not drawn either: from the side that is the erectors beside the latissimus in about a dozen standing asanas.
 - Decided: a patch smaller than four square line widths is drawn only if it is at least 35 % of its muscle. Under crossed shins a scrap of a hip flexor stood alone.
+- Built: a head that the drawing puts in front of the trunk hides every muscle under it, with paper beside its line. By the depth of the skin alone the trapezius reached into it.
 - Built: left and right of a symmetric asana are alike from the front and the back (`tests/render/muscle-mirror.test.ts`).
 - Built: what other muscles leave of one is drawn if it is no crumb, and three whole stripes in a row are enough however long the muscle is (`muscle-patches.ts`, `muscle-stripes.ts`).
 

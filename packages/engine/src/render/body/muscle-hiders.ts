@@ -51,7 +51,8 @@ const hidersOf = (own: BodyPart, { flesh, fold }: Bulge, margin: number, { parts
     const joint = jointOfPair(own, part);
     const isInFront = precedence(part, own) > 0;
     const beside = hidesBeside(part, margin);
-    if (joint === null) return isInFront ? [beside] : [];
+    // A head that is laid back counts as in front of the neck though its skin lies behind it, and then it hides all that lies under it.
+    if (joint === null || (part.id === 'head' && isInFront)) return isInFront ? [beside] : [];
     const bySkin = hidesBySkin(part, flesh * unit);
     // The trunk hardly overlaps its own limb beyond the joint, so which of the two is in front says little, and the skin decides there too.
     const beyond = part.id === 'torso' ? hidesBySkin(part, BARE_SKIN * unit) : (point: Vec3): boolean => isInFront && beside(point);
