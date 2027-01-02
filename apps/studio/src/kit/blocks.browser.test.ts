@@ -9,7 +9,7 @@ import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 import { LAPTOP, openForEachTest, page, PHONE } from '../../tests/browser/builder-tab.js';
 import { blocksOn, openKit } from '../../tests/pictures/kit.js';
-import { pictureAtRest, stopClock } from '../../tests/pictures/still.js';
+import { pictureAtRest, STILL } from '../../tests/pictures/still.js';
 
 const PICTURES = new URL('pictures/', import.meta.url);
 
@@ -34,7 +34,7 @@ const takeBlocks = async (): Promise<ReadonlyMap<string, Buffer>> => {
 };
 
 describe.runIf(process.platform === 'linux')('the building blocks', () => {
-  openForEachTest(stopClock);
+  openForEachTest(STILL);
 
   it('look as they do in their stored pictures', async () => {
     const taken = await takeBlocks();

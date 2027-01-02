@@ -9,7 +9,7 @@ import type { ScreenState } from '../browser/access/state.js';
 import { TABLE } from '../browser/access/table.js';
 import { LAPTOP, openForEachTest, page, PHONE } from '../browser/builder-tab.js';
 import { blocksOn, openKit } from './kit.js';
-import { pictureAtRest, showWhole, stopClock } from './still.js';
+import { pictureAtRest, showWhole, STILL } from './still.js';
 
 declare module 'vitest' {
   interface ProvidedContext {
@@ -59,6 +59,6 @@ const shots: readonly Shot[] = [
     (state.only === undefined ? ['phone', 'laptop'] as const : [state.only]).map((device) => shotOf(on, state, device)))),
 ];
 
-openForEachTest(stopClock);
+openForEachTest(STILL);
 
 for (const { name, take } of shots.filter((_, i) => i % inject('shares') === inject('share'))) it(name, take);

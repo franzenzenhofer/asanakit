@@ -21,10 +21,16 @@ export let store: ObjectStore;
 /** The tab with the builder. Like the two above it is a new one for each test. */
 export let page: Page;
 
-/** Call it once at the top of a test file. What `prepare` does to the browser is done before its first page. */
-export const openForEachTest = (prepare?: (context: BrowserContext) => Promise<unknown>): void => {
+interface BrowserOptions {
+  readonly args?: readonly string[];
+  /** Is done before the first page is open. */
+  readonly prepare?: (context: BrowserContext) => Promise<void>;
+}
+
+/** Call it once at the top of a test file. */
+export const openForEachTest = ({ args, prepare }: BrowserOptions = {}): void => {
   beforeAll(async () => {
-    browser = await launch();
+    browser = await launch(args);
   });
   afterAll(() => browser.close());
   beforeEach(async () => {
