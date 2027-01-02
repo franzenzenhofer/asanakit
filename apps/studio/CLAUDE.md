@@ -31,8 +31,8 @@ npm run kit:update                # after a change of a block on purpose, on Lin
 npm run studio:build              # writes dist/studio, the folder that is deployed
 ```
 
-The browser tests drive Chromium through Playwright. They need `npx playwright install chromium` once, the whole history of git, because
-`tests/takeover` builds the app that was live before, and on a Mac a display that is on: with the display off Chromium hangs.
+The browser tests drive Chromium through Playwright. They need `npx playwright install chromium` once, and on a Mac a display
+that is on: with the display off Chromium hangs.
 They get the headers of `public/_headers`, as the live site sends them: no script, font or connection from elsewhere, and no `eval` or string as code.
 They use the real storage of the browser. A test that needs no page is a Node test beside its source.
 `tests/browser/engine.ts` says which engine a run has. In WebKit a mouse pulls where a finger would, and a copied text is read back from the page

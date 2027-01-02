@@ -156,11 +156,11 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
 ### E17-05b Nothing for another version of the app
 - Goal: the Studio knows one version of itself, and a damaged record has a way on.
 - Why: the second order. About 40 places read, refuse or explain what an earlier or a later Studio wrote.
-- Files: `apps/studio/tests/takeover/` (goes), `apps/studio/src/engine/settings.ts`, `store/settings.ts`, `store/faults.ts`, `store/chosen.ts`, `remix/settings-import.ts`,
+- Files: `apps/studio/src/engine/settings.ts`, `store/settings.ts`, `store/faults.ts`, `store/chosen.ts`, `remix/settings-import.ts`,
   `screens/settings/`, `share/codec.ts`, `engine/received-file.ts`, `screens/receive/words.ts`, `worker/sw.ts`, `screens/my-work/unreadable.tsx` (goes), `store/objects.ts`,
   `store/record.ts`, `screens/words.ts`, `apps/studio/CLAUDE.md`, `docs/spec/format-v4.md`.
 - Steps:
-  - The test that takes over the app before goes with its code, and with it the need for the whole history of git.
+  - Done already: the test that takes over the app before is gone, and with it the need for the whole history of git.
   - The record of the settings is read as it is: no refused setting, no choosing one by one until the record is whole.
   - A link or a file has two answers, it opens or "Studio cannot open this". The kinds "earlier" and "newer" go.
   - The worker keeps its two caches by name and no longer clears the caches of an app before it. It still clears the files of the last deploy.

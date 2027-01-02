@@ -1,5 +1,5 @@
 /** What Cloudflare Pages sends with every file, read from `public/_headers`, so that the tests have the site as it is. */
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,8 +21,11 @@ export const headersByAddress = (site = PUBLIC): ReadonlyMap<string, Readonly<Re
   return rules;
 };
 
-/** What a site sends with every address. An older one may have nothing to say. */
-export const headersOf = (site: string): Readonly<Record<string, string>> =>
-  (existsSync(join(site, '_headers')) ? headersByAddress(site).get('/*') : undefined) ?? {};
+/** What a site sends with every address. */
+export const headersOf = (site: string): Readonly<Record<string, string>> => {
+  const headers = headersByAddress(site).get('/*');
+  if (headers === undefined) throw new Error(`${site}/_headers has no rule for every address, /*.`);
+  return headers;
+};
 
 export const SITE_HEADERS = headersOf(PUBLIC);
