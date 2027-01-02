@@ -587,3 +587,31 @@ Written with the repairs of January 2027. Every fault that is not named here is 
 | savasana stick default (16, tiny) | The length of the hand is in the table of the body too: E13-04 and E13-19. |
 | halasana front, Solid: a white arc round half of the right hand (new) | The dark pieces of the head are gone. The hand lies half on the arm, which keeps clear of it, and half on the head, which is never cut in Solid. So the gap ends where the head begins. A gap in the head would be a rule for every arm beside a face, and is not part of these tickets. |
 | tittibhasana-c front, Anatomy and Outline (new) | The two wavy lines are the sides of the waist. The trunk hangs in front of the thighs there, and the lines end where trunk and thigh become one at the hip and where the trunk goes behind the legs. Without them the thighs would have no inner edge. |
+
+## Seen again on all 203 asanas
+
+Looked at on 2 January 2027 in the drawing of release 3, before the narrower hips: Anatomy from the camera of each asana, all 203, at 460 px a figure, and the
+doubtful ones enlarged in Outline beside Solid. Anatomy has the lines of Outline. Solid was looked at with round joints, from the camera of each asana and from
+the back. There it has no fault of the joints. The causes are suspected and not proven, unless the table says measured.
+
+| Asana, own camera | What is wrong in Outline and Anatomy | Suspected cause |
+|---|---|---|
+| ustrasana | wrong: the ring of the head runs on into the neck and ends as a hook, and the face is open there | the neck lies before the head and cuts its ring |
+| urdhva-prasarita-padasana | wrong: the line of the belly goes on across the raised thigh and ends inside it | trunk before thigh, where Solid has the thigh in front (a known case of `in-front.test.ts`) |
+| dwi-pada-sirsasana-b | wrong: the right upper arm between trunk and thigh has no line | measured: of its line two pieces are left, 1.4 and 4.5 widths long. The rest counts as hidden by trunk and thigh (a known case of `in-front.test.ts`) |
+| marichyasana-d | ugly: thigh and shin of the folded leg take turns as the edge, in six short strokes with steps | both lie nearly on each other, and each gives way to the other in turn |
+| utpluthih | ugly: two free bars inside the lap, which looks like a bowl | the two sides of the near shin, whose ends are hidden or give way |
+| supta-gomukhasana | ugly: a nib on the crease of the right thigh | a rest of the far thigh behind it |
+| supta-padangusthasana | ugly: a short stub under the raised thigh, and the far hand ends in a free hook | the crease of the buttock, and the forearm behind the thigh |
+| urdhva-padmasana | ugly: three free ends round the right knee | the knee points at the camera |
+| paschimottanasana-b | ugly: a filled black leaf between belly and thigh | two edges nearer than two line widths that are not of one limb |
+| baddha-konasana-b | ugly: double arcs at both sides of the head | the edge of the trunk runs along the thigh |
+| pindasana | ugly: lines of two arms and two legs on one spot, with black fillings between them | the camera of the asana, as in Hand-drawn |
+| parsva-dhanurasana, chaturanga-dandasana, krounchasana, bharadvajasana-ii | tiny: a dark drop or strip where three lines meet | not looked into |
+| tittibhasana-b, three-quarter | tiny: a black dash of the trunk beside the grey thigh | measured: at most half a line width apart for 5.7 widths. A rule that leaves out such dashes changed 52 other pictures, and in salabhasana-b from the back a shoulder lost its line. So the dash stays |
+
+Right as they are: in padmasana and agnistambhasana the curve of the waist is drawn at one arm only, and in salabhasana from the top at none. Measured in padmasana
+and salabhasana: between the middle of the line of the arm and that of the waist are at most 1.6 and 1.7 line widths, so the white between them would be 0.7 of a line
+at most, and the two would be one thick line. At the other arm of padmasana there is room.
+
+For the muscles, not for the lines: in bharadvajasana a round red spot stands alone beside the hip.
