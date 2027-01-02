@@ -56,7 +56,12 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Proof: `tests/render/trunk.test.ts` measures the hips in the drawn body; lint, overlap, balance and the tests of the drawing over all asanas.
 - To check after it: the pieces of the muscles that are measured on the pelvis or the thigh, because the pelvis is narrower and the thighs are nearer to each other.
 - In the drawings closed legs now touch: their two inner lines end together in the crotch, and the test of the line ends knows that. Thirteen asanas got one degree
-  at a joint where a hair decided what is painted in front, or how wide a gap or a slit is. Cases that were looked at and are right are in the lists of the tests.
+  at a joint where a hair decided what is painted in front, or how wide a gap or a slit is. Cases that were looked at are in the lists of the tests. Three open
+  places in `contour.test.ts` are faults of the drawing: `tittibhasana` from the back, `supta-padangusthasana` from three-quarter and `salabhasana` from the top.
+- Of the 21 asanas that came after that, nine were fitted to the new hips. One thing no check sees: a search can let a limb slip through another one, and the asana is then
+  a different one without any overlap. It had happened in `kukkutasana`, `vatayanasana` and both forms of `dwi-pada-sirsasana`. For every pair of limbs in every new figure the side on which
+  they pass each other was compared with the old one, and these four were fitted again. Left as they are: the clasped hands of `baddha-virabhadrasana`, and `dhanurasana` with its
+  side form, where the hands now hold the ankles from the outside.
 
 ### E13-05 Shin: gastrocnemius and tibialis anterior
 - Goal: calf 29 degrees further in and a third wider, tibialis narrower.
