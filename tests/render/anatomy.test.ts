@@ -1,11 +1,15 @@
 /** What of the muscles is seen in the picture. Where they lie in space: `body/muscle-strips.test.ts` of the engine. */
 import { PNG } from 'pngjs';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type BoneId, type CameraInput, mirrorPose, MUSCLE_IDS, type MuscleEntry, parsePose, type PoseSpec, renderSvg, type RenderOptions, solvePose, STYLE_IDS, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
+import { breathe } from './breathe.js';
 import { pathContours, type Point } from './path-points.js';
+
+// Every asana from four sides: minutes on a loaded machine with coverage.
+vi.setConfig({ testTimeout: 180_000 });
 
 /** A figure that uses muscles, standing unless its joints say something else. */
 const figureWith = (muscles: { readonly engaged?: readonly MuscleEntry[]; readonly stretched?: readonly MuscleEntry[] }, figure = ''): PoseSpec => {
@@ -147,8 +151,8 @@ describe.each(['own', 'front', 'back', 'top'] as const)('the stretched muscles o
     return (ay > y) !== (by > y) && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !is : is;
   }, false);
 
-  test('read as stripes, and no muscle drawn later cuts them into crumbs', () => {
-    const faults = [...bundledLibrary().poses.values()].flatMap((pose) => {
+  test('read as stripes, and no muscle drawn later cuts them into crumbs', async () => {
+    const faultsIn = (pose: PoseSpec): string[] => {
       const svg = view === 'own' ? renderSvg(pose, { style: 'anatomy' }) : anatomySvg(pose, view);
       const drawn = [...svg.matchAll(/<path data-muscle="(\w+)" data-muscle-state="(\w+)"[^>]* d="([^"]+)"/g)]
         .map(([, id = '', state, d = '']) => ({ id, state, rings: pathContours(d) }));
@@ -158,7 +162,12 @@ describe.each(['own', 'front', 'back', 'top'] as const)('the stretched muscles o
         const isCut = rings.flat().some((corner) => later.some((ring) => isInside(corner, ring)));
         return rings.length < 2 || isCut ? [`${pose.id} ${id}`] : [];
       });
-    });
+    };
+    const faults: string[] = [];
+    for (const pose of bundledLibrary().poses.values()) {
+      faults.push(...faultsIn(pose));
+      await breathe();
+    }
     expect(faults).toEqual([]);
   });
 });
