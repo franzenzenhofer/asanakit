@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-170 values, 193 types
+171 values, 193 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -294,6 +294,7 @@ const diffPoses: (a: PoseSpec, b: PoseSpec) => PoseDifference[];
 const diffSheets: (a: SheetSpecInput, b: SheetSpecInput, atHand?: readonly PoseSpec[]) => Promise<SheetDifference[]>;
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const dragLandmark: (pose: PoseSpecInput, landmark: DragLandmark, target: Vec3, { planted, start, bothSides, maxTurn }?: DragOptions) => PoseSpecInput;
+const drawnLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const duplicateSteps: (sheet: SheetSpecInput, places: readonly StepPlace[]) => SheetSpecInput;
 const expandSheet: (sheet: SheetSpec) => ExpandedStep[];
