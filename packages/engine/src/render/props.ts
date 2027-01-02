@@ -59,6 +59,18 @@ const projected = (shape: Primitive, project: Project): PenLine[] => {
   }
 };
 
+/** In statures past the outermost joints: half a head beyond the skull, or beyond the hand or the knee that is farthest out. */
+const FLOOR_BEYOND = 0.12;
+
+/**
+ * A mat that is seen along its plane is the line of the floor, and a floor does not end under an arm: the line goes on past the whole
+ * figure on both sides. It stays inside the room that every picture leaves round its figure, so no figure is drawn smaller for it.
+ */
+const asFloor = (line: PenLine, { bounds, scale }: ViewSkeleton): PenLine => {
+  const [[left, y], [right]] = [...line.points].sort((a, b) => a[0] - b[0]) as [Vec2, Vec2];
+  return { points: [[Math.min(left, bounds.minX - FLOOR_BEYOND * scale), y], [Math.max(right, bounds.maxX + FLOOR_BEYOND * scale), y]], closed: false };
+};
+
 const shapesOf = (prop: Prop, skeleton: ViewSkeleton): readonly Primitive[] => propShapes(prop, skeleton.source).drawn;
 
 const linesOf = (prop: Prop, skeleton: ViewSkeleton): PenLine[] => {
@@ -151,11 +163,18 @@ const groundOf = (shape: Primitive, { over }: Look, { style }: RenderContext): s
   return isFilled(shape) && over.length > 0 ? style.props.fill : null;
 };
 
+/** Of what the camera sees of a shape, the lines that are drawn. */
+const drawnOf = (type: Prop['type'], views: readonly PenLine[], { skeleton, style }: RenderContext): readonly PenLine[] => {
+  const lines = withoutLoops(views, style.props.strokeWidth * skeleton.scale);
+  return type === 'mat' ? lines.map((line) => (line.closed ? line : asFloor(line, skeleton))) : lines;
+};
+
 const markOf = (type: Prop['type'], shape: Primitive, ctx: RenderContext, figure: SeenFigure): PropMark => {
   const project = viewProjector(ctx.skeleton.camera);
   const hides = hidingOf(shape, project);
-  const faces = projected(shape, project).map((line) => placed(line, ctx));
-  const lines = withoutLoops(faces, ctx.style.props.strokeWidth * ctx.proj.s);
+  const views = projected(shape, project);
+  const faces = views.map((line) => placed(line, ctx));
+  const lines = drawnOf(type, views, ctx).map((line) => placed(line, ctx));
   // The line of a floor that is seen along its plane is under everybody, and nobody hides any of it.
   const isFloor = lines.every(({ closed }) => !closed) && shape.kind !== 'polyline';
   const look: Look = { type, over: isFloor || figure.marks.some((mark) => hides(mark.lines)) ? [] : figure.outlines() };

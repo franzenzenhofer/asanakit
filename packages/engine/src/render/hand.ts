@@ -16,15 +16,16 @@
  * What this module owns is the two things the ink cannot know:
  *
  *  - the WANDER. perfect-freehand will faithfully draw whatever it is given,
- *    including a perfectly straight line - so the points are nudged first, by a
- *    hash of the stroke's own geometry. Never a random number: a library whose
+ *    including a perfectly straight line - so the way bends first, in one or two
+ *    slow bows whose size is a hash of the stroke's own geometry. Never a random number: a library whose
  *    renders are byte-golden cannot have a random anything. The same line draws
  *    the same on every machine forever, and two different bones still draw
  *    differently, which is exactly what a hand does.
  *  - `hand`, one style token: how much of a hand is in the line at all. 0 is a
  *    ruler, for anyone who wants the technical plot back; 1 is a pen held loosely.
  */
-import { fromPolar, len, scale, type Vec2 } from '../core/vec2.js';
+import { dot, fromPolar, len, scale, sub, type Vec2 } from '../core/vec2.js';
+import { bandAlong, bandRound } from './band.js';
 import type { Outline } from './body/convex.js';
 import { type Ellipse, placed } from './ellipse.js';
 import type { Gap } from './gaps.js';
@@ -54,6 +55,13 @@ export const strayOf = (length: number): number => WANDER * length;
 
 /** Points along a stroke: enough for the pen to breathe, few enough that it stays a line. */
 const SAMPLES = 8;
+
+/**
+ * How much of its stray a hand puts into one bow from end to end, and into a swing to one side and then to the other. An arm that
+ * moves a pen cannot do more on the way from one joint to the next: points that stray each by itself leave a line with kinks.
+ */
+const BOW = 0.75;
+const SWING = 0.3;
 
 /**
  * The nib. perfect-freehand's `size` is the full width of the mark at full
@@ -109,11 +117,11 @@ const wander = (a: Vec2, b: Vec2, hand: number): Vec2[] => {
 
   const seed = seedOf([a, b]);
   const [nx, ny] = [-dy / length, dx / length];
-  const bow = hand * strayOf(length);
+  const [bow, swing] = [BOW * noise(seed, 1), SWING * noise(seed, 2)].map((share) => share * hand * strayOf(length)) as [number, number];
 
   return Array.from({ length: SAMPLES + 1 }, (_, i): Vec2 => {
     const t = i / SAMPLES;
-    const off = Math.sin(t * Math.PI) * bow * noise(seed, i);
+    const off = bow * Math.sin(t * Math.PI) + swing * Math.sin(t * 2 * Math.PI);
     return [a[0] + dx * t + nx * off, a[1] + dy * t + ny * off];
   });
 };
@@ -161,16 +169,44 @@ const walk = ({ points, closed }: PenLine, hand: number): readonly Vec2[] => {
 /** So far, in widths of the pen, a line goes on under what hides it. Its end is round and reaches a little farther. */
 const UNDER = 0.4;
 
-/** A line with corners, drawn in one movement. Where it runs under one of these shapes for a while, the pen is lifted. */
-export const drawnPolygon = (line: PenLine, ink: Ink, over: readonly Outline[] = []): string => {
-  if (line.points.length < 2) return '';
-  const way = walk(line, ink.hand);
-  const runs = over.length === 0 ? null : seenRuns(way, over, { spare: ink.width * UNDER, closed: line.closed });
-  if (ink.hand <= 0) return runs === null ? ruled(line) : runs.map(polyline).join('');
-  return (runs ?? [way]).map((run) => outline(run, ink.width)).join('');
+/** The cosine of 30 degrees: a sharper turn is a corner, and less is a step round a bolster. */
+const CORNER = 0.866;
+
+const isCorner = (before: Vec2, at: Vec2, after: Vec2): boolean => {
+  const [a, b] = [sub(at, before), sub(after, at)];
+  return dot(a, b) < CORNER * len(a) * len(b);
 };
 
-const RING = 40;
+/** The lines from corner to corner. A hand stops in a corner and starts again: in one movement it would round it off. */
+const sidesOf = ({ points, closed }: PenLine): PenLine[] => {
+  const at = (i: number): Vec2 => points[i % points.length] as Vec2;
+  const inside = points.map((_, i) => i).filter((i) => closed || (i > 0 && i < points.length - 1));
+  const corners = inside.filter((i) => isCorner(at(i + points.length - 1), at(i), at(i + 1)));
+  const [first] = corners;
+  if (first === undefined) return [{ points, closed }];
+  const ends = closed ? [...corners, first + points.length] : [0, ...corners, points.length - 1];
+  return ends.slice(1).map((end, i) => {
+    const start = ends[i] as number;
+    return { points: Array.from({ length: end - start + 1 }, (_, step) => at(start + step)), closed: false };
+  });
+};
+
+/** A line with corners, drawn side by side. Where it runs under one of these shapes for a while, the pen is lifted. */
+export const drawnPolygon = (line: PenLine, ink: Ink, over: readonly Outline[] = []): string => {
+  if (line.points.length < 2) return '';
+  const runsOf = (side: PenLine): readonly (readonly Vec2[])[] | null => {
+    const way = walk(side, ink.hand);
+    return (over.length === 0 ? null : seenRuns(way, over, { spare: ink.width * UNDER, closed: side.closed })) ?? (ink.hand <= 0 ? null : [way]);
+  };
+  if (ink.hand <= 0) return runsOf(line)?.map(polyline).join('') ?? ruled(line);
+  return sidesOf(line).flatMap((side) => runsOf(side) ?? []).map((run) => outline(run, ink.width)).join('');
+};
+
+/** Places round a head: between two of them it turns by three degrees, and at the size of a printed page it is round. */
+const RING = 120;
+
+/** A skull is not struck with a compass: the hand strays in two slow waves, twice and three times round it, and comes back to its beginning without a corner. */
+const WAVES = [2, 3] as const;
 
 /** The way a hand goes round a skull, back to where it began. */
 export const ring = (ellipse: Ellipse, hand: number): Vec2[] => {
@@ -179,13 +215,14 @@ export const ring = (ellipse: Ellipse, hand: number): Vec2[] => {
   return Array.from({ length: RING + 1 }, (_, i): Vec2 => {
     const t = (i / RING) * Math.PI * 2;
     // The wander rides on the radius, so the skull breathes instead of wobbling.
-    const r = 1 + WANDER * hand * noise(seed, i % RING) * 0.5;
+    const r = WAVES.reduce((sum, wave) => sum + 0.25 * WANDER * hand * Math.sin(wave * t + Math.PI * noise(seed, wave)), 1);
     return placed(ellipse, [Math.cos(t) * r, Math.sin(t) * r]);
   });
 };
 
 /** A mark along a part of such a way. A ruler gives the bare line, to be stroked. */
-export const drawnAlong = (points: readonly Vec2[], ink: Ink): string => (ink.hand <= 0 ? polyline(points) : outline(points, ink.width));
+export const drawnAlong = (points: readonly Vec2[], ink: Ink): string => 
+  (ink.hand <= 0 ? polyline(points) : polyline(bandAlong(points, inkWidth(ink))) + CLOSE);
 
 /** The pieces of an outline that lie past one of these edges. They overlap where they lie past two, so no seam is seen. */
 const past = (edges: readonly Edge[], shape: readonly Vec2[]): Vec2[][] => {
@@ -198,14 +235,14 @@ const ruledBand = ({ centre, across, down }: Ellipse, width: number): Vec2[] => 
   const grown = (half: Vec2, by: number): Vec2 => scale(half, 1 + by / len(half));
   const [outer = [], inner = []] = [width / 2, -width / 2].map((by) => {
     const edge = { centre, across: grown(across, by), down: grown(down, by) };
-    return Array.from({ length: 3 * RING + 1 }, (_, i) => placed(edge, fromPolar((i * 360) / (3 * RING), 1)));
+    return Array.from({ length: RING + 1 }, (_, i) => placed(edge, fromPolar((i * 360) / RING, 1)));
   });
   return [...outer, ...inner.reverse()];
 };
 
 /** A drawn skull - the pen goes round, and comes back onto its own beginning. Where something lies over it the pen is lifted. */
 export const drawnEllipse = (ellipse: Ellipse, ink: Ink, clear: readonly (readonly Edge[])[] = []): string => {
-  const mark = ink.hand <= 0 ? ruledBand(ellipse, ink.width) : markRound(ring(ellipse, ink.hand), ink.width);
+  const mark = ink.hand <= 0 ? ruledBand(ellipse, ink.width) : bandRound(ring(ellipse, ink.hand).slice(0, -1), inkWidth(ink));
   const pieces = clear.reduce<Vec2[][]>((all, edges) => all.flatMap((piece) => past(edges, piece)), [mark]);
   return pieces.map((piece) => polyline(piece) + CLOSE).join('');
 };

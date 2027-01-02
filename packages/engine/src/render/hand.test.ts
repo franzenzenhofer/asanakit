@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { Vec2 } from '../core/vec2.js';
 import { parsePose } from '../format/index.js';
 import { renderSvg } from './index.js';
-import { drawnLine, drawnPolygon } from './hand.js';
+import { drawnEllipse, drawnLine, drawnPolygon } from './hand.js';
 
 const POSE = parsePose('asanakit: 4\nkind: pose\nid: t\nname: T\n', 't.pose.yaml');
 
@@ -85,5 +85,53 @@ describe('the 2D view is a DRAWING, not a projection of the model', () => {
     const a = drawnLine([0, 0], [50, 0], { hand: 1, width: 4 });
     const b = drawnLine([0, 20], [50, 20], { hand: 1, width: 4 });
     expect(a).not.toBe(b.replaceAll('20', '0'));
+  });
+});
+
+const placesIn = (d: string): Vec2[] => [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m): Vec2 => [Number(m[1]), Number(m[2])]);
+
+/** Degrees between one piece of a line and the next. */
+const turnsOf = (points: readonly Vec2[]): number[] => points.slice(2).map((after, i) => {
+  const [before, at] = [points[i], points[i + 1]] as [Vec2, Vec2];
+  const turn = Math.atan2(after[1] - at[1], after[0] - at[0]) - Math.atan2(at[1] - before[1], at[0] - before[0]);
+  return (Math.atan2(Math.sin(turn), Math.cos(turn)) * 180) / Math.PI;
+});
+
+describe('a hand that knows what it does', () => {
+  const BONES: readonly (readonly [Vec2, Vec2])[] = Array.from({ length: 60 }, (_, i) => [[3 * i, 7], [40 + 5 * i, 200 - 9 * i]]);
+
+  test('bends its way slowly: an arm has no joint but the elbow', () => {
+    const found = BONES.flatMap(([a, b]) => {
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      // One edge of the mark without the round ends.
+      const edge = placesIn(drawnLine(a, b, { hand: 0.8, width: 0.08 * length })).filter((point) => {
+        const [x, y] = [point[0] - a[0], point[1] - a[1]];
+        const [along, aside] = [(x * (b[0] - a[0]) + y * (b[1] - a[1])) / length, (x * (b[1] - a[1]) - y * (b[0] - a[0])) / length];
+        return along > 0.1 * length && along < 0.9 * length && aside > 0;
+      });
+      return turnsOf(edge).filter((turn) => Math.abs(turn) > 4);
+    });
+    expect(found).toEqual([]);
+  });
+
+  test('comes to every corner of a mat', () => {
+    const MATS: readonly (readonly Vec2[])[] = [[[100, 20], [300, 24], [320, 500], [80, 490]], [[0, 0], [400, 90], [380, 180], [-30, 60]]];
+    const WIDTH = 5;
+    for (const points of MATS) for (const corner of points) {
+      const ink = placesIn(drawnPolygon({ points, closed: true }, { hand: 0.8, width: WIDTH }));
+      expect(Math.min(...ink.map(([x, y]) => Math.hypot(x - corner[0], y - corner[1]))), corner.join()).toBeLessThan(0.5 * WIDTH);
+    }
+  });
+
+  test('goes round a bolster in one movement', () => {
+    const round = Array.from({ length: 24 }, (_, i): Vec2 => [100 * Math.cos((i * Math.PI) / 12), 60 * Math.sin((i * Math.PI) / 12)]);
+    expect(drawnPolygon({ points: round, closed: true }, { hand: 0.8, width: 4 }).match(/M/g)).toHaveLength(1);
+  });
+
+  test('goes round a head without a corner, also where it began', () => {
+    const d = drawnEllipse({ centre: [200, 200], across: [60, 8], down: [-10, 80] }, { hand: 0.8, width: 14 });
+    const points = placesIn(d);
+    const outer = points.slice(0, points.length / 2);
+    expect(Math.max(...turnsOf([...outer, outer[1] as Vec2]).map(Math.abs))).toBeLessThan(6);
   });
 });
