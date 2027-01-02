@@ -185,10 +185,10 @@ it('news of every change reach this tab and the others, and a change that failed
   const { page: other } = await openTab(context);
   await Promise.all([listen(page), listen(other)]);
   const tree = await add(poseText('tree', 'Tree'));
-  await other.waitForFunction('window.news === 1');
+  await expect.poll(() => other.evaluate('window.news')).toBe(1);
   await faultOf(add(poseText('tree', 'Other tree')));
   await store.restore([await remove(tree)], 'refuse');
-  await other.waitForFunction('window.news === 3');
+  await expect.poll(() => other.evaluate('window.news')).toBe(3);
   expect(await page.evaluate('window.news')).toBe(3);
 });
 

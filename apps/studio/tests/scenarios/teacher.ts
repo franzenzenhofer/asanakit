@@ -5,6 +5,7 @@ import type { Browser, BrowserContext, CDPSession, Locator, Page } from 'playwri
 import { expect } from 'vitest';
 import type { PartId } from '../../src/engine/drag.js';
 import { isWebKit } from '../browser/engine.js';
+import { watchPolicy } from '../browser/policy.js';
 import { secureStudio } from '../browser/studio.js';
 
 export const DEVICES = ['phone', 'laptop'] as const;
@@ -60,7 +61,11 @@ export class Teacher {
   /** How often a finger or the mouse went down so far. */
   taps = 0;
 
-  private constructor(readonly page: Page, private readonly context: BrowserContext, private readonly device: Device, private readonly scenario: string) {}
+  private readonly assertPolicy: () => void;
+
+  private constructor(readonly page: Page, private readonly context: BrowserContext, private readonly device: Device, private readonly scenario: string) {
+    this.assertPolicy = watchPolicy(context);
+  }
 
   /** With a device of their own, which has never seen the Studio. */
   static async with(browser: Browser, device: Device, scenario: string): Promise<Teacher> {
@@ -75,8 +80,9 @@ export class Teacher {
     return new Teacher(page, context, device, scenario);
   }
 
-  leave(): Promise<void> {
-    return this.context.close();
+  async leave(): Promise<void> {
+    await this.context.close();
+    this.assertPolicy();
   }
 
   get isOnPhone(): boolean {

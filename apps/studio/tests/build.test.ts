@@ -10,6 +10,7 @@ import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
 import { buildWholeLibrary, contentHash } from '@franzenzenhofer/asanakit-engine';
 import { resolveBreakpoints } from '../postcss-breakpoints.js';
 import { buildSite, STUDIO, type BuiltStudio } from './built-studio.js';
+import { headersByAddress, SITE_HEADERS } from './site-headers.js';
 
 const { poses, sheets } = buildWholeLibrary(libraryFiles, 'the bundled library');
 const { resolve } = createRequire(import.meta.url);
@@ -68,7 +69,7 @@ describe('the built Studio', () => {
   // At this address an installed Studio looks for its next version. So it must never change.
   it('keeps every file of the app for the time without a connection, by a worker at /sw.js', async () => {
     const kept = [...(await site.text('sw.js')).matchAll(/url:"([^"]+)"|"url":"([^"]+)"/g)].map(([, short, long]) => short ?? long);
-    const ofTheSite = /^(schema|revisions)\/|^(404\.html|robots\.txt|sitemap\.xml|llms\.txt|link-preview\.png|sw\.js)$/;
+    const ofTheSite = /^(schema|revisions)\/|^(404\.html|404\.css|robots\.txt|sitemap\.xml|llms\.txt|link-preview\.png|sw\.js)$/;
     expect(kept.sort()).toEqual(site.files.filter((name) => name.includes('.') && !ofTheSite.test(name)).sort());
   });
 });
@@ -121,9 +122,18 @@ describe('what the page says about itself', () => {
 
   // Cloudflare Pages reads this file and does not serve it. A crawler must be able to read the header, so robots.txt lets it in.
   it('asks search engines to leave out its second address, asanakit.lalo.li, and only that one', async () => {
-    expect(await site.text('_headers')).toBe('https://asanakit.lalo.li/*\n  X-Robots-Tag: noindex, nofollow\n');
+    const asked = [...headersByAddress()].filter(([, headers]) => 'X-Robots-Tag' in headers);
+    expect(asked).toEqual([['https://asanakit.lalo.li/*', { 'X-Robots-Tag': 'noindex, nofollow' }]]);
     expect(await site.text('robots.txt')).toContain('Allow: /');
     expect(page).not.toContain('noindex');
+  });
+
+  it('lets nothing run or load that is not its own, and is asked for with https only', async () => {
+    const rules = SITE_HEADERS['Content-Security-Policy']?.split('; ') ?? [];
+    expect(rules).toEqual(expect.arrayContaining(["default-src 'none'", "script-src 'self'", "style-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'"]));
+    expect(rules.join()).not.toMatch(/unsafe|https?:|\*/);
+    expect(headersByAddress().get('https://asanakit.franzai.com/*')).toEqual({ 'Strict-Transport-Security': 'max-age=31536000' });
+    expect(`${page}${await site.text('404.html')}`).not.toMatch(/<style|<script(?![^>]*src=)| style=| on\w+=/);
   });
 
   it('has icons, and a picture for a message with its link', () => {

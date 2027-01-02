@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { dirname, extname, join } from 'node:path';
+import { headersOf } from '../site-headers.js';
 
 const TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -73,7 +74,7 @@ export const openLiveSite = async (folder: string): Promise<LiveSite> => {
       return;
     }
     const { status, file } = path === spoiled?.path ? { status: 200, file: join(live, spoiled.by) } : answerFor(live, path);
-    response.writeHead(status, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': cacheOf(path, status) });
+    response.writeHead(status, { ...headersOf(live), 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': cacheOf(path, status) });
     response.end(await readFile(file));
   };
   const server = createServer(({ url = '/' }, response) => void send(new URL(url, 'http://site').pathname, response));

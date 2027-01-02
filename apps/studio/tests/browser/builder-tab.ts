@@ -7,6 +7,7 @@ import type { Origin, StoredObject } from '../../src/store/record.js';
 import { poseText } from '../store-documents.js';
 import { launch } from './engine.js';
 import { firstChangeOn, openChooseOn } from './first-change.js';
+import { watchPolicy } from './policy.js';
 import { openStoreIn, openTab } from './store-tab.js';
 import { limitStorage, secureStudio } from './studio.js';
 
@@ -15,6 +16,7 @@ export const LAPTOP = { width: 1280, height: 800 };
 
 let browser: Browser;
 let context: BrowserContext;
+let assertPolicy: () => void;
 /** A second tab with the store, which looks at what is stored and makes changes of its own. */
 export let other: Page;
 export let store: ObjectStore;
@@ -35,13 +37,17 @@ export const openForEachTest = ({ args, prepare }: BrowserOptions = {}): void =>
   afterAll(() => browser.close());
   beforeEach(async () => {
     context = await browser.newContext({ viewport: PHONE });
+    assertPolicy = watchPolicy(context);
     await prepare?.(context);
     ({ page: other, store } = await openTab(context));
     page = await context.newPage();
     // So that a click which never happens says which one it was.
     page.setDefaultTimeout(8000);
   });
-  afterEach(() => context.close());
+  afterEach(async () => {
+    await context.close();
+    assertPolicy();
+  });
 };
 
 /** Another device, which has room for this many bytes. The builder and the store share its only tab. */

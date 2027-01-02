@@ -190,8 +190,8 @@ describe('a choice that the pages have not followed yet', () => {
  * drift by 2 or 3, because a page and a canvas add up the widths of letters a little differently. Runs in the page.
  */
 const strayInk = (pictures: readonly Buffer[]): Promise<number> => page.evaluate(async (given) => {
-  const drawn = await Promise.all(given.map(async (address) => {
-    const picture = await createImageBitmap(await (await fetch(address)).blob());
+  const drawn = await Promise.all(given.map(async (written) => {
+    const picture = await createImageBitmap(new Blob([Uint8Array.from(atob(written), (letter) => letter.charCodeAt(0))]));
     const { width, height } = picture;
     const drawing = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
     drawing?.drawImage(picture, 0, 0);
@@ -214,7 +214,7 @@ const strayInk = (pictures: readonly Buffer[]): Promise<number> => page.evaluate
     return far / all;
   };
   return Math.max(strays(one.has, other.has), strays(other.has, one.has));
-}, pictures.map((picture) => `data:image/png;base64,${picture.toString('base64')}`));
+}, pictures.map((picture) => picture.toString('base64')));
 
 describe('PNG', () => {
   it('is one picture for each page, in the size a printer wants', async () => {

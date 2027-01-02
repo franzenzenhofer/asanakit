@@ -274,7 +274,7 @@ describe('the place of the figure', () => {
     await open();
     await show3d();
     const corner = await page.evaluate(async (png) => {
-      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const picture = await createImageBitmap(new Blob([Uint8Array.from(atob(png), (letter) => letter.charCodeAt(0))]));
       const copy = new OffscreenCanvas(1, 1).getContext('2d');
       copy?.drawImage(picture, 0, 0);
       return [...copy?.getImageData(0, 0, 1, 1).data ?? []];
