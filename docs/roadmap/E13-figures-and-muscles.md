@@ -198,3 +198,11 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
   ground is wider and has other normals at its edge. Raise both along one direction. The test against flicker in `packages/three/src/scene.test.ts` stays as strict as it is.
 - Files: `packages/three/src/scene.ts`, `packages/engine/src/render/body/muscle-sheets.ts`.
 - Depends on: E13-04, E13-09. Size: M.
+
+### E13-22 Muscles over any figure style
+- Goal: the muscles are a layer that can lie over every figure style, in the picture and in 3D, and no longer a style of their own.
+- Why: in the new Studio "Muscles" is a switch on the page of an asana and keeps the figure the teacher has chosen (E17-21). Today Anatomy is a style.
+- Files: `packages/engine/src/render/`, `packages/three/src`, `packages/engine/golden`, `packages/cli`.
+- Steps: done on `main`, because the drawing and its stored pictures change there. Anatomy as a name of a style goes in the same commit.
+- Proof: for each style with and without the layer the figure is the same byte for byte where no muscle lies; pictures looked at.
+- Depends on: E13-09. Size: S.

@@ -6,7 +6,7 @@ What already counts today: nothing is built that an iPhone app could not hold. N
 
 ### E15-01 How the app gets into the App Store
 - Goal: a decision between a shell round the web app and a native one, with what Apple's rules say about each, what storage and print need, and what it costs.
-- Depends on: E12-12. Size: M.
+- Depends on: E17-36. Size: M.
 
 ### E15-02 First run from the App Store
 - Goal: download, start screen, first series, first Save, without an account and without a tutorial.

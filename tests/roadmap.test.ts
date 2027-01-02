@@ -8,9 +8,9 @@ const ROADMAP = fileURLToPath(new URL('../docs/roadmap/', import.meta.url));
 const read = (path: string): string => readFileSync(`${ROADMAP}${path}`, 'utf8');
 
 const epics = readdirSync(ROADMAP).filter((name) => /^E\d+-.*\.md$/.test(name)).map((name) => ({ name, text: read(name) }));
-const ticketsIn = (text: string): string[] => [...text.matchAll(/^##+ (E\d+-\d+) /gm)].map(([, id = '']) => id);
+const ticketsIn = (text: string): string[] => [...text.matchAll(/^##+ (E\d+-\d+[a-z]?) /gm)].map(([, id = '']) => id);
 const tickets = epics.flatMap(({ text }) => ticketsIn(text));
-const namedIn = (text: string): string[] => [...text.matchAll(/\bE\d+-\d\d\b/g)].map(([id]) => id);
+const namedIn = (text: string): string[] => [...text.matchAll(/\bE\d+-\d\d[a-z]?\b/g)].map(([id]) => id);
 
 const wishes = read('wishes-2027-01.md').split('\n').filter((line) => line.startsWith('| ')).slice(1);
 
@@ -29,7 +29,7 @@ describe('the tickets', () => {
     expect(epics.flatMap(({ name, text }) => ticketsIn(text).filter((id) => !name.startsWith(`${id.split('-')[0]}-`)))).toEqual([]);
   });
 
-  it.each(epics.filter(({ name }) => /^E1[1-5]-/.test(name)))('of $name lead to tickets that exist', ({ text }) => {
+  it.each(epics.filter(({ name }) => /^E1[1-57]-/.test(name)))('of $name lead to tickets that exist', ({ text }) => {
     expect(namedIn(text).filter((id) => !tickets.includes(id))).toEqual([]);
   });
 });
@@ -48,7 +48,7 @@ describe('the wishes of 2027-01-01', () => {
   it('are behind every new ticket', () => {
     const wished = wishes.flatMap(namedIn);
     const linked = epics.flatMap(({ text }) => namedIn(text));
-    expect(tickets.filter((id) => /^E1[1-5]-/.test(id) && !wished.includes(id) && linked.filter((one) => one === id).length < 2)).toEqual([]);
+    expect(tickets.filter((id) => /^E1[1-57]-/.test(id) && !wished.includes(id) && linked.filter((one) => one === id).length < 2)).toEqual([]);
   });
 });
 

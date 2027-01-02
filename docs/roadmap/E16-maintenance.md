@@ -6,7 +6,7 @@ differ, the review is the reason and this epic is the work.
 
 The tickets stand in the order in which they should be done. Each says when it is due:
 
-- **Before the new look goes live**: before E12-12. E16-01 to E16-11.
+- **Before the new look goes live**: before E17-36. E16-01 to E16-11.
 - **Before the iPhone app**: before E15-01 is decided and built. E16-12 to E16-24. E16-12 has a date of its own, 2027-04-30.
 - **After**: E16-25 and E16-26.
 

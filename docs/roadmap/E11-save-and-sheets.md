@@ -1,6 +1,6 @@
 # E11 - Save, sheets and your own copies
 
-Status: open. The owner's order of 2027-01-01. The rules are in `docs/concept/save.md`; where this epic and `docs/concept/studio.md` differ, this epic wins.
+Status: closed. Since 2027-01-02 the open tickets are closed or moved into E17 (`E17-the-new-studio.md`), which says where each one went. The owner's order of 2027-01-01. The rules are in `docs/concept/save.md`; where this epic and `docs/concept/studio.md` differ, this epic wins.
 
 One word for keeping something: **Save**, and it always means "save to a sheet". Everybody has the sheet General. What is changed is yours, and says so. The original never changes.
 The word "fork" is never shown.
@@ -40,6 +40,7 @@ The word "fork" is never shown.
 - Depends on: E11-04. Size: S.
 
 ### E11-06 The Save button
+- **Built on the Save branch. Goes live with E17-36.**
 - Goal: one tap saves an unchanged asana to General; the button then says Saved.
 - Files: `apps/studio/src/screens/asana/`, `screens/save/` (new); `screens/add-to-sheet/` goes.
 - Steps: every state of the table in `docs/concept/save.md`, section 2, with Undo and "Other sheets" in the message.
@@ -47,6 +48,7 @@ The word "fork" is never shown.
 - Depends on: E11-04, E12-02. Size: M.
 
 ### E11-07 The list "Save to"
+- **Built on the Save branch. Goes live with E17-36.**
 - Goal: put an asana into any sheets, a new one too, take it out again, and see what is replaced.
 - Files: `apps/studio/src/screens/save/`, `router.ts`.
 - Steps: `docs/concept/save.md`, section 3. Back closes it. Search from 8 sheets on.
@@ -54,6 +56,7 @@ The word "fork" is never shown.
 - Depends on: E11-06. Size: M.
 
 ### E11-08 Edit, then Save
+- **Built on the Save branch. Goes live with E17-36.**
 - Goal: everything about an asana can be changed, its name too, and only Save puts it into a sheet.
 - Files: `apps/studio/src/screens/editor/`, `screens/work/`.
 - Steps: Save in place of Done; the name at the top; leaving keeps the draft and asks nothing; "Continue editing"; "Discard changes" with Undo.
@@ -63,6 +66,7 @@ The word "fork" is never shown.
 - Depends on: E11-07. Size: L (split: session and leaving, then name and words).
 
 ### E11-09 Your copy of a series
+- **Built on the Save branch. Goes live with E17-36.**
 - Goal: an edited asana saved into a bundled series, or a series that is saved or edited, becomes "Your copy of <series>", made by itself and said in one line.
 - Files: `apps/studio/src/screens/sheet/`, `screens/builder/`.
 - Steps: rename at once or later; a second Edit finds the copy and does not make another one without being asked; "Make another copy".
@@ -70,6 +74,7 @@ The word "fork" is never shown.
 - Depends on: E11-07. Size: M.
 
 ### E11-10 Whose it is, always visible
+- **Built on the Save branch. Goes live with E17-36.**
 - Goal: nobody takes a variation for the original.
 - Files: `apps/studio/src/ui/owner-mark.tsx` (new) and every place that shows a name.
 - Steps: one small mark with "Your variation", "Your version of <series>", "Your sheet", "Draft", "Shared with you"; "View original" beside it. A rename does not lose it. The suffix ", variation" goes.
@@ -77,6 +82,7 @@ The word "fork" is never shown.
 - Depends on: E11-06. Size: M.
 
 ### E11-11 A sheet made and arranged by hand
+- **Closed on 2027-01-02, moved: E17-27a, E17-27b, E17-27c, E17-25b.**
 - Goal: New sheet asks for a name at once; rename, order, sections and removing an asana are one tap away from the sheet.
 - Why: today "New sheet" never asks for a name, and removing an asana takes Edit, step, More, Remove.
 - Files: `apps/studio/src/screens/builder/`, `screens/sheet/`.
@@ -84,6 +90,7 @@ The word "fork" is never shown.
 - Depends on: E11-10.
 
 ### E11-12 What goes
+- **Closed on 2027-01-02, moved: E17-05a, E17-05c, E17-05d, and its words to E17-10a to E17-10i.**
 - Goal: one way for each thing.
 - Steps: remove "Add to sheet", plus and long press in the catalogue, "Only in this sheet", "Update them", "Swap this one in", "Keep", collections in the Studio, the page for another drawing. Files are downloaded, never "saved". `docs/concept/studio.md` and the wireframe lose what is no longer true.
 - Proof: a test finds none of these words in the app; no unused file is left.

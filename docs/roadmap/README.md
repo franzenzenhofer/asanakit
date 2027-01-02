@@ -4,9 +4,9 @@ asanakit becomes the best asana creation software: a yoga-only visualization eng
 the web app, built to be maintained for the next 30 to 40 years, and a Studio in which yoga teachers load,
 change, remix and share asanas and practice sheets.
 
-This folder is the single source of truth for the work. 280 tickets in 17 epics. One ticket is one AI
+This folder is the single source of truth for the work. 352 tickets in 18 epics. One ticket is one AI
 session and one commit. E0 to E10 (175 tickets) are done except E10-07, the release, which the owner has put off:
-nothing is published on npm. **E11 to E14 are the work of today**, E15 waits for the owner. What the owner asked for on
+nothing is published on npm. **E13, E14 and E17 are the work of today** (E11 and E12 went into E17), E15 waits for the owner. What the owner asked for on
 2027-01-01, line by line with its ticket, is in `wishes-2027-01.md`. E16 is the review of 2027-01-02 for the next 25 years
 (`review-2027-01-02.md`) and its tickets; eleven of them come before the new look goes live.
 
@@ -109,15 +109,17 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   script, the format promise, publish and deploy.
 - **E11 Save, sheets and your own copies** (`E11-save-and-sheets.md`, 12 tickets). Save always means save to a sheet; drafts;
   "Your copy of Ashtanga Primary"; whose it is, always visible.
-- **E12 Start, look and settings** (`E12-look-start-settings.md`, 12 tickets). Start screen, logo, settings icon, the new look,
+- **E12 Start, look and settings** (`E12-look-start-settings.md`, 13 tickets). Start screen, logo, settings icon, the new look,
   all drawing options in one place.
-- **E13 Figures and muscles that are right** (`E13-figures-and-muscles.md`, 21 tickets). Measured against an open body model;
+- **E13 Figures and muscles that are right** (`E13-figures-and-muscles.md`, 22 tickets). Measured against an open body model;
   179 faults of the drawing.
 - **E14 The whole library** (`E14-library.md`, 30 tickets). 128 asanas, all of Light on Yoga, 15 series and more, by a fixed process.
 - **E15 The iPhone app** (`E15-iphone-app.md`, 3 tickets). Waits for the owner.
 - **E16 Maintenance for the next 25 years** (`E16-maintenance.md`, 27 tickets). What the launch freezes, a quick gate and a sweep by
   asana, one address, the backup as the one bridge, tools and notices. Each ticket says whether it is due before the new look goes
   live, before the iPhone app, or after.
+- **E17 The new Studio** (`E17-the-new-studio.md`, 70 tickets). The whole Studio in the new design with its better flow, and nothing left of the
+  old one. Look, Save and flow go live together, once. It took over the open tickets of E11 and E12.
 
 Sizes over the tickets of E0 to E10: 60 small, 103 medium, 9 large (each large one says how to split).
 
@@ -138,12 +140,12 @@ The engine comes first, the app last. Inside that:
 8. **E10** last.
 
 And since 2027-01-01 three tracks side by side, which touch different folders:
-- **App:** E11-01 to E11-05, E12-01 to E12-04, then E11-06 to E11-12 and E12-05 to E12-11 as they depend on each other, E12-12 last.
+- **App:** E17 in ticket order. What was open in E11 and E12 is in it.
 - **Engine:** E13. The measures of the body (E13-04, E13-19) change every figure, so they come before the last look (E13-11), and no batch of
   asanas is made while they are under way.
 - **Library:** E14-01 to E14-03, then the batches in order, and each series as soon as its asanas are there.
 
-And since 2027-01-02, **E16** in ticket order. E16-01 to E16-11 come before E12-12, E16-12 to E16-24 before E15. E13-04 and E13-19
+And since 2027-01-02, **E16** in ticket order. E16-01 to E16-11 come before E17-36, E16-12 to E16-24 before E15. E13-04 and E13-19
 change the rig, which is part of the format, so E15 does not start while one of them is open. Each ticket of E16 names the running
 work it touches and when it can be done without a conflict.
 
