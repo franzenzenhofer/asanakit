@@ -50,15 +50,16 @@ const rowOn = (whole: Rung, sight: Sight): Row | null => {
 };
 
 /** How much the rows before and after a place count for it. */
-const WEIGHTS = [1, 2, 3, 2, 1] as const;
+const WEIGHTS = [1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1] as const;
+const MIDDLE = (WEIGHTS.length - 1) / 2;
 
 /** The row at a share of the way. Where the rings change their kind it is the mean of the rows round it, and at the two ends of the muscle itself. */
 const rowAt = ({ rungAt, evenOver }: Strip, share: number, sight: Sight): Row | null => {
   const own = rowOn(rungAt(share), sight);
-  const step = Math.min(evenOver / 2, share, 1 - share) / 2;
+  const step = Math.min(evenOver / 2, share, 1 - share) / MIDDLE;
   if (own === null || step <= LAST_BITS) return own;
   const rows = WEIGHTS.flatMap((weight, k) => {
-    const row = k === 2 ? own : rowOn(rungAt(share + (k - 2) * step), sight);
+    const row = k === MIDDLE ? own : rowOn(rungAt(share + (k - MIDDLE) * step), sight);
     return row === null ? [] : [{ row, weight }];
   });
   const total = rows.reduce((sum, { weight }) => sum + weight, 0);
@@ -103,6 +104,15 @@ const withoutCrossings = (rows: readonly (Row | null)[]): (Row | null)[] => {
   return kept;
 };
 
+/** The row on which a muscle goes on to the next part of the body is the first one there, so it stays, and what crosses it before it is left out. */
+export const withoutCrossingsUpTo = (rows: readonly (Row | null)[]): (Row | null)[] => {
+  const last = rows.at(-1);
+  if (last === undefined || last === null) return withoutCrossings(rows);
+  const kept = withoutCrossings(rows.slice(0, -1));
+  const end = kept.findLastIndex((row) => row === null || !doCross(row, last));
+  return [...kept.slice(0, end + 1), last];
+};
+
 /** In rows from the end of a muscle: where it has more of them. It is round there, and with even steps the round would have corners. */
 const NEAR_ITS_END = [0.08, 0.3, 0.6] as const;
 
@@ -118,8 +128,11 @@ const sharesOf = ([first, last]: Band, rows: number): number[] => {
   ];
 };
 
-const netOf = (strip: Strip, band: Band, rows: number, sight: Sight): Net =>
-  roundedAtGaps(withoutCrossings(sharesOf(band, rows).map((share) => rowAt(strip, share, sight))));
+const netOf = (strip: Strip, band: Band, rows: number, sight: Sight): Net => {
+  const all = sharesOf(band, rows).map((share) => rowAt(strip, share, sight));
+  const doesGoOn = band[1] < 1 && band[1] === strip.share[1];
+  return roundedAtGaps(doesGoOn ? withoutCrossingsUpTo(all) : withoutCrossings(all));
+};
 
 /** What of a muscle lies on one part of the body, and how it is looked at there. */
 export interface Stretch {

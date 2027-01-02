@@ -78,7 +78,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Built: the hip flexors go over the groin without a gap. The ground under their piece on the thigh was laid over the one on the trunk.
 - Built: where the abdominals cover more than 70 % of the hip flexors, nothing is drawn of them. What was left came out between the others in torn corners.
 - Built: of a stretched gluteus of which only the edge comes round the seat to the front, as in sukhasana and utpluthih, nothing is drawn: less than 0.11 of its length times the width it shows.
-- Still to see: a small wedge is left in the far seat of virabhadrasana-a from the back.
+- Built: where the hip is stretched back the gluteus goes on to the thigh without a step and without a wedge of paper. The row that both pieces share was left out when it crossed the one before it.
 
 ### E13-05 Shin: gastrocnemius and tibialis anterior
 - Goal: calf 29 degrees further in and a third wider, tibialis narrower.
