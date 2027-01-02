@@ -165,6 +165,11 @@
   grid-column: 1 / -1;
 }
 
+/* "Continue editing" stays in one line on most phones. */
+.asana-commands > .button {
+  padding-inline: var(--s2);
+}
+
 /* Without a message it is out of the bar, which would give it a gap of its own. */
 .asana-commands > .message-place:not(:has(.message)) {
   position: absolute;

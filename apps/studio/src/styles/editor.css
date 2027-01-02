@@ -11,52 +11,43 @@ main:has(.editor) {
   height: calc(100dvh - var(--top));
 }
 
-/* The title stands above its source, and beside it on a laptop. It never depends on how long they are: with the first change the source
-   takes the place of a longer line, and the figure must not move then. */
-.editor-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--s4);
-  min-height: var(--hit);
-}
-
-.editor-title > * {
-  flex: 1 1 100%;
-}
-
-.editor-title > h1 {
+/* The name is a field all the time, in the letters of a title. */
+.editor-head .field .control {
+  width: 100%;
   font: var(--name);
 }
 
-/* Room for the two lines of the longest one, so nothing moves when another takes its place. */
-.editor-head > .editor-title > :is(.first-change, .editor-from, .page-link) {
+/* Room for its command, which comes with the first change, and for two lines: nothing moves under a finger then. */
+.editor-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
   min-height: calc(var(--base) * 2.9);
 }
 
-/* On a laptop they stand on the line of the title. */
-.toolbar-lead > .first-change {
-  min-height: 0;
-}
-
-.editor-from {
+.editor-state > p {
   margin: var(--flat);
   color: var(--soft);
   font: var(--label);
 }
 
-/* What a change touches. It stands between the figure and the panel, and is there all the time. */
-.scope {
-  padding-top: var(--s2);
+.editor-state > .button {
+  flex: none;
 }
 
-.scope > p {
-  margin: var(--flat);
-  font: var(--label);
+.editor .toolbar-lead {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s4);
+  align-items: center;
 }
 
-.sheet-choice {
-  padding-left: var(--s6);
+/* Save stands beside Undo and Redo also on a small phone. */
+.editor .toolbar,
+.editor .toolbar-commands {
+  gap: var(--s1);
 }
 
 /* The dots lie exactly over the drawing, whose size they have. Only a dot takes the finger; beside it the page scrolls.
@@ -73,7 +64,7 @@ main:has(.editor) {
 
 /* On a low phone the figure gives the panel room. The dots have the size of the drawing. */
 :is(.editor-figure .figure-stage > .figure-drawing, .pull) {
-  height: clamp(var(--tile), calc(100dvh - var(--top) - var(--control) * 9), var(--stage));
+  height: clamp(calc(var(--tile) - var(--s6)), calc(100dvh - var(--top) - var(--control) * 9 - var(--s6)), var(--stage));
 }
 
 .pull-dots {
@@ -282,7 +273,7 @@ main:has(.editor) {
     grid-template-columns: minmax(0, 1fr) calc(var(--tools) + var(--side));
   }
 
-  .editor > :not(.editor-stage, .editor-messages, .editor-panel) {
+  .editor > :not(.editor-stage, .editor-messages, .editor-panel, .dialog) {
     grid-column: 1 / -1;
     padding-inline: var(--side);
   }
@@ -293,6 +284,17 @@ main:has(.editor) {
 
   .editor-head > .toolbar {
     border-bottom: none;
+  }
+
+  /* The name and its state get all the room that the commands leave, so the state stays in one line from the first change on. */
+  .editor .toolbar-commands {
+    flex: none;
+  }
+
+  /* Only with letters of twice the size the command goes below the words. */
+  .editor-state {
+    flex-wrap: wrap;
+    gap: var(--flat) var(--s4);
   }
 
   .editor-title > * {

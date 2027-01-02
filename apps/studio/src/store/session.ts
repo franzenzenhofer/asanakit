@@ -9,7 +9,6 @@ import { beginGesture, changed, endGesture, mapHistory, redo, startHistory, undo
 import type { ObjectStore } from './objects.js';
 import { addOpenWork } from './open-work.js';
 import { refOf, type ObjectRef, type StoredObject } from './record.js';
-import type { WorkAddress } from './unfinished.js';
 
 /** While somebody works on and on, one state in this time becomes an earlier version, in milliseconds. */
 const VERSION_PACE = 10 * 60_000;
@@ -40,8 +39,6 @@ interface Opened<Kind extends DocumentKind> {
   readonly work: Work<Kind>;
   /** Missing for a copy that nobody has stored yet. */
   readonly stored: StoredObject | undefined;
-  /** The id in the address of what was opened. A copy of it has another one. */
-  readonly from: string;
 }
 
 /**
@@ -52,7 +49,6 @@ export class ObjectSession<Kind extends DocumentKind> {
   readonly #store: Pick<ObjectStore, 'change'>;
   readonly #kind: Kind;
   readonly #opened: Work<Kind>;
-  readonly #from: string;
   readonly #listeners = new Set<() => void>();
   readonly #closed = new AbortController();
   #history: History<WorkingDocuments[Kind]>;
@@ -73,11 +69,10 @@ export class ObjectSession<Kind extends DocumentKind> {
     onEnd: (): void => this.#tell(),
   });
 
-  constructor(store: Pick<ObjectStore, 'change'>, kind: Kind, { work, stored, from }: Opened<Kind>) {
+  constructor(store: Pick<ObjectStore, 'change'>, kind: Kind, { work, stored }: Opened<Kind>) {
     this.#store = store;
     this.#kind = kind;
     this.#opened = work;
-    this.#from = from;
     this.#bases = new Set(work.bases);
     this.#stored = stored;
     this.#saved = work.document;
@@ -94,14 +89,6 @@ export class ObjectSession<Kind extends DocumentKind> {
   /** The texts of the asanas that the variations in a sheet are made from, for drawing it with `drawableSheet`. */
   get bases(): readonly string[] {
     return [...this.#bases];
-  }
-
-  /**
-   * Which work this is, for what a screen remembers of it while the page is loaded. A copy that nobody has stored yet is found where
-   * its original is. The address becomes another one when the copy is stored, and with the id, see `moved`.
-   */
-  get address(): WorkAddress {
-    return { kind: this.#kind, id: this.#stored === undefined ? this.#from : this.#history.present.id };
   }
 
   /** Aborted at the end of the work, for what goes on beside it for as long. */
@@ -258,12 +245,11 @@ const isOwn = (object: Source | StoredObject): object is StoredObject => 'origin
 /**
  * Opens an object for changes. One that was made here is changed in its place. A received one, or a text of the library,
  * stays as it is: the session works on a copy with the bases it brings, and the first change stores that. Opening alone stores nothing.
- * `address` is the id it was opened by, where that is not its own.
  */
 export const openSession = async <Kind extends DocumentKind>(
-  store: Pick<ObjectStore, 'change'>, kind: Kind, object: Source | StoredObject, address?: string,
+  store: Pick<ObjectStore, 'change'>, kind: Kind, object: Source | StoredObject,
 ): Promise<Session<Kind>> => {
   const work = await readWork(kind, object);
-  if (isOwn(object)) return new ObjectSession(store, kind, { work, stored: object, from: object.id });
-  return new ObjectSession(store, kind, { work: await ownCopy(work), stored: undefined, from: address ?? work.document.id });
+  if (isOwn(object)) return new ObjectSession(store, kind, { work, stored: object });
+  return new ObjectSession(store, kind, { work: await ownCopy(work), stored: undefined });
 };

@@ -3,7 +3,9 @@ import type { BodyRegion } from '../../engine/borrowed.js';
 import type { BodyProp } from '../../engine/ready-props.js';
 import type { FigureView } from '../../engine/render.js';
 import type { Choice } from '../../ui/choice.js';
-import { countWords } from '../words.js';
+import type { StoreFault } from '../../store/faults.js';
+import { stepsWords } from '../words.js';
+import { unsavedWords } from '../work/words.js';
 
 export const NO_OWN_VARIATIONS = 'Your own asanas cannot be opened, so the variations you made are not offered.';
 
@@ -35,8 +37,19 @@ const REGION_WORDS: Readonly<Record<BodyRegion, string>> = { arms: 'arms', legs:
 /** "Take the arms from", above the pictures of the asanas. */
 export const takeFromWords = (region: BodyRegion): string => `Take the ${REGION_WORDS[region]} from`;
 
-/** While an asana of My work is being changed. */
-export const usedWords = (sheets: number): string => {
-  const one = sheets === 1;
-  return `Used in ${countWords(sheets, 'sheet')}. ${one ? 'It keeps' : 'They keep'} the drawing ${one ? 'it has' : 'they have'} until you update ${one ? 'it' : 'them'}.`;
+/** From the first change until it is saved or discarded. */
+export const DRAFT = 'Draft, not saved yet';
+
+/** The step that the asana was opened from. */
+export const inSheetWords = (sheet: string, numbers: readonly number[]): string => `In '${sheet}', ${stepsWords(numbers)}`;
+
+export const TEXT_NOT_FINISHED = 'The text under Precise is not an asana yet. Finish it there, or give it up, then save.';
+
+const IN_ANOTHER_TAB: Partial<Record<StoreFault['code'], string>> = {
+  'changed-elsewhere': 'Another tab has changed this draft too. What you see here is only on this page.',
+  taken: 'Another tab has changed this asana too. What you see here is only on this page.',
+  gone: 'Another tab has saved or discarded this draft. What you see here is only on this page.',
 };
+
+/** Why the draft could not be stored. */
+export const draftFaultWords = (fault: StoreFault): string => IN_ANOTHER_TAB[fault.code] ?? unsavedWords(fault);

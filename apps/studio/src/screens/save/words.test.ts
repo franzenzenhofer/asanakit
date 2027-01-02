@@ -10,6 +10,8 @@ describe('what a Save has done', () => {
     [['Tuesday beginners', 'General'], [], 'Saved to Tuesday beginners and 1 more.'],
     [[], ['A', 'B', 'C'], 'Taken out of A and 2 more.'],
     [['A'], ['B'], 'Saved to A. Taken out of B.'],
+    [['Your copy of Hatha Beginner Flow'], [], 'Saved to your copy of Hatha Beginner Flow.'],
+    [['Yoga on Tuesday'], ['Your copy of Sun Salutation A'], 'Saved to Yoga on Tuesday. Taken out of your copy of Sun Salutation A.'],
     [[], [], 'Saved under Asanas, Your variations.'],
   ])('into %j and out of %j', (into, outOf, words) => {
     expect(savedWords({ into: sheets(into), outOf: sheets(outOf) })).toBe(words);

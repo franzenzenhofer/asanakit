@@ -68,18 +68,23 @@ const swapTheDog = async (keys: Keyboard): Promise<void> => {
 const changeTriangle = async (keys: Keyboard): Promise<void> => {
   await keys.tabTo('button', /^\d.* Extended Triangle/);
   await keys.press('Enter');
-  await keys.tabTo('button', 'Change this asana');
+  await keys.tabTo('button', 'Edit this asana');
   await keys.press('Enter');
   await keys.isOn('heading', /Triangle/);
-  await page.locator('.scope', { hasText: 'Only in this sheet' }).waitFor();
   await keys.tabTo('tab', 'Move');
   await keys.press('ArrowRight');
   await keys.tabTo('button', /^Triangle, hand on block/);
   await keys.press('Enter');
   await keys.isOn('button', /^Triangle, hand on block/);
-  await keys.tabTo('button', 'Done', 'back');
+  await keys.tabTo('button', 'Save', 'back');
   await keys.press('Enter');
-  await keys.isOn('button', 'Change this asana');
+  await page.getByRole('dialog', { name: 'Save to' }).getByRole('checkbox', { checked: true }).waitFor();
+  await keys.tabTo('button', 'Save');
+  await keys.press('Enter');
+  await page.getByText(/^Saved to /).first().waitFor();
+  await keys.tabTo('button', 'Back', 'back');
+  await keys.press('Enter');
+  await keys.isOn('button', 'Edit this asana');
 };
 
 const printOnePage = async (keys: Keyboard): Promise<void> => {

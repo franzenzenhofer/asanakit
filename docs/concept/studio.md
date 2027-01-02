@@ -127,7 +127,7 @@ poses:
 - Same `id`, same `hash`: the same thing. Same `id`, other `hash`: another version of the same thing. Other `id`: another thing.
 
 ### What "my copy" means
-- Library objects and received objects are read-only. The first change always makes a copy with a new `id`: a variation of the asana, or a sheet with a `derivedFrom` line. Opening alone makes none, and the editor says so in one line until then: "Your first change makes your own copy. The original stays." An undo back to the start leaves the copy there, without differences.
+- Library objects and received objects are read-only. A changed asana is a draft until Save makes a variation of it, with a new `id` (see `save.md`). The first change of a sheet makes a copy with a new `id` and a `derivedFrom` line. Opening alone makes none, and the builder says so in one line until then: "Your first change makes your own copy. The original stays." An undo back to the start leaves the copy there, without differences.
 - My copy is complete and independent. Nothing outside can change it, and it works if the original disappears. A variation stores only what is different, so the app keeps the original with it (section 5).
 - Objects made here are edited in place. They are not copied on every change.
 
@@ -147,9 +147,9 @@ One principle covers all cases: **nothing changes behind your back.** A sheet pi
 ### The operations
 | The teacher wants to | What happens |
 |---|---|
-| **Edit an asana** | The editor opens at once. For one of the Library, or a received one, the first change makes a new variation with `extends`. The original stays |
+| **Edit an asana** | The editor opens at once. What is changed is a draft, also after leaving: the page then says "Continue editing". Save opens the list of sheets. For one of the Library, or a received one, it makes a new variation with `extends`. The original stays |
 | **Edit a sheet or a collection** | The same: the first change makes a new one with a new `id`, `derivedFrom` points to the original, all of it copied |
-| **Change an asana in a sheet** | Tap a step, "Change this asana". Default: **only in this sheet**. The variation is embedded in the sheet and does not appear in My work |
+| **Change an asana in a sheet** | Tap a step, "Edit this asana". Save has exactly this step ticked. Other steps and sheets stay as they are until they are ticked too |
 | **Use that change elsewhere** | "Save to my asanas" on the embedded variation |
 | **Change it everywhere** | See the next section |
 | **Swap an asana** | Pick another one. Side, breaths and note stay, a custom label goes. Suggestions first: its variations, then the same family, then search |
@@ -161,8 +161,8 @@ Rejected: a separate "merge" feature with line-by-line reconciliation. Sheets ar
 
 ### This step, this sheet, or everywhere
 - **The same asana several times in one sheet:** a change applies to the tapped step. A line below says "Also at steps 8 and 14" with a tick box, off by default.
-- **An asana of mine, edited from My work:** "Done" asks nothing. The page of the asana then says "4 sheets show this asana as it was before." with **Update them**, which opens **Update all**, **Choose**, **Leave them**. No sheet changes without that, because a printed handout and its sheet should agree.
-- **A library asana, everywhere:** the library cannot change. The first change makes a variation, and its page says "4 sheets show the original of this asana." with **Swap this one in**.
+- **An asana of mine:** the list "Save to" shows which sheets have it as it was before, and a tick puts the new one in its place. No sheet changes without a tick, because a printed handout and its sheet should agree.
+- **A library asana, everywhere:** the library cannot change. Save makes a variation, and the list shows the sheets that have the original. A tick puts the variation in its place.
 - "Update all" is one action with one undo.
 
 ### Where something came from
@@ -253,9 +253,9 @@ One variation alone is about 300 characters. All 108 library poses together are 
 - Rejected: `localStorage` (the app before used it), because it is small, synchronous and all-or-nothing. Rejected: the browser's private file system, because it adds a second model without a benefit for documents of a few KB.
 
 ### Never losing work
-1. **There is no Save button.** Every change is stored within half a second after the hands rest, and at once when the page is hidden. "Done" only closes the editor. When storing fails, the work stays on the screen with Retry. When another tab changed or deleted the same object meanwhile, the work goes on in a copy, "Tree (copy)", and the app says so.
+1. **Nothing is lost without a Save.** Every change is stored within half a second after the hands rest, and at once when the page is hidden: of a sheet in the sheet, of an asana in its draft. Only Save puts a changed asana into sheets. When storing fails, the work stays on the screen with Retry. When another tab changed or deleted the same sheet meanwhile, the work goes on in a copy, "Tree (copy)", and the app says so. When it changed the same draft, the page says so and offers "Keep this one".
 2. **Undo and redo** in every editor, one step per gesture.
-3. **Earlier versions:** the last 20 per object, with restore. A version is what was there before an editor was opened, what was there at "Done" or when it was shared, and one state for every ten minutes of work without a pause. The half-second states in between are none.
+3. **Earlier versions:** the last 20 per object, with restore. Of an asana, a version is what was there before a Save. Of a sheet, it is what was there before the builder was opened, when it was left or shared, and one state for every ten minutes of work without a pause. The half-second states in between are none.
 4. **Deleting** moves to "Recently deleted" for 30 days, with all earlier versions. Restoring gives back everything. When the same object came back another way meanwhile, the app asks, and the two change places. Only when the device has no room to keep it, the app offers to delete it for good.
 5. **Backup file:** one tap in My work gives `asanakit-backup-2026-12-25.asanakit.yaml` with all objects and their earlier hashes. My work always shows the age of the last backup. After 10 changed objects or 30 days it becomes a visible reminder. What is in Recently deleted is not in the file. Importing the file brings everything in it back. Drafts are in it too, in the key `x-drafts` of its header, and Import takes those of which this device has none.
 6. **Persistent storage** is requested after the first own object, and once in each later visit that adds one, until the browser grants it.
@@ -327,7 +327,7 @@ Shared rules: text at least 16px, touch targets at least 44px, light background 
 
 **Layer 3, "Precise":** today's sliders with anatomical terms and degrees, joint or direction, camera angles, muscles, and the YAML text. Collapsed under "Precise", remembered once opened.
 
-**Always visible:** the figure (never covered by more than 45 percent), undo, redo, "Hold to see original", Done.
+**Always visible:** the figure (never covered by more than 45 percent), undo, redo, "Hold to see original", Save.
 
 **Body check:** one quiet line below the panel, where it moves nothing, only when a body cannot do this, in teacher language and with a fix: "The left hand does not reach the floor. [Reach down] [Let it float]". "This knee bends further than a knee can. [Limit it]". It never blocks: a warning may be intended. It never says that a figure should be like its original: what the original says of itself leaves the asana with the change that makes it false, in the same step, and so does the hold on the floor of an arm or a leg that somebody moves away from it.
 
@@ -348,7 +348,7 @@ Rejected: sliders first (today), because azimuth and elevation are engine words.
 - **On it, phone:** a list. Section headers with name and rounds, step rows with handle, figure, name, and one line of facts ("both sides, 5 breaths").
 - **On it, laptop:** three columns: library search left, steps in the middle, the live page on the right.
 - **Actions on the sheet:** Add asanas (the picker stays open and counts what was added), New section, Insert from a sheet, Preview.
-- **Actions on a step (tap opens it below the row):** side (one, both, left, right), breaths or seconds with minus and plus, breath in or out, note, seen from, **Swap**, **Change this asana**, Duplicate, Remove.
+- **Actions on a step (tap opens it below the row):** side (one, both, left, right), breaths or seconds with minus and plus, breath in or out, note, seen from, **Swap**, **Edit this asana**, Duplicate, Remove.
 - **Reorder:** drag by the handle, also across sections. Without dragging: Move up, Move down, Move to section. "Select" allows several steps at once.
 - **Empty state:** "Add your first asana", "Start from a ready sheet", "Insert from a sheet".
 - A step carries a small mark when its asana is changed only in this sheet.
@@ -398,9 +398,9 @@ Added on 2026-12-25 after the owner's decision on the figure.
 | Flow | Taps |
 |---|---|
 | Recipient: link to own copy | open, Edit, the first change |
-| An asana of the Library, changed and mine | open, Edit, pull, Done |
+| An asana of the Library, changed and mine | open, Edit, pull, Save, Save |
 | Swap one asana in a sheet of mine | step, Swap, new asana |
-| Variation only for this sheet | step, Change this asana, variation, Done |
+| Variation only for this sheet | step, Edit this asana, variation, Save, Save |
 | Print a ready sheet | open, Print, Print |
 
 ## 7. What the app needs from the engine

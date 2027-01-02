@@ -21,6 +21,13 @@ export const showEdited = (object: Addressed): void => {
   else replaceRoute(viewOf(object));
 };
 
+/** After a Save in the list over the editor. The list leaves the history, and then the asana is shown as after every edit. */
+export const showSaved = (object: Addressed, { isOverEditor }: { readonly isOverEditor: boolean }): void => {
+  if (!isOverEditor) return replaceRoute(viewOf(object));
+  window.addEventListener('popstate', () => showEdited(object), { once: true });
+  return history.back();
+};
+
 /**
  * After the first change Back of the browser would lead to the original, which looks as if nothing had happened. This shows the copy in
  * its place. Only a page that was open before has an entry with a name, see `return-place.tsx`, so a link to the original still leads there.

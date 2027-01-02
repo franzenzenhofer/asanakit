@@ -3,8 +3,8 @@ import { scenario } from './scenario.js';
 import type { Teacher } from './teacher.js';
 
 const WARRIOR = 'Warrior II';
-const MINE = 'Warrior II, variation';
-const FIRST_CHANGE = /^Your first change makes your own copy/;
+const MINE = 'Warrior II, arm up';
+const SHEET = 'Tuesday class';
 
 /** The figure on the page of an asana. */
 const figure = async (teacher: Teacher): Promise<string> => {
@@ -19,31 +19,33 @@ const openWarrior = async (teacher: Teacher): Promise<string> => {
   return figure(teacher);
 };
 
-/** The heart of the Studio: a figure is seen, pulled and kept, and nothing is asked on the way. */
-scenario('d', 'an asana of the Library is made their own with one pull', async (arrive) => {
+/** The heart of the Studio: a figure is seen, pulled, named and saved into a new sheet, and the original stays. */
+scenario('d', 'an asana of the Library is made their own and saved to a new sheet', async (arrive) => {
   const teacher = await arrive();
   await teacher.open();
   await teacher.goTo('Asanas');
   const original = await openWarrior(teacher);
   await teacher.press('Edit');
-  await teacher.sees(MINE);
-  await teacher.reads(FIRST_CHANGE);
+  await teacher.sees(`Edit ${WARRIOR}`);
   await teacher.picture('01-editor');
   await teacher.pullDot('handL', { x: -20, y: -60 });
-  await expect.poll(async () => (await teacher.find('button', 'Undo')).getAttribute('aria-disabled')).not.toBe('true');
-  expect(await teacher.page.getByText(FIRST_CHANGE).count()).toBe(0);
+  await teacher.reads('Draft, not saved yet');
   await teacher.picture('02-pulled');
-  await teacher.press('Done');
-  await teacher.page.getByRole('button', { name: 'Save', exact: true }).waitFor();
+  await teacher.tap(teacher.page.getByLabel('Name', { exact: true }));
+  await teacher.write('Name', MINE);
+  await teacher.press('Save');
+  await teacher.page.getByRole('dialog').getByRole('checkbox', { name: 'General' }).waitFor();
+  await teacher.picture('03-save-to');
+  await teacher.write('Name of the new sheet', SHEET);
+  await teacher.press('Save');
+  await teacher.reads(`Saved to ${SHEET}.`);
   await teacher.sees(MINE);
   expect(await figure(teacher)).not.toBe(original);
-  expect(teacher.taps, 'Asanas, open, Edit, pull, Done').toBe(5);
-  await teacher.picture('03-mine');
+  expect(teacher.taps, 'Asanas, open, Edit, pull, name, Save, Save').toBe(7);
+  await teacher.picture('04-saved');
 
   await teacher.goTo('Home');
-  await teacher.press('Your asanas', 'link');
-  await teacher.page.getByRole('link', { name: MINE }).waitFor();
-  expect(await teacher.page.locator('.object-rows > li').count()).toBe(1);
+  await teacher.page.locator('.continue').getByRole('link', { name: SHEET, exact: true }).waitFor();
   await teacher.goTo('Asanas');
   await teacher.sees('Asanas');
   expect(await openWarrior(teacher)).toBe(original);

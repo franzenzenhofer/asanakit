@@ -85,7 +85,7 @@ Apply this table to every component below, including controls inside rows, menus
 | Selected | Action weight, ink rule (green for a tab) and current, pressed or checked semantics. Lists use a leading rule and wash. Tabs underline. Checkboxes use an actual check. Text states the choice. |
 | Disabled | What has a fill or an edge at rest gets wash, soft text and edge. A quiet command, an icon alone, a link and a tab have neither and get none: only their text or icon turns soft, so that they never weigh more than the ones that work. Forced colors show both in the grey of the system. Native disabled where possible. Explain the missing condition alongside. Preserve layout and current value. |
 | Busy | Keep the object visible. Flag its region busy, prevent duplicate commits and put a live verb in the action or adjacent status, such as “Preparing PDF”. Reserve width for both labels. |
-| Error | Error edge plus a plain reason and recovery action at the source. Connect the reason to the field. Keep edits, announce once, focus the first invalid field on submit. A body warning leaves Done enabled. |
+| Error | Error edge plus a plain reason and recovery action at the source. Connect the reason to the field. Keep edits, announce once, focus the first invalid field on submit. A body warning leaves Save enabled. |
 | Empty | Keep the heading and relevant controls. Give one short explanation with the actual next actions. Clear search restores the full list. Omit empty optional metadata and its space. |
 
 ### Controls and containers
@@ -185,14 +185,14 @@ Laptop. Put the stage and camera controls left, the reading and actions in the t
 
 [Phone](mockups/03-asana-editor-phone.webp) · [Laptop](mockups/03-asana-editor-desktop.webp)
 
-Phone. Keep Back, Undo, Redo and Done above the title, origin, stage and angle strip. Hold to see original works by pointer or Space, release restores edits. Give the same comparison a single-press toggle via the keyboard-accessible command menu. Scroll tools independently below. Start from an existing pose, including Start from standing. The image shows Move with Front knee selected.
+Phone. Keep Back, Undo, Redo and Save above the name, origin, stage and angle strip. Hold to see original works by pointer or Space, release restores edits. Give the same comparison a single-press toggle via the keyboard-accessible command menu. Scroll tools independently below. Start from an existing pose, including Start from standing. The image shows Move with Front knee selected.
 
 Laptop. Put title and origin in the toolbar, a broad stage with camera and comparison beneath on the left and a tools column on the right. Use the following tabs on both sizes.
 
 - Move opens first, so the first pull needs no tap before it. It uses the handles and paired commands. Without a part one line says what to do. The list of all parts names the one that is taken, and its commands come right after it. Pulling hand or foot involves its two preceding bones. Hips lower over planted feet. Preserve depth in 2D, switch camera for depth changes. Tap an anchor to release. Floor contact snaps and anchors. Bend / Straighten, Out to the side / In and Turn out / Turn in change five degrees per tap within limits. Move both sides together includes the opposite limb. Show body warnings in a place of their own below the panel, where they move nothing, with Reach down, Let it float or Limit it as appropriate. Never ask whether a figure may differ from its original.
 - Choose shows ready variations as samples, then Borrow with Arms, Legs, Upper body or Head and a donor picker. Offer block, strap, wall, chair, bolster and blanket at a useful contact, plus Mirror.
 - Precise remembers expansion. Group joint or direction, degree ranges, camera, muscle selection and a labelled YAML field under disclosures. Preserve source errors in place. Details uses fields for name, Sanskrit, cues, breath, gaze, level and note.
-- Both editors store changes within half a second, one undo per gesture, redo until another edit. Done closes. A failed write keeps the pending edit visible with Retry. Done asks nothing. When sheets show the asana as it was, one line on its page says so, and Update them opens the choice of Update all, Choose or Leave them, with Update all selected. Update all has one undo. A library original stays unchanged, and the page of its new variation offers Swap this one in for the affected sheets.
+- Both editors store changes within half a second, one undo per gesture, redo until another edit. A changed asana is a draft until Save, which opens the list "Save to". Leaving asks nothing and keeps the draft. Discard changes has Undo. A failed write keeps the pending edit visible with Retry. A library original stays unchanged.
 
 ### 04 Sheet view
 
@@ -215,8 +215,8 @@ Phone. Undo, Redo and Preview over the editable name, origin and section list. A
 
 Laptop. Lay out the `--picker` 240px library, flexible ordered list and live page, with space between them. Reserve at least tools width for the list when possible. Let the page fill remaining space and scroll locally. If three readable panes no longer fit, put the live page below the list and keep Preview in the toolbar. On wide screens give the page the largest share. Share sits beside Preview.
 
-- Step controls start with One, Both sides, Left or Right, a duration stepper and Swap / Change this asana. More exposes breaths or seconds, inhale or exhale, note, camera, Duplicate, Remove and Move commands. Drag across sections or use Move up, Move down and Move to section. Select adds checkboxes and applies the same actions to a group. Announce the resulting position.
-- Change this asana defaults to the tapped occurrence. Mark an embedded edit with “Only in this sheet”, linked to its scope and Save to my asanas. Offer other occurrences by step number, unchecked. Swap offers variations, family, then search. Preserve side, duration and note. Clear the custom label.
+- Step controls start with One, Both sides, Left or Right, a duration stepper and Swap / Edit this asana. More exposes breaths or seconds, inhale or exhale, note, camera, Duplicate, Remove and Move commands. Drag across sections or use Move up, Move down and Move to section. Select adds checkboxes and applies the same actions to a group. Announce the resulting position.
+- Edit this asana is for the tapped occurrence: Save has that step ticked, and the other steps are in the list with their numbers. Mark an embedded edit with “Only in this sheet”, linked to its scope and Save to my asanas. Swap offers variations, family, then search. Preserve side, duration and note. Clear the custom label.
 - Insert from a sheet opens a sheet picker, sections with mixed-state checkboxes above individual steps, then a position choice. Keep source lines and embedded poses. Selecting all and inserting at the end joins the two sheets with the destination title and print choices intact. Each insertion is one undo.
 
 ### 06 Origin and remix

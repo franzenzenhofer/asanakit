@@ -44,9 +44,9 @@ it('whoever has ticked a whole sheet to insert is one link away from where it go
 });
 
 it('the arrow keys go through the tabs of the editor, and a knee bends and comes back', async () => {
-  const { text } = await add(poseText('own', 'Own'));
+  await add(poseText('own', 'Own'));
   await open('#/asana/own/edit');
-  await title('Own').waitFor();
+  await title('Edit Own').waitFor();
   const keys = keyboard(page);
   await keys.tabTo('tab', 'Move');
   for (const name of ['Choose', 'Details', 'Precise']) {
@@ -61,9 +61,9 @@ it('the arrow keys go through the tabs of the editor, and a knee bends and comes
   await keys.press('Enter');
   await page.getByText('Left knee, bent more, 15 degrees.').waitFor();
   await keys.isOn('button', 'Bend');
-  await expect.poll(async () => (await store.read('pose', 'own'))?.text).not.toBe(text);
+  await expect.poll(async () => (await store.drafts()).drafts.length).toBe(1);
   await keys.tabTo('button', 'Undo', 'back');
   await keys.press('Enter');
-  await expect.poll(async () => (await store.read('pose', 'own'))?.text).toBe(text);
+  await expect.poll(async () => (await store.drafts()).drafts.length).toBe(0);
   await keys.isOn('button', 'Undo');
 });

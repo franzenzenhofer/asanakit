@@ -134,11 +134,11 @@ describe('an asana that is again what it was', () => {
 });
 
 it('a session knows where its original is, and what a variation is made from', async () => {
-  const known = (session: JSHandle<DraftSession>): Promise<unknown> => session.evaluate(({ address, base, bases }) => ({ address, base: base?.id, bases }));
-  expect(await known(await open(await own()))).toEqual({ address: { kind: 'pose', id: 'stance-k7q2m' }, base: undefined, bases: [] });
+  const known = (session: JSHandle<DraftSession>): Promise<unknown> => session.evaluate(({ source: { id, at }, base, bases }) => ({ id, at, base: base?.id, bases }));
+  expect(await known(await open(await own()))).toEqual({ id: 'stance-k7q2m', at: undefined, base: undefined, bases: [] });
   const asana = await tree();
   const step = await open({ ...asana, source: { ...asana.source, at: { sheet: 'tuesday', place: { section: 0, step: 1 } } } });
-  expect(await known(step)).toEqual({ address: { kind: 'sheet', id: 'tuesday', asana: 'vrksasana' }, base: 'vrksasana', bases: [bundledText('vrksasana')] });
+  expect(await known(step)).toEqual({ id: 'vrksasana', at: { sheet: 'tuesday', place: { section: 0, step: 1 } }, base: 'vrksasana', bases: [bundledText('vrksasana')] });
 });
 
 describe('a gesture', () => {

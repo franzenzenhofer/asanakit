@@ -8,6 +8,7 @@ import { SheetBuilder } from './builder/sheet-builder.js';
 import { CollectionEditor, type CollectionEditorRoute } from './collection/collection-editor.js';
 import { CollectionView, type CollectionRoute } from './collection/collection-view.js';
 import { AsanaEditor } from './editor/asana-editor.js';
+import type { EditorRoute } from './editor/open-draft.js';
 import { Home } from './home/home.js';
 import { Library } from './library/library.js';
 import { MyWork } from './my-work/my-work.js';
@@ -51,6 +52,8 @@ const isSheet = (route: Route): route is SheetRoute => ['sheet', 'sheet-share'].
 const isCollection = (route: Route): route is CollectionRoute => ['collection', 'collection-share'].includes(route.page);
 const isCollectionEditor = (route: Route): route is CollectionEditorRoute => ['collection-edit', 'collection-add'].includes(route.page);
 
+const isEditor = (route: Route): route is EditorRoute => ['asana-editor', 'asana-editor-save', 'sheet-asana', 'sheet-asana-save'].includes(route.page);
+
 const TRAIL_PAGES = ['asana-origin', 'asana-versions', 'asana-review', 'sheet-origin', 'sheet-versions', 'sheet-review'] as const;
 
 type TrailRoute = Extract<Route, { readonly page: typeof TRAIL_PAGES[number] }>;
@@ -82,7 +85,7 @@ export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   if (route.page === 'sheet-print') return <PrintPreview key={route.id} id={route.id} />;
   if (isCollection(route)) return <CollectionView key={route.id} route={route} />;
   // These go on when their work gets another id, so they look at the id themselves.
-  if (route.page === 'asana-editor') return <AsanaEditor route={route} />;
+  if (isEditor(route)) return <AsanaEditor route={route} />;
   if (isBuilder(route)) return <SheetBuilder route={route} />;
   if (isCollectionEditor(route)) return <CollectionEditor route={route} />;
   if (route.page === 'receive') return <ReceiveLink key={route.data} link={formatRoute(route)} />;

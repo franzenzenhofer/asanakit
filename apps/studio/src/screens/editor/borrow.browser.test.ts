@@ -11,7 +11,7 @@ const borrow = (): Locator => page.locator('.choose-borrow');
 const part = (name: string): Locator => borrow().getByText(name, { exact: true });
 const lender = (name: string): Locator => borrow().getByRole('button').filter({ has: page.getByText(name, { exact: true }) });
 const picture = (): Promise<string> => page.locator('.editor-stage .figure-drawing svg').innerHTML();
-const copyText = async (): Promise<string> => (await store.list()).objects.find(({ origin }) => origin === 'made-here')?.text ?? '';
+const copyText = async (): Promise<string> => (await store.drafts()).drafts[0]?.now.text ?? '';
 const search = (words: string): Promise<void> => borrow().getByLabel('Search asanas').fill(words);
 
 /** The bones that a stored variation says something about. */

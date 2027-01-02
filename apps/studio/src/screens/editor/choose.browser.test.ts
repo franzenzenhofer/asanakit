@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it, vi } from 'vitest';
-import { add, button, LAPTOP, open, openChoose, openForEachTest, page, PHONE, store, title } from '../../../tests/browser/builder-tab.js';
+import { add, button, LAPTOP, open, openChoose, openForEachTest, page, PHONE, store, title, workText } from '../../../tests/browser/builder-tab.js';
 import { bundledText, libraryHash, poseOf, poseText } from '../../../tests/store-documents.js';
 import type { Origin, StoredObject } from '../../store/record.js';
 
@@ -18,11 +18,11 @@ const addSoft = (): Promise<StoredObject> => addWarrior('soft', { name: 'Soft ar
 const row = (): Locator => page.locator('.choose-variations');
 const variation = (name: string): Locator => row().getByRole('button', { name });
 const picture = (): Promise<string> => page.locator('.editor-stage .figure-drawing svg').innerHTML();
-const textOf = async (id: string): Promise<string | undefined> => (await store.read('pose', id))?.text;
+const textOf = (id: string): Promise<string> => workText(id);
 const isPressed = (what: Locator): Promise<string | null> => what.getAttribute('aria-pressed');
 
 /** What the copy says that the first change of an asana of the Library has made. */
-const copyText = async (): Promise<string | undefined> => (await store.list()).objects.find(({ origin, id }) => origin === 'made-here' && id.startsWith('warrior'))?.text;
+const copyText = async (): Promise<string> => (await store.drafts()).drafts[0]?.now.text ?? '';
 
 describe('ready variations', () => {
   it('are the original and the others, each with its picture, and the one that is shown is marked', async () => {
@@ -46,7 +46,7 @@ describe('ready variations', () => {
     await variation('Soft arms').click();
     await expect.poll(picture).not.toBe(before);
     expect(await isPressed(variation('Soft arms'))).toBe('true');
-    await title('Short stance').waitFor();
+    await title('Edit Short stance').waitFor();
     await expect.poll(() => textOf('short')).toContain('forearmL: 60');
     expect(await textOf('short')).not.toContain('shinR');
     await variation('Soft arms').click();
@@ -56,14 +56,13 @@ describe('ready variations', () => {
     expect(await button('Undo').getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('of an asana of the Library begin with that one, and the first tap makes a copy', async () => {
+  it('of an asana of the Library begin with that one, and the first tap makes a draft', async () => {
     await addSoft();
     await open(`#/asana/${WARRIOR}/edit`);
     await openChoose();
     await variation('Soft arms').waitFor();
     expect(await isPressed(variation('Warrior II'))).toBe('true');
     await variation('Soft arms').click();
-    await page.waitForFunction((id) => !location.hash.includes(`/${id}/`), WARRIOR);
     await expect.poll(copyText).toContain('forearmL: 60');
     await variation('Warrior II').click();
     await expect.poll(copyText).not.toContain('figure');

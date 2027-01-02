@@ -154,7 +154,7 @@ describe('from a bundled series', () => {
     expect((await boxes()).slice(0, 3)).toEqual(['General', 'Your copy of Hatha Beginner Flow', 'New sheet']);
     await box(/^Your copy of/).check();
     await save();
-    await said('Saved to Your copy of Hatha Beginner Flow.');
+    await said('Saved to your copy of Hatha Beginner Flow.');
     const copy = await named('Your copy of Hatha Beginner Flow');
     expect(copy?.text).toContain('id: hatha-beginner');
     await button(SAVED).click();
@@ -203,7 +203,7 @@ describe('a way through Settings', () => {
     await box(/^Your copy of/).waitFor();
     expect(await box(/^Your copy of/).isChecked()).toBe(true);
     await save();
-    await said('Saved to Your copy of Hatha Beginner Flow.');
+    await said('Saved to your copy of Hatha Beginner Flow.');
   });
 });
 

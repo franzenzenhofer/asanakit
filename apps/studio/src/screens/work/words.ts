@@ -4,7 +4,7 @@ import type { StoreFault } from '../../store/faults.js';
 import type { SessionState } from '../../store/session.js';
 import { faultWords, nameOf } from '../words.js';
 
-const NOT_STORED = 'Your last changes are only on this page, not in My work.';
+const NOT_STORED = 'Your last changes are only on this page.';
 
 const reasonWords = (fault: StoreFault): string => {
   if (fault.code === 'storage-full') return 'This device has no room left for Studio. Make room, then try again.';

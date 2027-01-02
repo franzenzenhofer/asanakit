@@ -1,18 +1,18 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  add, button, field, fillDevice, firstChange, LAPTOP, open, openChoose, openDetails, openForEachTest, openOnSmallDevice, other, page, PHONE, said, store, title,
+  add, button, field, fillDevice, LAPTOP, open, openChoose, openDetails, openForEachTest, openOnSmallDevice, other, page, PHONE, said, saveChanges, SAVED, store, title,
 } from '../../../tests/browser/builder-tab.js';
 import { askDatabase } from '../../../tests/browser/store-tab.js';
 import { limitStorage } from '../../../tests/browser/studio.js';
 import { titleIs } from '../../../tests/browser/window-title.js';
-import { libraryHash, mine, poseText, variationText } from '../../../tests/store-documents.js';
+import { libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
 import type { StoredObject } from '../../store/record.js';
 
 openForEachTest();
 
 const LOW_PHONE = { width: 390, height: 700 };
-const NAME = 'Name of this asana';
+const NAME = 'Name';
 
 /** Warrior II with a straight right leg. */
 const addShort = async (name = 'Short stance'): Promise<StoredObject> => add(
@@ -156,220 +156,270 @@ describe('the figure', () => {
     expect(await page.getByText(/^From /).count()).toBe(0);
   });
 
-  it('says what it was made from, and that leads to the trail as soon as the copy is stored', async () => {
+  it('says what it was made from until it is changed, and that it is a draft from then on, in the same place', async () => {
     await open('#/asana/virabhadrasana-b/edit');
-    await firstChange().waitFor();
-    expect(await page.getByText('From Warrior II').count()).toBe(0);
-    await openDetails();
+    await page.getByText('From Warrior II').waitFor();
     await field(NAME).fill('Mine');
-    await page.getByRole('link', { name: 'From Warrior II' }).click();
-    const [copy] = (await store.list()).objects;
-    await addressIs(`#/asana/${copy?.id ?? ''}/origin`);
-    await title('Mine').waitFor();
+    await page.getByText('Draft, not saved yet').waitFor();
+    expect(await page.getByText('From Warrior II').count()).toBe(0);
   });
 });
 
+/** The list over the editor. */
+const list = (): Locator => page.getByRole('dialog', { name: 'Save to' });
+const draftNames = async (): Promise<readonly string[]> => (await store.drafts()).drafts.map(({ name }) => name);
+const mirror = async (): Promise<void> => { await openChoose(); await button('Mirror left and right').click(); };
+const goTo = (hash: string): Promise<void> => page.evaluate((to) => { location.hash = to; }, hash);
+
+it('has the focus on its heading when it was opened, so a screen reader says what can be changed', async () => {
+  await open('#/asana/virabhadrasana-b');
+  await button('Edit').click();
+  await title('Edit Warrior II').waitFor();
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Edit Warrior II');
+});
+
 describe('a change', () => {
-  it('is stored by itself, and one step for Undo and Redo', async () => {
+  it('is a draft, and one step for Undo and Redo: the asana stays as it is stored', async () => {
     await addShort();
     await open('#/asana/short/edit');
-    await openDetails();
     await field(NAME).fill('');
     await page.getByText('A name cannot be empty, so the last one stays.').waitFor();
     await field(NAME).pressSequentially('Hips');
     await page.keyboard.press('Enter');
-    await title('Hips').waitFor();
-    await expect.poll(() => storedName('short')).toBe('Hips');
+    await title('Edit Hips').waitFor();
+    await expect.poll(draftNames).toEqual(['Hips']);
     await titleIs(page, 'Hips, edit asana');
     await button('Undo').click();
-    await title('Short stance').waitFor();
-    await expect.poll(() => storedName('short')).toBe('Short stance');
+    await title('Edit Short stance').waitFor();
+    // What is again as it was is no draft.
+    await expect.poll(draftNames).toEqual([]);
     await button('Redo').click();
-    await title('Hips').waitFor();
+    await expect.poll(draftNames).toEqual(['Hips']);
     expect(await button('Redo').getAttribute('aria-disabled')).toBe('true');
+    expect(await storedName('short')).toBe('Short stance');
   });
 
-  it('of an asana of the Library makes a copy, and opening alone makes none', async () => {
+  it('of an asana of the Library keeps the name and makes no asana, and opening alone makes no draft', async () => {
     await open('#/asana/virabhadrasana-b/edit');
-    await title('Warrior II, variation').waitFor();
+    await title('Edit Warrior II').waitFor();
     await page.waitForTimeout(500);
+    expect(await draftNames()).toEqual([]);
+    await mirror();
+    await expect.poll(draftNames).toEqual(['Warrior II']);
     expect((await store.list()).objects).toEqual([]);
-    await openDetails();
+    await addressIs('#/asana/virabhadrasana-b/edit');
+  });
+
+  it('can be discarded, and Undo brings it back', async () => {
+    await open('#/asana/virabhadrasana-b/edit');
     await field(NAME).fill('Mine');
-    await page.waitForFunction(() => !location.hash.includes('/virabhadrasana-b/'));
-    const { objects } = await store.list();
-    expect(objects.map(({ name, origin }) => [name, origin])).toEqual([['Mine', 'made-here']]);
+    await expect.poll(draftNames).toEqual(['Mine']);
+    await button('Discard changes').click();
+    await said('Changes discarded.');
+    expect(await field(NAME).inputValue()).toBe('Warrior II');
+    await expect.poll(draftNames).toEqual([]);
+    await page.locator('.editor-messages').getByRole('button', { name: 'Undo' }).click();
     expect(await field(NAME).inputValue()).toBe('Mine');
-    await button('Done').click();
-    await addressIs(`#/asana/${objects[0]?.id ?? ''}`);
+    await expect.poll(draftNames).toEqual(['Mine']);
+    expect(await page.getByText('Changes discarded.').count()).toBe(0);
   });
 
-  it('goes on in an asana of its own when another tab has changed this one, and the address follows', async () => {
-    const was = await addShort();
-    await open('#/asana/short/edit');
-    await openDetails();
-    await field(NAME).waitFor();
-    await store.change([{ do: 'replace', was, ...mine(poseText('short', 'Changed there')) }]);
+  it('that another tab has changed too is only on this page, until somebody says that it counts', async () => {
+    await open('#/asana/virabhadrasana-b/edit');
     await field(NAME).fill('Mine');
-    await said("'Short stance' was changed in another tab. Your work goes on here in an asana of its own, 'Mine (copy)'.");
-    await page.waitForFunction(() => !location.hash.startsWith('#/asana/short/'));
-    expect(await storedName('short')).toBe('Changed there');
-    expect((await store.list()).objects).toHaveLength(2);
-    await button('Close message').click();
-    expect(await page.getByText('was changed in another tab').count()).toBe(0);
+    await expect.poll(draftNames).toEqual(['Mine']);
+    const [was] = (await store.drafts()).drafts;
+    if (was === undefined) throw new Error('no draft');
+    await store.change([{ do: 'keep-draft', was, draft: { ...was, name: 'Theirs', changedAt: new Date().toISOString() } }]);
+    await field(NAME).fill('Mine after all');
+    await said('Another tab has changed this draft too. What you see here is only on this page.');
+    expect(await draftNames()).toEqual(['Theirs']);
+    await button('Keep this one').click();
+    await page.locator('.message-error').waitFor({ state: 'detached' });
+    await expect.poll(draftNames).toEqual(['Mine after all']);
   });
 
-  it('that cannot be stored keeps the editor open, for Done and for Back, until there is room', async () => {
+  it('that cannot be stored keeps the editor open, for Save and for every way out, until there is room', async () => {
     await openOnSmallDevice(1_000_000);
     await add(poseText('own', 'Own'));
     await fillDevice();
-    await page.evaluate(() => { location.hash = '#/asana/own/edit'; });
-    await openDetails();
+    await goTo('#/asana/own/edit');
     await field(NAME).fill('A longer name than before '.repeat(40));
-    await button('Done').click();
-    await said('Your last changes are only on this page, not in My work. This device has no room left for Studio.');
-    await page.evaluate(() => { location.hash = '#/home'; });
+    await button('Save').click();
+    await said('Your last changes are only on this page. This device has no room left for Studio.');
+    await addressIs('#/asana/own/edit');
+    await goTo('#/home');
     await page.getByRole('heading', { level: 1, name: 'Home' }).waitFor();
     await addressIs('#/asana/own/edit');
     await said('Your last changes are only on this page');
     await limitStorage(page, 100_000_000);
     await button('Retry').click();
     await page.locator('.message-error').waitFor({ state: 'detached' });
-    expect(await storedName('own')).toMatch(/^A longer name/);
+    expect((await draftNames())[0]).toMatch(/^A longer name/);
   }, 60_000);
+});
 
-  it('from a moment ago is there when somebody leaves and comes back at once', async () => {
+describe('leaving', () => {
+  it.each([
+    ['with Back', () => button('Back').click()], ['with Back of the browser', () => page.goBack().then(() => undefined)], ['for another page', () => goTo('#/asana/virabhadrasana-b')],
+  ])('%s asks nothing, and the asana says "Continue editing"', async (_, leave) => {
+    await open('#/asanas');
+    await goTo('#/asana/virabhadrasana-b');
+    await button('Edit').click();
+    await field(NAME).fill('Mine');
+    await leave();
+    await title('Warrior II').waitFor();
+    await button('Continue editing').click();
+    await expect.poll(() => field(NAME).inputValue()).toBe('Mine');
+    await button('Save').waitFor();
+    expect(await draftNames()).toEqual(['Mine']);
+  });
+
+  it('with nothing changed leaves nothing behind', async () => {
+    await open('#/asana/virabhadrasana-b');
+    await button('Edit').click();
+    await title('Edit Warrior II').waitFor();
+    await button('Back').click();
+    await button('Edit').waitFor();
+    await addressIs('#/asana/virabhadrasana-b');
+    expect(await draftNames()).toEqual([]);
+  });
+
+  it('in the moment of a change and coming back at once loses nothing', async () => {
     await add(poseText('own', 'Own'));
     await open('#/asana/own/edit');
-    await openDetails();
     await field(NAME).fill('Quick');
     await page.evaluate(() => { location.hash = '#/home'; setTimeout(() => { location.hash = '#/asana/own/edit'; }, 20); });
     await page.waitForTimeout(500);
-    await title('Quick').waitFor();
-    expect(await storedName('own')).toBe('Quick');
+    await title('Edit Quick').waitFor();
+    expect(await draftNames()).toEqual(['Quick']);
+  });
+
+  it('by loading the page again loses nothing', async () => {
+    await open('#/asana/virabhadrasana-b/edit');
+    await mirror();
+    const own = await picture();
+    await expect.poll(draftNames).toEqual(['Warrior II']);
+    await page.reload();
+    await button('Discard changes').waitFor();
+    expect(await picture()).toBe(own);
   });
 });
 
-describe('the way', () => {
-  it('leads from Edit to the editor, and Done leads back, so that Back does not come to the asana twice', async () => {
+describe('Save', () => {
+  it('opens the list with General ticked, and then the variation is shown with its message', async () => {
+    await open('#/asanas');
+    await goTo('#/asana/virabhadrasana-b');
+    await button('Edit').click();
+    await field(NAME).fill('Mine');
+    await button('Save').click();
+    await addressIs('#/asana/virabhadrasana-b/edit/save');
+    await list().getByRole('heading', { name: 'Mine' }).waitFor();
+    expect(await list().getByRole('checkbox', { name: 'General' }).isChecked()).toBe(true);
+    await list().getByRole('button', { name: 'Save' }).click();
+    await said('Saved to General.');
+    await title('Mine').waitFor();
+    await button(SAVED).waitFor();
+    expect(await draftNames()).toEqual([]);
+    const own = (await store.list()).objects.filter(({ kind }) => kind === 'pose');
+    expect(own.map(({ name }) => name)).toEqual(['Mine']);
+    await addressIs(`#/asana/${own[0]?.id ?? ''}`);
+    await page.goBack();
+    await title('Warrior II').waitFor();
+    await button('Edit').waitFor();
+    await page.goBack();
+    await addressIs('#/asanas');
+  });
+
+  it('can be undone: the variation is a draft again, in the editor', async () => {
+    await open('#/asana/virabhadrasana-b');
+    await button('Edit').click();
+    await field(NAME).fill('Mine');
+    await saveChanges();
+    await title('Mine').waitFor();
+    await button('Undo').click();
+    await addressIs('#/asana/virabhadrasana-b/edit');
+    await said('Undone. Everything is as it was before.');
+    expect(await field(NAME).inputValue()).toBe('Mine');
+    expect((await store.list()).objects).toEqual([]);
+    expect(await draftNames()).toEqual(['Mine']);
+  });
+
+  it('of an own variation leads back to its page, and nobody meets that twice', async () => {
     await addShort();
     await open('#/home');
-    await page.evaluate(() => { location.hash = '#/asana/short'; });
+    await goTo('#/asana/short');
     await button('Edit').click();
-    await addressIs('#/asana/short/edit');
-    await openDetails();
     await field(NAME).fill('Hips');
-    await button('Done').dblclick();
+    await saveChanges();
     await addressIs('#/asana/short');
     await title('Hips').waitFor();
+    expect(await storedName('short')).toBe('Hips');
+    await button('Undo').click();
+    await title('Short stance').waitFor();
+    await button('Continue editing').waitFor();
     await page.goBack();
     await addressIs('#/home');
   });
 
-  it('leads from Edit of an asana of the Library to its copy, and Back from there to the original', async () => {
-    await open('#/asana/virabhadrasana-b');
-    await button('Edit').dblclick();
-    await firstChange().waitFor();
-    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
-    expect(await page.getByRole('tab', { name: 'Move' }).getAttribute('aria-selected')).toBe('true');
-    await openDetails();
+  it('closed without a tap on Save leaves the draft as it was', async () => {
+    await open('#/asana/virabhadrasana-b/edit');
     await field(NAME).fill('Mine');
-    await expect.poll(() => firstChange().count()).toBe(0);
-    await button('Done').click();
-    await title('Mine').waitFor();
-    // The editor has the same title, so the title alone does not say that the copy is stored.
-    await expect.poll(async () => (await store.list()).objects.length).toBe(1);
-    const { objects: [copy] } = await store.list();
-    await addressIs(`#/asana/${copy?.id ?? ''}`);
-    await page.goBack();
-    await title('Warrior II').waitFor();
-    await addressIs('#/asana/virabhadrasana-b');
-  });
-
-  it.each(['Back', 'Done'])('leads with %s from an unchanged asana to its page, and nothing of it is in My work', async (command) => {
-    await open('#/asanas');
-    await page.evaluate(() => { location.hash = '#/asana/virabhadrasana-b'; });
-    await button('Edit').click();
-    await firstChange().waitFor();
-    await button(command).click();
-    await addressIs('#/asana/virabhadrasana-b');
-    await title('Warrior II').waitFor();
+    await button('Save').click();
+    await list().getByRole('button', { name: 'Close' }).click();
+    await addressIs('#/asana/virabhadrasana-b/edit');
+    await button('Save').waitFor();
+    expect(await draftNames()).toEqual(['Mine']);
     expect((await store.list()).objects).toEqual([]);
-    await page.goBack();
-    await addressIs('#/asanas');
   });
 
-  it('leads with Back to the copy when there is one, in the moment after the first change too', async () => {
-    await open('#/asana/virabhadrasana-b');
-    await button('Edit').click();
-    await openDetails();
+  it('is there again in the list after the page was loaded again', async () => {
+    await open('#/asana/virabhadrasana-b/edit');
     await field(NAME).fill('Mine');
-    await button('Back').click();
+    await button('Save').click();
+    await list().waitFor();
+    await page.reload();
+    await list().getByRole('heading', { name: 'Mine' }).waitFor();
+    await list().getByRole('button', { name: 'Save' }).click();
     await title('Mine').waitFor();
-    await button('Edit').waitFor();
-    expect((await store.list()).objects.map(({ name }) => name)).toEqual(['Mine']);
+    await said('Saved to General.');
   });
 
-  it.each([PHONE, { width: 320, height: 640 }, LAPTOP])('keeps the figure where it is when the first change is made, at %o', async (size) => {
+  it('with nothing changed is the one of the page: one tap, and then it says Saved', async () => {
+    await open('#/asana/virabhadrasana-b/edit');
+    await button('Save').click();
+    await said('Saved to General.');
+    await button(SAVED).waitFor();
+    await addressIs('#/asana/virabhadrasana-b/edit');
+    await field(NAME).fill('Mine');
+    await button('Save').waitFor();
+  });
+
+  it.each([PHONE, { width: 320, height: 640 }, LAPTOP])('and the draft move nothing when the first change is made, at %o', async (size) => {
     await page.setViewportSize(size);
     await open('#/asana/virabhadrasana-b/edit');
     await openChoose();
-    await firstChange().waitFor();
-    const before = await boxOf(drawing());
+    await button('Save').waitFor();
+    // On the page and not in the window: a low phone scrolls to what is tapped.
+    const onPage = async (what: Locator): ReturnType<typeof boxOf> => {
+      const box = await boxOf(what);
+      return { ...box, y: box.y + await page.evaluate(() => scrollY) };
+    };
+    const [before, undo] = [await onPage(drawing()), await onPage(button('Undo'))];
     await button('Mirror left and right').click();
-    await page.getByText('From Warrior II').waitFor();
-    expect(await boxOf(drawing())).toEqual(before);
+    await button('Discard changes').waitFor();
+    expect(await onPage(drawing())).toEqual(before);
+    expect(await onPage(button('Undo'))).toEqual(undo);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   });
+});
 
-  it.each([['at once', 0], ['when it is stored', 800]])('leads with Back of the browser to the copy too, %s, and further back to where it began', async (_, wait) => {
-    await open('#/asanas');
-    await page.evaluate(() => { location.hash = '#/asana/virabhadrasana-b'; });
-    await button('Edit').click();
-    await openChoose();
-    await button('Mirror left and right').click();
-    await page.waitForTimeout(wait);
-    await page.goBack();
-    await title('Warrior II, variation').waitFor();
-    await button('Edit').waitFor();
-    expect((await store.list()).objects).toHaveLength(1);
-    await page.goBack();
-    await addressIs('#/asanas');
-  });
-
-  it('a link to the original still leads there', async () => {
-    await open('#/asana/virabhadrasana-b');
-    await button('Edit').click();
-    await openChoose();
-    await button('Mirror left and right').click();
-    await page.getByRole('link', { name: 'From Warrior II' }).waitFor();
-    await page.evaluate(() => { location.hash = '#/asana/virabhadrasana-b'; });
-    await title('Warrior II').waitFor();
-    await addressIs('#/asana/virabhadrasana-b');
-  });
-
-  it('says again what a change will do when the first one was given up before it was stored', async () => {
-    await open('#/asana/virabhadrasana-b/edit');
-    await openChoose();
-    await firstChange().waitFor();
-    // Faster than the pause after which work is stored.
-    await page.evaluate(async () => {
-      const press = (name: string): void => [...document.querySelectorAll('button')].find(({ textContent }) => textContent === name)?.click();
-      press('Mirror left and right');
-      await new Promise((done) => { setTimeout(done, 50); });
-      press('Undo');
-    });
-    await page.waitForTimeout(600);
-    await firstChange().waitFor();
-    expect((await store.list()).objects).toEqual([]);
-  });
-
-  it('ends with the reason when there is no such asana, or when it cannot be read', async () => {
-    await open('#/asana/monday/edit');
-    await page.getByText('This asana is not on this device.').waitFor();
-    const bad = await add(poseText('bad', 'Bad'));
-    await askDatabase(other, 'put', { ...bad, name: 'Another' });
-    await open('#/asana/bad/edit');
-    await said("Studio cannot read the asana 'Another'. It stays on this device as it is.");
-    expect(await button('Done').count()).toBe(0);
-  });
+it('ends with the reason when there is no such asana, or when it cannot be read', async () => {
+  await open('#/asana/monday/edit');
+  await page.getByText('This asana is not on this device.').waitFor();
+  const bad = await add(poseText('bad', 'Bad'));
+  await askDatabase(other, 'put', { ...bad, name: 'Another' });
+  await open('#/asana/bad/edit');
+  await said("Studio cannot read the asana 'Another'. It stays on this device as it is.");
+  expect(await button('Save').count()).toBe(0);
 });

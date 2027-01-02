@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { add, button, open, openChoose, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, open, openChoose, openForEachTest, page, store, workText } from '../../../tests/browser/builder-tab.js';
 import { bundledText, poseOf, poseText } from '../../../tests/store-documents.js';
 
 openForEachTest();
@@ -10,7 +10,7 @@ const TRIANGLE = 'utthita-trikonasana';
 const prop = (name: string): Locator => page.locator('.choose-props').getByRole('button', { name });
 const picture = (): Promise<string> => page.locator('.editor-stage .figure-drawing svg').innerHTML();
 const isThere = (name: string): Promise<string | null> => prop(name).getAttribute('aria-pressed');
-const copyText = async (): Promise<string> => (await store.list()).objects.find(({ origin }) => origin === 'made-here')?.text ?? '';
+const copyText = async (): Promise<string> => (await store.drafts()).drafts[0]?.now.text ?? '';
 
 /** Which hand is on the floor, as the file of the asana says it. */
 const handOnFloor = (): string => {
@@ -59,7 +59,7 @@ describe('props', () => {
     await openChoose();
     expect(await isThere('Chair')).toBe('true');
     await prop('Chair').click();
-    await expect.poll(async () => (await store.read('pose', 'own'))?.text).not.toContain('chair');
+    await expect.poll(() => workText('own')).not.toContain('chair');
   });
 
   it('without a use in this asana keep their place, say what they need and do nothing', async () => {

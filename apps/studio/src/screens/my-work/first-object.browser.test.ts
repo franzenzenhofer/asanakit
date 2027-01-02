@@ -59,12 +59,12 @@ describe('in a tab on an iPhone', () => {
     await start({ standalone: false });
     await go('#/asana/virabhadrasana-b');
     await button('Edit').click();
-    await page.getByRole('tab', { name: 'Details' }).click();
-    await page.getByLabel('Name of this asana').fill('Mine');
-    await expect.poll(count).toBe(1);
+    await page.getByLabel('Name', { exact: true }).fill('Mine');
     await page.waitForTimeout(500);
     expect(await invitation().count()).toBe(0);
-    await button('Done').click();
+    await button('Save').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(count).toBe(2);
     await invitation().waitFor();
     expect(await invitation().getByRole('listitem').count()).toBe(2);
     await button('Not now').click();
@@ -74,7 +74,7 @@ describe('in a tab on an iPhone', () => {
     await inBuilder();
     await go('#/home');
     await button('New sheet').waitFor();
-    expect(await count()).toBe(2);
+    expect(await count()).toBe(3);
     expect(await invitation().count()).toBe(0);
   });
 

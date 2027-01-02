@@ -10,8 +10,10 @@ import { Segmented } from '../../ui/segmented.js';
 import { Select } from '../../ui/select.js';
 import { Stepper } from '../../ui/stepper.js';
 import { TextArea } from '../../ui/text-area.js';
+import { CONTINUE } from '../words.js';
 import { StepsCommands, type GroupCommands, type MoveCommand } from './steps-commands.js';
 import type { StartCommand } from './use-opening.js';
+import { useStepDraft } from './use-asana-page.js';
 import { useTyping } from './use-typing.js';
 import { holdUnit } from './words.js';
 
@@ -59,18 +61,19 @@ const More = (props: StepDetailsProps): JSX.Element => {
   );
 };
 
-type AsanaCommandsProps = Pick<StepDetailsProps, 'place' | 'hasFigure' | 'startsAt' | 'onSwap' | 'onChangeAsana'>;
+type AsanaCommandsProps = Pick<StepDetailsProps, 'session' | 'place' | 'hasFigure' | 'startsAt' | 'onSwap' | 'onChangeAsana'>;
 
 /** Another asana in the place of this one, or this one changed. */
-const AsanaCommands = ({ place, hasFigure, startsAt, onSwap, onChangeAsana }: AsanaCommandsProps): JSX.Element => {
+const AsanaCommands = ({ session, place, hasFigure, startsAt, onSwap, onChangeAsana }: AsanaCommandsProps): JSX.Element => {
   const box = useRef<HTMLDivElement>(null);
+  const isBegun = useStepDraft(session, place);
   useEffect(() => {
     if (startsAt === 'change') box.current?.querySelector<HTMLElement>('button:last-child')?.focus();
   }, []);
   return (
     <div ref={box} class="step-asana">
       <Button onClick={() => onSwap(place)}>Swap</Button>
-      {hasFigure && <Button onClick={() => onChangeAsana(place)}>Change this asana</Button>}
+      {hasFigure && <Button onClick={() => onChangeAsana(place)}>{isBegun ? CONTINUE : 'Edit this asana'}</Button>}
     </div>
   );
 };

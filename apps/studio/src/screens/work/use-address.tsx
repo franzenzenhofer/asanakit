@@ -4,7 +4,7 @@ import { nameWindow } from '../../ui/name-window.js';
 
 /** The pages on which something is changed. */
 const WORK_PAGES = [
-  'asana-editor', 'sheet-builder', 'sheet-add', 'sheet-asana', 'sheet-insert', 'sheet-edit-share',
+  'asana-editor', 'asana-editor-save', 'sheet-asana', 'sheet-asana-save', 'sheet-builder', 'sheet-add', 'sheet-insert', 'sheet-edit-share',
   'collection-edit', 'collection-add',
 ] as const;
 

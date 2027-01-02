@@ -12,7 +12,7 @@ describe('work that is not stored', () => {
     expect(words[1]).toContain('It says: UnknownError: no');
     expect(words[2]).toContain('begins with https');
     for (const text of words) {
-      expect(text).toMatch(/^Your last changes are only on this page, not in My work[.] /);
+      expect(text).toMatch(/^Your last changes are only on this page[.] /);
       expect(text).not.toContain('nothing was changed');
     }
   });

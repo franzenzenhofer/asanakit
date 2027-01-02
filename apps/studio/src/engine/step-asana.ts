@@ -1,7 +1,7 @@
-/** The asana that a step of a sheet shows, for a change that is made to it in this sheet alone. */
+/** The asana that a step of a sheet shows. */
 import {
-  completeSheet, isPin, isVariation, replaceStep, serializePose, stepAt,
-  type PoseEntryInput, type PoseSpec, type SheetSpecInput, type StepPlace, type StyleId,
+  isPin, isVariation, replaceStep, serializePose, stepAt,
+  type PoseEntryInput, type PoseSpec, type SheetSpecInput, type StepPlace,
 } from '@franzenzenhofer/asanakit-engine';
 import { placesWith } from './drawable-sheet.js';
 import { identify, textsIn } from './identity.js';
@@ -9,12 +9,6 @@ import { libraryAsana, libraryPose } from './library.js';
 import { alone } from './newer.js';
 import { siteVersions } from './versions.js';
 import type { Source } from './work.js';
-
-/** Every figure of a sheet has this one, also while its asana is being changed. */
-export const sheetStyle = (sheet: SheetSpecInput): StyleId => {
-  const { style } = completeSheet(sheet).print;
-  return style;
-};
 
 export const entryAt = (sheet: SheetSpecInput, place: StepPlace): PoseEntryInput => {
   const { pose } = stepAt(sheet, place);
@@ -27,14 +21,6 @@ export const entryAt = (sheet: SheetSpecInput, place: StepPlace): PoseEntryInput
 /** `kept` are the ids of the asanas in My work. What neither they nor the Library have, nobody finds but in this sheet. */
 export const isOnlyHere = (entry: PoseEntryInput, kept: ReadonlySet<string>): boolean =>
   !isPin(entry) && !kept.has(entry.id) && libraryPose(entry.id) === undefined;
-
-/** The other steps with the asana of this one. */
-export const alsoAt = (sheet: SheetSpecInput, place: StepPlace): readonly StepPlace[] => {
-  const wanted = stepAt(sheet, place).pose;
-  const { sections = [] } = sheet;
-  return sections.flatMap(({ steps }, section) => steps.flatMap(({ pose }, step) =>
-    (pose === wanted && !(section === place.section && step === place.step) ? [{ section, step }] : [])));
-};
 
 const usedIds = ({ sections = [] }: SheetSpecInput): ReadonlySet<string> => new Set(sections.flatMap(({ steps }) => steps.map(({ pose }) => pose)));
 

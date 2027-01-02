@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { add, button, field, open, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, open, openForEachTest, page, saveChanges, workText } from '../../../tests/browser/builder-tab.js';
 import { bundledText, libraryHash, poseOf, poseText } from '../../../tests/store-documents.js';
 
 openForEachTest();
 
 const original = poseOf(bundledText('virabhadrasana-b'));
 const CUES = 'Cues, one on each line';
-const storedText = async (id: string): Promise<string> => (await store.read('pose', id))?.text ?? '';
+const storedText = (id: string): Promise<string> => workText(id);
 
 const practiceIn = (text: string): readonly string[] => (text.match(/^(breath|difficulty|drishti): .*$/gm) ?? []).toSorted();
 
@@ -26,7 +26,7 @@ describe('the details of an asana', () => {
     await openVariation();
     expect(await field(CUES).inputValue()).toBe(original.cues.join('\n'));
     await field(CUES).fill('Root the back heel\n\nReach through both arms');
-    await button('Done').click();
+    await saveChanges();
     await page.waitForFunction(() => location.hash === '#/asana/short');
     await page.getByText('Root the back heel').waitFor();
     await page.getByText('Reach through both arms').waitFor();

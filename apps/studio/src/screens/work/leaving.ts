@@ -6,10 +6,15 @@ type Closed = Pick<SessionState<DocumentKind>, 'saving' | 'document'>;
 
 /** An asana, a sheet or a collection that is being changed. */
 export interface Work {
+  /** What its screen finds it by, where that is not the id of what is changed: a draft belongs to what it was made from. */
+  readonly key?: string;
   readonly session: { readonly state: { readonly document: { readonly id: string } } };
   /** All of it into the store, as the end of the work. */
   readonly close: () => Promise<Closed>;
 }
+
+/** By what its screen finds it now. Work that goes on in a copy gets another id. */
+export const keyOf = ({ key, session }: Work): string => key ?? session.state.document.id;
 
 /** How a screen opens what it changes, and how it leaves it. */
 export interface Desk<Opened> {
@@ -43,17 +48,17 @@ export const createDesk = <Opened extends Work>({ find, pageFor }: Ways<Opened>)
   };
 
   const leave = async (work: Opened): Promise<void> => {
-    const { id } = work.session.state.document;
+    const id = keyOf(work);
     const entry = { work, closing: work.close() };
     left.set(id, entry);
     closings.add(entry.closing);
-    const { saving, document } = await entry.closing;
+    const { saving } = await entry.closing;
     closings.delete(entry.closing);
     if (left.get(id) === entry) left.delete(id);
     if (saving !== 'failed') return;
     // By the id it has now: work that could not go to its old place is an object of its own.
-    left.set(document.id, entry);
-    goTo(pageFor(document.id));
+    left.set(keyOf(work), entry);
+    goTo(pageFor(keyOf(work)));
   };
 
   return { open: async (id) => await takeBack(id) ?? find(id), leave };

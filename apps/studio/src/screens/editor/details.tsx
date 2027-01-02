@@ -3,16 +3,10 @@ import { chosenDetail, cuesText, detailChoices, withChoice, withCues, withSanskr
 import { Select } from '../../ui/select.js';
 import { TextArea } from '../../ui/text-area.js';
 import { TextField } from '../../ui/text-field.js';
-import { NameField } from '../builder/name-field.js';
 import { useTyping } from '../builder/use-typing.js';
 import type { PanelProps } from './panel.js';
 
 type DetailsProps = Pick<PanelProps, 'session' | 'state'>;
-
-/** On a phone the keyboard goes away with the focus. */
-const leaveField = (): void => {
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-};
 
 /** While the field is empty: what stands there again when it is left. */
 const emptyHint = (typed: string | undefined, original: string | undefined, { base }: PanelProps['session']): { readonly hint?: string } =>
@@ -45,7 +39,6 @@ const CHOICES: readonly { readonly detail: ChoiceDetail; readonly label: string 
 /** What the asana says about itself. A text is one step for undo from its first letter until the field is left, a choice is one. */
 export const Details = ({ session, state }: DetailsProps): JSX.Element => (
   <div class="editor-details">
-    <NameField label="Name of this asana" name={state.document.name} session={session} rename={(asana, to) => ({ ...asana, name: to })} onEnter={leaveField} />
     <Sanskrit session={session} state={state} />
     <Cues session={session} state={state} />
     {CHOICES.map(({ detail, label }) => (

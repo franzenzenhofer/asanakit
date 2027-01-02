@@ -333,37 +333,23 @@ describe('a new version', () => {
   });
 
   it.each([
-    { of: 'an asana', address: '#/asana/tadasana/edit', way: 'Open the asana' },
-    { of: 'an asana in a sheet', address: '#/sheet/monday/edit/asana/1-1', way: 'Open the sheet' },
-  ])('does not reload while the text of $of is not valid yet, also when its editor was left, and leads to it', async ({ address, way }) => {
-    const openPrecise = async (): Promise<void> => {
-      await page.goto(`${site.address}/${address}`);
-      await page.getByRole('tab', { name: 'Precise' }).click();
-    };
+    ['an asana', '#/asana/tadasana/edit'], ['an asana in a sheet', '#/sheet/monday/edit/asana/1-1'],
+  ])('reloads while the text of %s is not valid yet: it is in the draft, and there again', async (_, address) => {
     await addMonday();
-    await mark(page);
-    await openPrecise();
+    await page.goto(`${site.address}/${address}`);
+    await page.getByRole('tab', { name: 'Precise' }).click();
     await page.locator('summary', { hasText: 'Text' }).click();
-    await page.getByLabel('YAML text').fill('asanakit: 4\n');
-    await page.getByText('Not valid yet').waitFor();
-    await page.goto(`${site.address}/#/asanas`);
-    await heading('Asanas');
+    await mark(page);
     site.deploy(second);
     await comeBackTo(page);
-    await button('Reload').click();
-    await page.getByRole('alert').getByText(/^The text of 'Mountain Pose.*' is not valid yet/).waitFor();
-    expect(await isSamePage(page)).toBe(true);
-    for (const width of [320, PHONE.width, LAPTOP.width]) {
-      await page.setViewportSize({ ...LAPTOP, width });
-      expect([...await findWithAxe(page), ...await findNoRoom(page)]).toEqual([]);
-    }
-    await button(way).click();
-    await page.waitForFunction((hash) => location.hash !== hash, '#/asanas');
-    await openPrecise();
-    expect(await page.getByLabel('YAML text').inputValue()).toBe('asanakit: 4\n');
-    await button('Back to the asana as it is').click();
-    await notice().getByRole('button', { name: 'Retry' }).click();
+    await notice().waitFor();
+    await page.getByLabel('YAML text').fill('asanakit: 4\n');
+    // At once, before the pause after which work is stored by itself.
+    await button('Reload').evaluate((reload) => { (reload as HTMLButtonElement).click(); });
     await page.waitForFunction(() => !('isSamePage' in window));
+    await page.getByRole('tab', { name: 'Precise' }).click();
+    if (!await page.getByLabel('YAML text').isVisible()) await page.locator('summary', { hasText: 'Text' }).click();
+    expect(await page.getByLabel('YAML text').inputValue()).toBe('asanakit: 4\n');
   });
 });
 

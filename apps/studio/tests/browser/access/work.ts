@@ -2,8 +2,8 @@
 import type { Route } from '../../../src/router.js';
 import type { PanelName } from '../../../src/screens/editor/panels.js';
 import { libraryHash } from '../../store-documents.js';
-import { add, bareSheet, button, field, firstChange, open, openMove, page, pick, sections, title } from '../builder-tab.js';
-import { addShort, addSpread, dialog, drawn, openFlow, openStep, search, shows, tab } from './fixtures.js';
+import { add, bareSheet, button, field, open, openMove, page, pick, sections, title } from '../builder-tab.js';
+import { addShort, dialog, drawn, openFlow, openStep, search, shows, tab } from './fixtures.js';
 import type { Exception, ScreenState, States } from './state.js';
 
 const openEditor = async (id = 'short'): Promise<void> => {
@@ -71,14 +71,10 @@ shows: left
 figure: { aim: { upperArmL: { elevation: -15 }, forearmL: { elevation: -15 } } }
 `);
 
-const askAboutSheets = async (): Promise<void> => {
-  await addSpread();
-  await openEditor('mine');
-  await tab('Details');
-  await field('Name of this asana').fill('My low tree');
-  await button('Done').click();
-  await button('Update them').click();
-  await dialog().getByText('Leave them').waitFor();
+const changeShort = async (): Promise<void> => {
+  await openShort();
+  await field('Name').fill('Low stance');
+  await button('Discard changes').waitFor();
 };
 
 const EDITOR: States = [
@@ -94,12 +90,11 @@ const EDITOR: States = [
   { name: 'arms to borrow', reach: borrowArms },
   { name: 'nobody to borrow from', reach: async () => { await borrowArms(); await search('xylophone'); await shows('No other asana has this name.'); } },
   { name: 'something wrong with the body', reach: async () => { await addLifted(); await openEditor('lifted'); await button('Reach down').waitFor(); } },
-  { name: 'an asana that sheets show', reach: async () => { await addSpread(); await openEditor('mine'); await page.locator('.scope').waitFor(); } },
-  { name: 'the choice for these sheets', reach: askAboutSheets },
-  { name: 'some of these sheets', reach: async () => { await askAboutSheets(); await dialog().getByText('Choose', { exact: true }).click(); await field('Monday').waitFor(); } },
+  { name: 'a draft', reach: changeShort },
+  { name: 'a draft that was discarded', reach: async () => { await changeShort(); await button('Discard changes').click(); await shows('Changes discarded.'); } },
   {
     name: 'an asana of the Library before the first change',
-    reach: async () => { await open('#/asana/virabhadrasana-b'); await button('Edit').click(); await drawn('.editor-stage'); await firstChange().waitFor(); },
+    reach: async () => { await open('#/asana/virabhadrasana-b'); await button('Edit').click(); await drawn('.editor-stage'); await shows('From Warrior II'); },
   },
   { name: 'an asana that is not here', reach: async () => { await open('#/asana/nobody/edit'); await shows('This asana is not on this device.'); } },
 ];
@@ -184,8 +179,10 @@ export const WORK = {
     { name: 'a sheet without a step', reach: async () => { await openParts('Monday'); await dialog().getByText('No asanas yet.').waitFor(); } },
   ],
   'sheet-asana': [
-    { name: 'the asana of a step', reach: async () => { await openFlow('/edit/asana/1-3'); await title('My tree').waitFor(); await drawn('.editor-stage'); } },
-    { name: 'no step at this place', reach: async () => { await openFlow('/edit/asana/9-9'); await shows('This sheet has no step at this place.'); } },
+    { name: 'the asana of a step', reach: async () => { await openFlow('/edit/asana/1-3'); await title('Edit My tree').waitFor(); await drawn('.editor-stage'); } },
+    { name: 'no step at this place', reach: async () => { await openFlow('/edit/asana/9-9'); await shows('This sheet has no asana to change at this step.'); } },
   ],
+  'asana-editor-save': [{ name: 'of a draft', reach: async () => { await changeShort(); await button('Save').click(); await page.getByRole('checkbox', { name: 'General' }).waitFor(); } }],
+  'sheet-asana-save': [{ name: 'of a step', reach: async () => { await openFlow('/edit/asana/1-3'); await field('Name').fill('Low tree'); await button('Save').click(); await page.getByRole('checkbox', { name: 'General' }).waitFor(); } }],
   'sheet-edit-share': [{ name: 'over the builder', reach: async () => { await openFlow('/edit/share'); await field('Include notes').waitFor(); } }],
 } satisfies Partial<Record<Route['page'], States>>;

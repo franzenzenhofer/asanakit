@@ -18,9 +18,6 @@ const otherId = (text: string, id: string): TextProblem => {
   return { line, words: `id (line ${line}): an asana keeps its id for ever, so this must be "${id}"` };
 };
 
-/** The same text for the same asana under another id. A text that says something else there stays as it is. */
-export const withOtherId = (text: string, from: string, to: string): string => text.replace(new RegExp(`^id: ${from}$`, 'm'), `id: ${to}`);
-
 /** The asana with this id that the text says, or everything that is wrong with the text. */
 export const readAsanaText = (text: string, id: string): TextReading => {
   try {

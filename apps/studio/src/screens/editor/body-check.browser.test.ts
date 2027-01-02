@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { add, button, field, LAPTOP, open, openDetails, openForEachTest, page, PHONE, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, LAPTOP, open, openDetails, openForEachTest, page, PHONE, workText } from '../../../tests/browser/builder-tab.js';
 import { bundledText, libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
 
 openForEachTest();
@@ -8,7 +8,7 @@ openForEachTest();
 const line = (): Locator => page.locator('.message-warning');
 const saysNow = (words: string): Promise<void> => line().filter({ hasText: words }).waitFor();
 const isSilent = (): Promise<void> => line().waitFor({ state: 'detached' });
-const storedText = async (id: string): Promise<string> => (await store.read('pose', id))?.text ?? '';
+const storedText = (id: string): Promise<string> => workText(id);
 
 /** Downward-Facing Dog with the left hand off the floor. */
 const addLifted = async (): Promise<string> => {
@@ -54,7 +54,7 @@ describe('the body check', () => {
     }
   });
 
-  it('brings a knee back, and never stands in the way of Done', async () => {
+  it('brings a knee back, and never stands in the way of Save', async () => {
     await add(poseText('own', 'Own', 175).replace('figure:', 'shows: left\nfigure:'));
     await open('#/asana/own/edit');
     await saysNow('The left knee bends further than a knee can.');
@@ -63,8 +63,8 @@ describe('the body check', () => {
     await expect.poll(() => storedText('own')).toContain('shinL: 160');
     await button('Undo').click();
     await saysNow('The left knee bends further than a knee can.');
-    await button('Done').click();
-    await page.waitForFunction(() => location.hash === '#/asana/own');
+    await button('Save').click();
+    await page.getByText('Saved to General.').waitFor();
   });
 
   it('shows one finding at a time, and Next leads to the other and back to the first', async () => {
@@ -122,7 +122,7 @@ describe('the body check', () => {
     await saysNow('The hips do not reach the floor.');
     await button('Let it float').waitFor();
     await openDetails();
-    await field('Name of this asana').pressSequentially(' of mine');
+    await field('Name').pressSequentially(' of mine');
     expect(await button('Let it float').getAttribute('aria-disabled')).toBe('false');
     await button('Let it float').focus();
     await page.keyboard.press('Enter');

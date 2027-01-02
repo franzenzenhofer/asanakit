@@ -16,15 +16,17 @@ interface ControlTies {
 }
 
 interface FieldProps extends FieldTexts {
+  /** The place of the field says what it is for. A screen reader says the label. */
+  readonly isLabelHidden?: boolean;
   readonly children: (ties: ControlTies) => JSX.Element;
 }
 
 /** The label above a control, its hint and its error below. */
-export const Field = ({ label, hint, error, children }: FieldProps): JSX.Element => {
+export const Field = ({ label, hint, error, isLabelHidden = false, children }: FieldProps): JSX.Element => {
   const id = useId();
   return (
     <div class="field">
-      <label for={id}>{label}</label>
+      <label for={id} {...(isLabelHidden ? { class: 'visually-hidden' } : {})}>{label}</label>
       {children({ id, 'aria-describedby': `${id}-hint ${id}-error`, 'aria-invalid': error !== undefined })}
       <p class="field-hint" id={`${id}-hint`}>{hint}</p>
       {/* Always there: a screen reader announces only what appears inside a region it already knows. */}

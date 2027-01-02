@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { button, field, open, openForEachTest, openMove, page, store, add } from '../../../tests/browser/builder-tab.js';
+import { button, field, open, openForEachTest, openMove, page, add, workText } from '../../../tests/browser/builder-tab.js';
 import { apart, bendOf, bodyFaults } from '../../../tests/pose-places.js';
 import { bundledText, poseOf } from '../../../tests/store-documents.js';
 
@@ -17,7 +17,7 @@ const edit = async (id: string): Promise<string> => {
   return text;
 };
 
-const storedText = async (): Promise<string> => (await store.read('pose', 'own'))?.text ?? '';
+const storedText = (): Promise<string> => workText('own');
 const storedPose = async (): Promise<Asana> => poseOf(await storedText());
 
 const joint = (name: string): Locator => page.getByRole('group', { name, exact: true });

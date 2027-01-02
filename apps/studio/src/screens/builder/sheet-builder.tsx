@@ -1,12 +1,10 @@
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { stepCount } from '../../engine/step-count.js';
-import type { StepPlace } from '../../engine/step-edits.js';
 import { goTo, replaceRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Skip } from '../../ui/skip.js';
 import { useWide } from '../../ui/use-wide.js';
-import { useCloseDialog } from '../use-close-dialog.js';
 import { Unopened } from '../work/unopened.js';
 import { useOpenWork } from '../work/use-work.js';
 import { AsanaPicker } from './asana-picker.js';
@@ -22,11 +20,11 @@ import { PickerDialog } from './picker-dialog.js';
 import { SectionChoice } from './section-choice.js';
 import { SectionList } from './section-list.js';
 import { SelectLine } from './select-line.js';
-import { StepAsanaEditor } from './step-asana.js';
 import { SwapDialog } from './swap.js';
 import { StepsCommands } from './steps-commands.js';
 import { TargetSelect } from './target-select.js';
 import { useAdding, type Adding } from './use-adding.js';
+import { useAsanaPage } from './use-asana-page.js';
 import { useList, type ListProps as PlacedList, type UsedList } from './use-list.js';
 import { INSERT_TITLES } from './words.js';
 import type { OpenWork } from './workbench.js';
@@ -95,8 +93,6 @@ const usePickerPage = ({ page, id }: BuilderRoute): PickerPage => {
 interface BodyProps {
   readonly work: OpenWork;
   readonly route: BuilderRoute;
-  /** The step whose asana was changed just now. */
-  readonly backAt: StepPlace | undefined;
   readonly isWide: boolean;
 }
 
@@ -157,11 +153,11 @@ const List = ({ isWide, onAdd, ...list }: ListProps): JSX.Element => {
   );
 };
 
-const Body = ({ work, route, backAt, isWide }: BodyProps): JSX.Element => {
+const Body = ({ work, route, isWide }: BodyProps): JSX.Element => {
   const place = useRef<HTMLDivElement>(null);
   const adding = useAdding(work, place);
   const picker = usePickerPage(route);
-  const asanaPage = { backAt, open: ({ section, step }: StepPlace): void => goTo({ page: 'sheet-asana', id: route.id, section, step }) };
+  const asanaPage = useAsanaPage(work, route);
   const list = <List work={work} route={route} place={place} asanaPage={asanaPage} isWide={isWide} onAdd={picker.open} />;
   if (isWide) return <Panes work={work} adding={adding} place={place}>{list}</Panes>;
   return (
@@ -198,13 +194,6 @@ export const SheetBuilder = ({ route }: { readonly route: BuilderRoute }): JSX.E
   const { answer, retry, open, title } = useOpenWork(route, sheetDesk);
   const isWide = useWide();
   const work = open && { bench: open.work, state: open.state };
-  const isAsana = route.page === 'sheet-asana';
-  const leaveAsana = useCloseDialog({ isOpen: isAsana, parent: { page: 'sheet-builder', id: route.id } });
-  const backAt = useRef<StepPlace>();
-  if (isAsana) backAt.current = { section: route.section, step: route.step };
   const closed = answer && <Unopened kind="sheet" answer={answer} onRetry={retry} />;
-  if (isAsana) {
-    return <StepAsanaEditor key={`${route.section}-${route.step}`} route={route} work={work} isWide={isWide} onLeave={leaveAsana}>{closed}</StepAsanaEditor>;
-  }
-  return <BuilderPage title={title} work={work} route={route} backAt={backAt.current} isWide={isWide}>{closed}</BuilderPage>;
+  return <BuilderPage title={title} work={work} route={route} isWide={isWide}>{closed}</BuilderPage>;
 };

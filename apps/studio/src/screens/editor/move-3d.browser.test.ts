@@ -1,6 +1,6 @@
 import type { CDPSession, Locator } from 'playwright';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { add, button, field, open, openForEachTest, openMove, page, store, storedAtRest } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, open, openForEachTest, openMove, page, storedAtRest, workText } from '../../../tests/browser/builder-tab.js';
 import { placeOf } from '../../../tests/pose-places.js';
 import { bundledText, poseOf } from '../../../tests/store-documents.js';
 import type { PartId } from '../../engine/drag.js';
@@ -45,7 +45,7 @@ const settled = async (part: PartId): Promise<Place> => {
   return middleOf(part);
 };
 
-const storedText = async (): Promise<string> => (await store.read('pose', 'own'))?.text ?? '';
+const storedText = (): Promise<string> => workText('own');
 const canvas = (): Locator => page.locator('.editor-stage canvas');
 const angle = (label: string): Locator => page.getByRole('radiogroup', { name: 'Seen from' }).getByText(label, { exact: true });
 const way = (label: '2D' | '3D'): Locator => page.getByRole('radiogroup', { name: 'Show the figure in' }).getByText(label, { exact: true });
@@ -148,7 +148,7 @@ describe('the dots in 3D', () => {
     await page.keyboard.press('Enter');
     await dot('hips').waitFor();
     await page.getByRole('tab', { name: 'Details' }).click();
-    await field('Name of this asana').waitFor();
+    await field('Sanskrit name').waitFor();
     await dot('hips').waitFor();
     expect(await canvas().count()).toBe(1);
   });

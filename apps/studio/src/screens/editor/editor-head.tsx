@@ -1,73 +1,65 @@
-import type { ComponentChildren, JSX } from 'preact';
-import { formatRoute } from '../../router.js';
-import type { SessionState } from '../../store/session.js';
+import type { JSX } from 'preact';
+import { goBack } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
-import { changedId, FirstChange, isUntouched } from '../work/first-change.js';
+import { NameField } from '../builder/name-field.js';
+import { SaveButton } from '../save/save-button.js';
 import { UndoRedo } from '../work/undo-redo.js';
-import { useLeaving } from '../work/use-leaving.js';
-import type { AsanaWork } from './open-work.js';
+import type { EditorRoute, OpenDraft } from './open-draft.js';
 import type { EditedAsana } from './panel.js';
+import type { DraftSaving } from './use-draft-saving.js';
+import { DRAFT, inSheetWords } from './words.js';
 
-export interface OpenAsanaWork {
-  readonly work: AsanaWork;
-  readonly state: SessionState<'pose'>;
-}
-
-/** What it was made from. That leads to the whole trail, and a copy that is not stored yet has no page for it. */
-const From = ({ work: { session: { base } }, state, state: { document, stored } }: OpenAsanaWork): JSX.Element | null => {
-  if (isUntouched(state)) return <FirstChange />;
-  // A variation does not always name its base in the trail.
-  const parent = document.derivedFrom?.[0] ?? base;
-  if (parent === undefined) return null;
-  if (stored === undefined) return <p class="editor-from">From {parent.name}</p>;
-  return <a class="page-link" href={formatRoute({ page: 'asana-origin', id: stored.id })}>From {parent.name}</a>;
+/** On a phone the keyboard goes away with the focus. */
+const leaveField = (): void => {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 };
 
-interface EditorHeadProps {
-  readonly title: string;
-  readonly open: OpenAsanaWork | undefined;
-  /** The one in the address. */
-  readonly id: string;
-  readonly isWide: boolean;
-}
-
-interface EditorBarProps {
-  /** One heading for as long as the page is shown, because it has the focus. */
-  readonly title: string;
-  /** What stands beside the title. */
-  readonly about?: ComponentChildren;
-  /** Undefined until the asana is open. */
-  readonly open?: EditedAsana | undefined;
-  readonly isWide: boolean;
-  readonly onBack: () => void;
-  readonly onDone?: () => void;
-}
-
-/** Back, Undo, Redo and Done, and the name of the asana. */
-export const EditorBar = ({ title, about, open, isWide, onBack, onDone }: EditorBarProps): JSX.Element => {
-  const lead = <><h1 tabIndex={-1}>{title}</h1>{about}</>;
+/** Where the asana is from, and from the first change on that it is a draft. It is one line all the time, so nothing moves under a finger. */
+const State = ({ open, state, onDiscard }: { readonly open: OpenDraft; readonly state: EditedAsana['state']; readonly onDiscard: () => void }): JSX.Element => {
+  const { sheet, session: { base } } = open;
+  const isDraft = state.isChanged || state.typed !== undefined;
+  const from = sheet === undefined ? base && `From ${base.name}` : inSheetWords(sheet.name, sheet.numbers);
   return (
-    <header class="editor-head">
-      <Toolbar onBack={onBack} {...(isWide ? { lead } : {})}>
-        {open && <UndoRedo {...open} />}
-        {open && onDone && <Button kind="primary" onClick={onDone}>Done</Button>}
-      </Toolbar>
-      {!isWide && <div class="editor-title">{lead}</div>}
-    </header>
+    <div class="editor-state">
+      <p>{isDraft ? DRAFT : from}</p>
+      {isDraft && <Button kind="link" onClick={onDiscard}>Discard changes</Button>}
+    </div>
   );
 };
 
-export const EditorHead = ({ title, open, id, isWide }: EditorHeadProps): JSX.Element => {
-  const { done, back } = useLeaving({ kind: 'pose', id, work: open?.work.session, changedAs: changedId(open?.state), parent: { page: 'asana', id } });
+interface EditorHeadProps {
+  readonly route: EditorRoute;
+  readonly isWide: boolean;
+  /** Undefined until the asana is open, as all of these. */
+  readonly open?: OpenDraft;
+  readonly state?: EditedAsana['state'];
+  readonly saving?: DraftSaving;
+  readonly onDiscard?: () => void;
+}
+
+/** Both buttons are as wide, so Undo and Redo stay where they are at the first change. */
+const Commands = ({ open: { session }, state, saving }: Required<Pick<EditorHeadProps, 'open' | 'state' | 'saving'>>): JSX.Element => (
+  <>
+    <UndoRedo session={session} state={state} />
+    {state.isChanged ? <Button kind="primary" busyLabel="Saving..." onClick={saving.save}>Save</Button> : <SaveButton {...saving.now} />}
+  </>
+);
+
+/** Back, Undo, Redo and Save, and the name of the asana, which can be changed there. Back asks nothing, because a draft is kept. */
+export const EditorHead = ({ route, isWide, open, state, saving, onDiscard }: EditorHeadProps): JSX.Element => {
+  const lead = open && state && onDiscard && (
+    <>
+      <NameField label="Name" isLabelHidden name={state.document.name} session={open.session} rename={(asana, to) => ({ ...asana, name: to })} onEnter={leaveField} />
+      <State open={open} state={state} onDiscard={onDiscard} />
+    </>
+  );
   return (
-    <EditorBar
-      title={title}
-      about={open && <From {...open} />}
-      open={open && { session: open.work.session, state: open.state }}
-      isWide={isWide}
-      onBack={back}
-      onDone={done}
-    />
+    <header class="editor-head">
+      <Toolbar onBack={() => goBack('step' in route ? { page: 'sheet-builder', id: route.id } : { page: 'asana', id: route.id })} {...(isWide ? { lead } : {})}>
+        {open && state && saving && <Commands open={open} state={state} saving={saving} />}
+      </Toolbar>
+      {!isWide && <div class="editor-title">{lead}</div>}
+    </header>
   );
 };

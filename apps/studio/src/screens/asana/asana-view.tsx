@@ -11,7 +11,7 @@ import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
 import { relatedOf, useOwnAsanas } from '../library/own-asanas.js';
 import { NewerNotice } from '../origin/newer-notice.js';
-import { useSaving } from '../save/use-saving.js';
+import { seriesBehind, useSaving } from '../save/use-saving.js';
 import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { useStored } from '../use-stored.js';
 import { AsanaCommands } from './asana-commands.js';
@@ -19,7 +19,6 @@ import { AsanaDialog, type AsanaRoute } from './asana-dialog.js';
 import { AsanaHead } from './asana-head.js';
 import { Stage, Words } from './asana-parts.js';
 import { inStyle, openAsana, type OpenAsana } from './open-asana.js';
-import { SheetsOffer } from './sheets-offer.js';
 import { Variations } from './variations.js';
 import { OWN_CLOSED } from './words.js';
 
@@ -44,7 +43,8 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
   const { answer, retry } = useStored(useCallback((store: ObjectStore) => store.read('pose', id), [id]));
   const { asanas, isClosed, retry: retryOwn } = useOwnAsanas();
   const asana = useShownAsana(id, answer);
-  const [isWide, saving] = [useWide(), useSaving(id)];
+  const series = useMemo(seriesBehind, [id]);
+  const [isWide, saving] = [useWide(), useSaving({ id, series, list: { page: 'asana-save', id } })];
   const [look, setLook] = useState<Look>({});
   const commands = asana && <AsanaCommands id={id} saving={saving} />;
   const title = asana?.view.pose.name ?? pageOf({ page: 'asana', id }).title;
@@ -53,7 +53,6 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
     <div class="asana">
       <AsanaHead id={id} isWide={isWide} title={title} asana={asana} />
       <NewerNotice kind="pose" id={id} />
-      <SheetsOffer id={id} />
       {asana !== undefined && (
         <div class="asana-parts">
           <Stage asana={asana} look={look} setLook={setLook} isWide={isWide} />

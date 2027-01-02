@@ -16,6 +16,7 @@ interface NameFieldProps<Kind extends DocumentKind> {
   readonly onEnter: () => void;
   /** Whether it takes the focus when it appears, with its text selected, so that typing replaces it. */
   readonly startsHere?: boolean;
+  readonly isLabelHidden?: boolean;
 }
 
 const EMPTY = 'A name cannot be empty, so the last one stays.';
@@ -28,7 +29,7 @@ const onEnterKey = (run: () => void) => (event: JSX.TargetedKeyboardEvent<HTMLIn
 };
 
 /** The name of an asana, a sheet, a section or a collection. It changes with every letter, and without a letter the name from before stays. */
-export const NameField = <Kind extends DocumentKind>({ label, name, session, rename, onEnter, startsHere = false }: NameFieldProps<Kind>): JSX.Element => {
+export const NameField = <Kind extends DocumentKind>({ label, name, session, rename, onEnter, startsHere = false, isLabelHidden = false }: NameFieldProps<Kind>): JSX.Element => {
   const input = useRef<HTMLInputElement>(null);
   const { typed, type, finish } = useTyping(session, (work, text, start) => (text.trim() === '' ? start : rename(work, text.trim())));
 
@@ -39,7 +40,7 @@ export const NameField = <Kind extends DocumentKind>({ label, name, session, ren
   }, []);
 
   return (
-    <Field label={label} {...(typed?.trim() === '' ? { error: EMPTY } : {})}>
+    <Field label={label} isLabelHidden={isLabelHidden} {...(typed?.trim() === '' ? { error: EMPTY } : {})}>
       {(ties) => (
         <input
           {...ties}

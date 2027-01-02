@@ -26,7 +26,7 @@ export const AsanaDialog = ({ route, asana: { view, origin, source }, look, savi
   const { pose, pose: { name } } = view;
   const close = useCloseDialog({ isOpen: page !== 'asana', parent: { page: 'asana', id } });
   if (page === 'asana') return null;
-  if (page === 'asana-save') return <SaveTo view={view} origin={origin} saving={saving} onClose={close} />;
+  if (page === 'asana-save') return <SaveTo view={view} origin={origin} saving={saving} onClose={close} onSaved={close} />;
   if (page === 'asana-share') {
     return <ShareDialog name={name} source={source} onClose={close}><Figure view={view} place="tile" caption="beside" sideKey /></ShareDialog>;
   }

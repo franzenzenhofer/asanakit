@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { sideWords, takeFromWords, usedWords } from './words.js';
+import { draftFaultWords, inSheetWords, sideWords, takeFromWords } from './words.js';
 
 it('says which side is shown, and why an asana without sides cannot be mirrored', () => {
   expect(sideWords({ isSided: true, shows: 'left' })).toBe('This is the left side.');
@@ -12,7 +12,11 @@ it('says what is taken from the asana that is tapped', () => {
   expect(takeFromWords('upper-body')).toBe('Take the upper body from');
 });
 
-it('says that the sheets with an asana keep their drawing while it is changed', () => {
-  expect(usedWords(4)).toBe('Used in 4 sheets. They keep the drawing they have until you update them.');
-  expect(usedWords(1)).toBe('Used in 1 sheet. It keeps the drawing it has until you update it.');
+it('says where the asana of a step is', () => {
+  expect(inSheetWords('Flow', [2, 3])).toBe("In 'Flow', steps 2 and 3");
+});
+
+it('says why a draft is only on the page', () => {
+  expect(draftFaultWords({ code: 'gone', object: { kind: 'draft', id: 'tree', name: 'Tree' } })).toBe('Another tab has saved or discarded this draft. What you see here is only on this page.');
+  expect(draftFaultWords({ code: 'storage-full' })).toBe('Your last changes are only on this page. This device has no room left for Studio. Make room, then try again.');
 });

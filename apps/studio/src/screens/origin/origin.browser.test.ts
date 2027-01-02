@@ -79,12 +79,12 @@ describe('the trail', () => {
   it('of a copy of a copy shows both parents, the nearest first, and leads to them', async () => {
     const { first, last } = await copyTwice('#/asana/virabhadrasana-b');
     await open(`#/asana/${last.id}`);
-    await link('From Warrior II, variation').click();
+    await link('From Warrior II 2').click();
     await page.waitForURL(new RegExp(`#/asana/${last.id}/origin$`));
-    await heading('Warrior II, variation');
-    await trailIs(['Warrior II, variation: Made here today', 'Warrior II, variation: In My work', 'Warrior II: asanakit library']);
+    await heading('Warrior II 2 2');
+    await trailIs(['Warrior II 2 2: Made here today', 'Warrior II 2: In My work', 'Warrior II: asanakit library']);
     expect(await linked()).toEqual([`#/asana/${first.id}`, '#/asana/virabhadrasana-b']);
-    await expect.poll(() => page.title()).toBe('Origin of Warrior II, variation - asanakit Studio');
+    await expect.poll(() => page.title()).toBe('Origin of Warrior II 2 2 - asanakit Studio');
     await link('Warrior II').click();
     await heading('Warrior II');
     await page.goBack();

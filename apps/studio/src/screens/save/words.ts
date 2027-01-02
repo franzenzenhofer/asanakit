@@ -1,12 +1,13 @@
 /** Sentences about what a Save does and has done. */
 import type { NamedSheet, SavePlan } from '../../remix/save.js';
 import type { SaveRow, SaveSheet } from '../../remix/save-list.js';
+import { nameInSentence } from '../../remix/copy.js';
 import { isGeneral } from '../../remix/general.js';
 import type { StoreFault } from '../../store/faults.js';
 import { faultWords, stepsWords } from '../words.js';
 
 const listed = (sheets: readonly NamedSheet[]): string =>
-  `${sheets.slice(0, 1).map(({ name }) => name).join('')}${sheets.length > 1 ? ` and ${sheets.length - 1} more` : ''}`;
+  `${sheets.slice(0, 1).map(({ name }) => nameInSentence(name)).join('')}${sheets.length > 1 ? ` and ${sheets.length - 1} more` : ''}`;
 
 const KEPT = 'Saved under Asanas, Your variations.';
 

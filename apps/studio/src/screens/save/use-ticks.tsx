@@ -1,5 +1,6 @@
 import { isGeneral } from '../../remix/general.js';
 import { firstTicks, ticksAfter, type SaveList, type Ticks } from '../../remix/save-list.js';
+import type { DraftSource } from '../../store/draft-record.js';
 import { useKept } from '../../ui/use-kept.js';
 
 interface Held {
@@ -31,9 +32,9 @@ const byDefault = ({ sheets }: SaveList): readonly string[] =>
 
 const without = (ticks: Ticks, keys: readonly string[]): Ticks => new Set([...ticks].filter((key) => !keys.includes(key)));
 
-const generalAfter = ({ list, ticks }: Held, { isTicked }: NewSheet): Ticks => {
+const generalAfter = ({ list, ticks }: Held, { isTicked }: NewSheet, at: DraftSource['at']): Ticks => {
   const general = byDefault(list);
-  return isTicked ? without(ticks, general) : new Set([...ticks, ...[...firstTicks(list)].filter((key) => general.includes(key))]);
+  return isTicked ? without(ticks, general) : new Set([...ticks, ...[...firstTicks(list, at)].filter((key) => general.includes(key))]);
 };
 
 /** All that somebody has done in the list so far. */
@@ -46,16 +47,19 @@ interface Chosen {
 
 const UNTOUCHED: Chosen = { fresh: NONE, isGeneralMeant: false };
 
-/** The ticks of somebody stay when a sheet is changed elsewhere and the list is read again, and when they come back from Settings. */
-export const useTicks = (list: SaveList | undefined): UsedTicks => {
+/**
+ * The ticks of somebody stay when a sheet is changed elsewhere and the list is read again, and when they come back from Settings. `at` is
+ * the step that the asana was opened from, where it stands now.
+ */
+export const useTicks = (list: SaveList | undefined, at?: DraftSource['at']): UsedTicks => {
   const { value: chosen, keep, forget } = useKept('save-to', UNTOUCHED);
   const { held, fresh, isGeneralMeant } = chosen;
-  const first = list === undefined ? new Set<string>() : firstTicks(list);
+  const first = list === undefined ? new Set<string>() : firstTicks(list, at);
   const ticks = list === undefined || held === undefined ? first : ticksAfter(held.list, list, held.ticks);
 
   const setNew = (next: NewSheet): void => {
     const isDefaultMoved = list !== undefined && !isGeneralMeant && next.isTicked !== fresh.isTicked;
-    keep({ ...chosen, fresh: next, ...(isDefaultMoved ? { held: { list, ticks: generalAfter({ list, ticks }, next) } } : {}) });
+    keep({ ...chosen, fresh: next, ...(isDefaultMoved ? { held: { list, ticks: generalAfter({ list, ticks }, next, at) } } : {}) });
   };
 
   const toggle = (key: string): void => {

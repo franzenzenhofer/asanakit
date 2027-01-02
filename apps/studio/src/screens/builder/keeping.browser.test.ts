@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  add, bareSheet, button, closePicker, field, fillDevice, firstChange, newSection, open, openChoose, openForEachTest, openOnSmallDevice, other, page, pick, said, sections, stepsAre, store,
+  add, bareSheet, button, closePicker, field, fillDevice, firstChange, newSection, open, openForEachTest, openOnSmallDevice, other, page, pick, said, sections, stepsAre, store,
   storedWith, title,
 } from '../../../tests/browser/builder-tab.js';
 import { askDatabase } from '../../../tests/browser/store-tab.js';
@@ -79,7 +79,7 @@ describe('nothing is lost', () => {
     await page.evaluate(() => { location.hash = '#/sheet/new/edit'; });
     await field('Name of this sheet').fill('A longer name than before '.repeat(40));
     await page.evaluate(() => { location.hash = '#/home'; });
-    await said('Your last changes are only on this page, not in My work. This device has no room left for Studio.');
+    await said('Your last changes are only on this page. This device has no room left for Studio.');
     await page.waitForFunction(() => location.hash === '#/sheet/new/edit');
     await button('Preview').click();
     await page.waitForTimeout(300);
@@ -154,16 +154,6 @@ describe('a sheet that is not the teacher\'s', () => {
     await page.waitForFunction(() => /^#\/sheet\/hatha-beginner-flow-[a-z2-9]{5}$/.test(location.hash));
     await page.getByRole('heading', { name: 'Hatha Beginner Flow' }).waitFor();
     expect((await store.list()).objects).toHaveLength(1);
-  });
-
-  it('says it for an asana in it too, and not after that was changed', async () => {
-    await open('#/sheet/hatha-beginner/edit');
-    await page.locator('.builder-section .object-name').first().click();
-    await button('Change this asana').click();
-    await firstChange().waitFor();
-    await openChoose();
-    await button('Mirror left and right').click();
-    await expect.poll(() => firstChange().count()).toBe(0);
   });
 });
 

@@ -1,9 +1,10 @@
 /** What the store says about an asana that can be saved: which sheets there are, and where it is already. */
 import { libraryPose, librarySheet } from '../../engine/library.js';
-import { readWork, type Work } from '../../engine/work.js';
+import { readWork, type Source, type Work } from '../../engine/work.js';
 import { copiesOf, seriesCopy } from '../../remix/copy.js';
 import { generalSheet, isGeneral } from '../../remix/general.js';
-import { ofLibrary, ofSource, saveList, type Savable, type SaveList, type Target } from '../../remix/save-list.js';
+import { ofDraft, ofLibrary, ofSource, saveList, type Savable, type SaveList, type Target } from '../../remix/save-list.js';
+import type { AsanaDraft } from '../../store/draft-record.js';
 import { StoreError, type StoreFault } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
 import type { ObjectStore } from '../../store/objects.js';
@@ -17,9 +18,26 @@ export interface Offer {
   readonly refused?: StoreFault;
 }
 
+/** The asana on the screen. */
+export interface Shown {
+  readonly id: string;
+  /** What was changed in it and is not saved. */
+  readonly draft?: AsanaDraft | undefined;
+  /** As a step shows it, which can be another version than the latest. */
+  readonly source?: Source | undefined;
+}
+
+const inStep = async (source: Source, { id, stored }: { readonly id: string; readonly stored: StoredObject | undefined }): Promise<Savable> => {
+  const { keeps, ...savable } = await ofSource(source, { origin: stored?.origin ?? 'made-here', stored });
+  // A drawing of the Library needs no place among the asanas of the teacher, an older one neither.
+  return stored === undefined && libraryPose(id) !== undefined ? savable : { ...savable, ...(keeps === undefined ? {} : { keeps }) };
+};
+
 /** An own asana goes before one of the Library, as on its page. */
-const savableOf = async (objects: readonly StoredObject[], id: string): Promise<Savable> => {
+const savableOf = async (objects: readonly StoredObject[], { id, draft, source }: Shown): Promise<Savable> => {
   const stored = objects.find((object) => object.kind === 'pose' && object.id === id);
+  if (draft !== undefined) return ofDraft(draft, stored);
+  if (source !== undefined) return inStep(source, { id, stored });
   if (stored !== undefined) return ofSource(stored, { origin: stored.origin, stored });
   const bundled = libraryPose(id);
   if (bundled === undefined) throw new StoreError({ code: 'gone', object: { kind: 'pose', id } });
@@ -59,30 +77,28 @@ const copyMaker = (series: string | undefined): ((objects: readonly StoredObject
 };
 
 interface Wanted {
-  readonly id: string;
+  readonly shown: Shown;
   readonly copyFor: ReturnType<typeof copyMaker>;
 }
 
 /** General first, then a copy of the series, then the own sheets, the one that was opened last before the others. */
-const loadOffer = async (store: ObjectStore, { id, copyFor }: Wanted): Promise<Offer> => {
+const loadOffer = async (store: ObjectStore, { shown, copyFor }: Wanted): Promise<Offer> => {
   const [{ objects }, times] = await Promise.all([store.list(), openedTimes()]);
   const own = objects.filter(({ kind, origin }) => kind === 'sheet' && origin === 'made-here');
   const { general, ...refused } = await generalOf(own);
   const others = lastOpenedFirst(own.filter((sheet) => !isGeneral(sheet)), times);
-  return { list: await saveList(await savableOf(objects, id), [...general, ...await copyFor(objects), ...others]), ...refused };
+  return { list: await saveList(await savableOf(objects, shown), [...general, ...await copyFor(objects), ...others]), ...refused };
 };
 
-let last: { readonly name: string; readonly load: Load } | undefined;
+let last: { readonly name: string; readonly copyFor: ReturnType<typeof copyMaker> } | undefined;
 
 /**
- * What can be ticked for the asana with this id. `series` is the sheet that it was opened from. Whoever comes back to the page gets the
- * same one again, and with it the copy that they may have ticked.
+ * What can be ticked for the asana on the screen. `series` is the sheet that it was opened from. Whoever comes back to the page is
+ * offered the same copy of it again, which they may have ticked.
  */
-export const offerLoader = (id: string, series = ''): Load => {
-  const name = `${series}/${id}`;
-  if (last?.name === name) return last.load;
-  const copyFor = copyMaker(series === '' ? undefined : series);
-  const load: Load = async (store) => loadOffer(store, { id, copyFor });
-  last = { name, load };
-  return load;
+export const offerLoader = (shown: Shown, series = ''): Load => {
+  const name = `${series}/${shown.id}`;
+  if (last?.name !== name) last = { name, copyFor: copyMaker(series === '' ? undefined : series) };
+  const { copyFor } = last;
+  return async (store) => loadOffer(store, { shown, copyFor });
 };

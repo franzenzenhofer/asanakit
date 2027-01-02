@@ -42,6 +42,9 @@ export const asOwnVersion = async (start: Work<'pose'>, now: Work<'pose'>): Prom
 
 const YOUR_COPY = 'Your copy of ';
 
+/** The name of a sheet in the middle of a sentence. A name that the teacher gave stays as it is written. */
+export const nameInSentence = (name: string): string => (name.startsWith(YOUR_COPY) ? `y${name.slice(1)}` : name);
+
 /** The first name that none of these has: "Your copy of Sun Salutation A", and "Your copy of Sun Salutation A 2" beside it. */
 const freeName = (name: string, taken: readonly string[]): string => {
   const names = new Set(taken);

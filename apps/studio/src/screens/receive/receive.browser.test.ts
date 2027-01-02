@@ -140,15 +140,14 @@ describe('a link', () => {
     await firstChange().waitFor();
   });
 
-  it('to an asana shows it large, and the first change makes a variation of it', async () => {
+  it('to an asana shows it large, and a change of it that is saved is a variation', async () => {
     await openLink(await ownVariation());
     await heading('Low mountain').waitFor();
     await page.locator('.figure-stage svg').first().waitFor();
     expect(await page.locator('[lang="sa-Latn"]').textContent()).toBe('Tāḍāsana');
     await button('Edit').click();
-    await heading('Low mountain, variation').waitFor();
-    await firstChange().waitFor();
-    await button('Done').click();
+    await heading('Edit Low mountain').waitFor();
+    await button('Back').click();
     await button('Keep').click();
     await said('This asana is in My work.');
     await button('Open it').click();
@@ -156,12 +155,12 @@ describe('a link', () => {
     await page.getByRole('radiogroup', { name: 'Seen from' }).waitFor();
     await page.goBack();
     await button('Edit').click();
-    await page.getByRole('tab', { name: 'Details' }).click();
-    await page.getByLabel('Name of this asana').fill('Mine');
-    await expect.poll(async () => (await store.list()).objects.map(({ name, origin }) => [name, origin]).toSorted())
+    await page.getByLabel('Name', { exact: true }).fill('Mine');
+    await button('Save').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(async () => (await store.list()).objects.filter(({ kind }) => kind === 'pose').map(({ name, origin }) => [name, origin]).toSorted())
       .toEqual([['Low mountain', 'received'], ['Mine', 'made-here']]);
-    await button('Done').click();
-    await page.waitForURL(/#\/asana\/low-mountain-variation-[a-z2-9]{5}$/);
+    await page.waitForURL(/#\/asana\/low-mountain-[a-z2-9]{5}$/);
   });
 
   it('to an asana of the Library says so, and opens it there', async () => {

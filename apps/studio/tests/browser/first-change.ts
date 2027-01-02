@@ -19,24 +19,38 @@ interface Tab {
   readonly store: ObjectStore;
 }
 
-/**
- * A copy of what is at this address that says the same: the first change makes it, and Undo takes only that change back. The answer is
- * what is stored.
- */
+const nameIn = (page: Page, label: string): Locator => page.getByLabel(label, { exact: true });
+
+/** Of an asana: what is changed is a variation with the Save. */
+const variationOn = async (page: Page): Promise<string> => {
+  const name = nameIn(page, 'Name');
+  const wanted = `${await name.inputValue()} 2`;
+  await name.fill(wanted);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
+  return wanted;
+};
+
+/** Of a sheet: the first change makes the copy, and Undo takes only that change back. */
+const sheetCopyOn = async (page: Page, isThere: (name: string) => Promise<void>): Promise<string> => {
+  await firstChangeOn(page).waitFor();
+  await page.getByRole('button', { name: 'Rename', exact: true }).click();
+  const name = nameIn(page, 'Name of this sheet');
+  const first = await name.inputValue();
+  await name.fill(`${first} 2`);
+  await isThere(`${first} 2`);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  return first;
+};
+
+/** What Edit makes of what is at this address, as it is stored. An asana has " 2" at the end of its name, a sheet says the same as its original. */
 export const copyOn = async ({ page, store }: Tab, address: string): Promise<StoredObject> => {
   const known = new Set((await store.refs()).map(({ id }) => id));
   const copyNamed = async (wanted: string): Promise<StoredObject | undefined> => (await store.list()).objects.find(({ id, name }) => !known.has(id) && name === wanted);
-  const press = (name: string): Promise<void> => page.getByRole('button', { name, exact: true }).click();
-  const isAsana = address.startsWith('#/asana/');
+  const isThere = async (name: string): Promise<void> => expect.poll(() => copyNamed(name)).toBeDefined();
   await page.goto(`${secureStudio()}/${address}`);
-  await press('Edit');
-  await firstChangeOn(page).waitFor();
-  await (isAsana ? page.getByRole('tab', { name: 'Details' }).click() : press('Rename'));
-  const name = page.getByLabel(`Name of this ${isAsana ? 'asana' : 'sheet'}`, { exact: true });
-  const first = await name.inputValue();
-  await name.fill(`${first} 2`);
-  await expect.poll(() => copyNamed(`${first} 2`)).toBeDefined();
-  await press('Undo');
-  await expect.poll(() => copyNamed(first)).toBeDefined();
-  return await copyNamed(first) as StoredObject;
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  const name = await (address.startsWith('#/asana/') ? variationOn(page) : sheetCopyOn(page, isThere));
+  await isThere(name);
+  return await copyNamed(name) as StoredObject;
 };

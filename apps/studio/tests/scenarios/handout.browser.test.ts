@@ -19,11 +19,11 @@ const makeStance = async (teacher: Teacher, name: string, by: number): Promise<v
   await teacher.pullDot('footR', { x: by, y: 0 });
   await expect.poll(async () => (await teacher.find('button', 'Undo')).getAttribute('aria-disabled')).not.toBe('true');
   await teacher.picture(`pull-${name.replace(' ', '-')}`);
-  await teacher.press('Details', 'tab');
-  await teacher.write('Name of this asana', name);
+  await teacher.write('Name', name);
   await teacher.picture(`name-${name.replace(' ', '-')}`);
-  await teacher.press('Done');
-  await teacher.page.getByRole('button', { name: 'Save', exact: true }).waitFor();
+  await teacher.press('Save');
+  await teacher.page.getByRole('dialog').waitFor();
+  await teacher.press('Save');
   await teacher.sees(name);
   await teacher.picture(`done-${name.replace(' ', '-')}`);
 };

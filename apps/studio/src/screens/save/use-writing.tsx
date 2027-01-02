@@ -31,6 +31,8 @@ export interface Writing {
   readonly dismiss: () => void;
   /** Takes the fault away, and leaves every other message. */
   readonly forgetFault: () => void;
+  /** Says something that was done on another page. */
+  readonly tell: (message: Message) => void;
   /** Undefined after a fault, which is the message then. */
   readonly write: <Value>(work: (store: ObjectStore) => Promise<Value>, ending: Ending<Value>) => Promise<Value | undefined>;
 }
@@ -58,6 +60,7 @@ export const useWriting = (offer: Answer<Offer> | undefined): Writing => {
     step: before !== undefined && before === offer ? 'busy' : step,
     message,
     dismiss: () => setState(READY),
+    tell: (said) => setState({ step: 'ready', message: said }),
     forgetFault: () => setState((now) => (now.message?.tone === 'error' ? READY : now)),
     write,
   };

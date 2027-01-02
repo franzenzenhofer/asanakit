@@ -7,7 +7,7 @@ openForEachTest();
 
 const FOOTER = 'Bring a blanket and a bottle of water, we begin at seven. '.repeat(20).trim();
 
-const NOT_STORED = 'Your last changes are only on this page, not in My work. This device has no room left for Studio.';
+const NOT_STORED = 'Your last changes are only on this page. This device has no room left for Studio.';
 
 const monday = async (): Promise<string> =>
   'asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections: [{ name: Practice, steps: [{ pose: tadasana }] }]\n'

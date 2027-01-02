@@ -6,7 +6,6 @@ import type { FigureView } from '../../engine/render.js';
 import type { CameraAngles } from '../../engine/viewer.js';
 import { completePose } from '../../engine/work.js';
 import { chosenStyle } from '../../store/chosen.js';
-import type { Session, SessionState } from '../../store/session.js';
 import { Figure } from '../../ui/figure.js';
 import { Segmented } from '../../ui/segmented.js';
 import { use3d, type Switch3d } from '../asana/view-3d.js';
@@ -14,11 +13,10 @@ import { WayFault, WaySwitch } from '../asana/way-switch.js';
 import { HoldButton } from './hold-button.js';
 import { Move2d, useRoomToPull } from './move-2d.js';
 import { Move3d } from './move-3d.js';
+import type { EditedAsana } from './panel.js';
 import type { Moving } from './use-moving.js';
 
-interface EditorStageProps {
-  readonly session: Session<'pose'>;
-  readonly state: SessionState<'pose'>;
+interface EditorStageProps extends EditedAsana {
   readonly moving: Moving;
 }
 

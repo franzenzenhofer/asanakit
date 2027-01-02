@@ -122,3 +122,14 @@ Made while the storage and the rules were built. Where the text above is silent 
 7. **After a fault** the button says "Try again" and does the same once more.
 8. **A way through Settings loses nothing.** The list has an address of its own, so Back leads to it again, scrolled as before. The ticks and the name of the new sheet
    are kept with that entry of the history until the list is saved or closed.
+
+## Decisions of the editor
+
+1. **After a Save the page of the saved asana is shown**, with the message and its Undo. It takes the place of the editor, so Back never leads into an editor whose draft is gone.
+   Undo makes the draft again. Where the Save had made the variation, its page would be empty then, so Undo leads back to the editor.
+2. **The editor draws an asana in the style the teacher chose**, also one of a step. The style of a sheet belongs to its pages.
+3. **Exact place first.** The draft of a step is the one with its sheet, section and step. Only when there is none, a draft of the same asana in this sheet counts, and only
+   when its own place shows something else now. So two steps with the same asana never share a draft.
+4. **A text under Precise that is half typed** is in the draft. It has to be finished or taken back before Save, which says so; leaving asks nothing.
+5. **No offer to update other sheets after a change.** The list shows every sheet that has the asana as it was, and the tick does it. "Update them" and "Swap this one in" are gone with this.
+6. **The place for "Discard changes" is there from the start**, so the figure does not move under a finger at the first change.

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { pageOf } from '../../router.js';
 import { answerFrom, type Answer } from '../../store/follow.js';
 import type { StoredObject } from '../../store/record.js';
-import type { Desk, Work } from './leaving.js';
+import { keyOf, type Desk, type Work } from './leaving.js';
 import { useAddress, type WorkRoute } from './use-address.js';
 
 /** What a page needs of a session to follow it. */
@@ -24,7 +24,7 @@ interface OpenedWork<Opened> {
 }
 
 /** What has this id, open for changes for as long as the screen is shown. */
-const useWork = <Opened extends Work>(id: string, desk: Desk<Opened>): OpenedWork<Opened> => {
+export const useWork = <Opened extends Work>(id: string, desk: Desk<Opened>): OpenedWork<Opened> => {
   const [answer, setAnswer] = useState<Answer<Opened | undefined>>();
   const [attempt, setAttempt] = useState(0);
   const work = useRef<Opened>();
@@ -38,7 +38,7 @@ const useWork = <Opened extends Work>(id: string, desk: Desk<Opened>): OpenedWor
 
   useEffect(() => {
     // Work that goes on in a copy has another id, and the address followed it.
-    if (work.current !== undefined && (ids.current.has(id) || work.current.session.state.document.id === id)) {
+    if (work.current !== undefined && (ids.current.has(id) || keyOf(work.current) === id)) {
       ids.current.add(id);
       return undefined;
     }

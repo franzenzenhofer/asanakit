@@ -21,6 +21,7 @@ const PLAIN_PAGES = {
 const OBJECT_PAGES = {
   asana: { path: 'asana/:id', title: 'Asana', place: 'asanas' },
   'asana-editor': { path: 'asana/:id/edit', title: 'Edit asana', place: 'home' },
+  'asana-editor-save': { path: 'asana/:id/edit/save', title: 'Save to', place: 'home' },
   'asana-origin': { path: 'asana/:id/origin', title: 'Origin', place: 'home' },
   /** The page Origin too, from its earlier versions on. */
   'asana-versions': { path: 'asana/:id/versions', title: 'Earlier versions', place: 'home' },
@@ -32,8 +33,9 @@ const OBJECT_PAGES = {
   sheet: { path: 'sheet/:id', title: 'Sheet', place: 'asanas' },
   'sheet-builder': { path: 'sheet/:id/edit', title: 'Edit sheet', place: 'home' },
   'sheet-add': { path: 'sheet/:id/edit/add', title: 'Add asanas', place: 'home' },
-  /** An asana that is changed inside the sheet, by the step that shows it. */
-  'sheet-asana': { path: 'sheet/:id/edit/asana/:step', title: 'Change an asana', place: 'home' },
+  /** The asana of a step, open for changes. */
+  'sheet-asana': { path: 'sheet/:id/edit/asana/:step', title: 'Edit asana', place: 'home' },
+  'sheet-asana-save': { path: 'sheet/:id/edit/asana/:step/save', title: 'Save to', place: 'home' },
   'sheet-insert': { path: 'sheet/:id/edit/insert', title: 'Insert from a sheet', place: 'home' },
   'sheet-edit-share': { path: 'sheet/:id/edit/share', title: 'Share', place: 'home' },
   'sheet-origin': { path: 'sheet/:id/origin', title: 'Origin', place: 'home' },
@@ -66,26 +68,27 @@ type ObjectPage = keyof typeof OBJECT_PAGES;
 const RECEIVE = '#/i/';
 
 /** The numbers are indexes, counted from 0. In the address both begin with 1, as on paper. */
-interface StepRoute {
-  readonly page: 'sheet-asana';
+interface StepRoute<Page extends ObjectPage> {
+  readonly page: Page;
   readonly id: string;
   readonly section: number;
   readonly step: number;
 }
 
-type WholeObjectPage = Exclude<ObjectPage, StepRoute['page']>;
+type WholeObjectPage = Exclude<ObjectPage, 'sheet-asana' | 'sheet-asana-save'>;
 
 export type KnownRoute =
   | { [P in PlainPage]: { readonly page: P } }[PlainPage]
   | WorkRoute
   | { [P in WholeObjectPage]: { readonly page: P; readonly id: string } }[WholeObjectPage]
-  | StepRoute
+  | StepRoute<'sheet-asana'>
+  | StepRoute<'sheet-asana-save'>
   | { readonly page: 'receive'; readonly data: string };
 
 export type Route = KnownRoute | { readonly page: 'unknown'; readonly address: string };
 
 const plainPages = Object.keys(PLAIN_PAGES) as PlainPage[];
-const objectPages = (Object.keys(OBJECT_PAGES) as ObjectPage[]).filter((page) => page !== 'sheet-asana');
+const objectPages = (Object.keys(OBJECT_PAGES) as ObjectPage[]).filter((page): page is WholeObjectPage => page !== 'sheet-asana' && page !== 'sheet-asana-save');
 
 /** Undefined when the text is empty or no valid percent encoding. */
 const decodeId = (text: string): string | undefined => {
@@ -104,12 +107,12 @@ const parseObjectPage = (path: string): KnownRoute | undefined => {
   return page === undefined || id === undefined ? undefined : { page, id };
 };
 
-const STEP_ADDRESS = /^sheet\/([^/]+)\/edit\/asana\/([1-9]\d*)-([1-9]\d*)$/;
+const STEP_ADDRESS = /^sheet\/([^/]+)\/edit\/asana\/([1-9]\d*)-([1-9]\d*)(\/save)?$/;
 
 const parseStepPage = (path: string): KnownRoute | undefined => {
-  const [, encoded = '', section, step] = STEP_ADDRESS.exec(path) ?? [];
+  const [, encoded = '', section, step, save] = STEP_ADDRESS.exec(path) ?? [];
   const id = decodeId(encoded);
-  return id === undefined ? undefined : { page: 'sheet-asana', id, section: Number(section) - 1, step: Number(step) - 1 };
+  return id === undefined ? undefined : { page: save === undefined ? 'sheet-asana' : 'sheet-asana-save', id, section: Number(section) - 1, step: Number(step) - 1 };
 };
 
 /** The route of an address (`location.hash`). An address no page has is a result of its own, never another page. */
@@ -129,7 +132,7 @@ export const formatRoute = (route: KnownRoute): string => {
   if (route.page === 'receive') return `${RECEIVE}${route.data}`;
   if ('id' in route) {
     const path = OBJECT_PAGES[route.page].path.replace(':id', () => encodeURIComponent(route.id));
-    return `#/${route.page === 'sheet-asana' ? path.replace(':step', `${route.section + 1}-${route.step + 1}`) : path}`;
+    return `#/${'step' in route ? path.replace(':step', `${route.section + 1}-${route.step + 1}`) : path}`;
   }
   return `#/${route.page === 'my-work' ? `${WORK_PAGE.path}/${route.tab}` : PLAIN_PAGES[route.page].path}`;
 };

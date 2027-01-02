@@ -264,15 +264,12 @@ describe('an asana of the teacher', () => {
 describe('Edit', () => {
   const command = (): Locator => page.getByRole('button', { name: 'Edit', exact: true });
 
-  it('stores nothing, and the first change makes a variation that names its exact original', async () => {
+  it('makes a variation with the Save that names its exact original, and its page comes in place of the editor', async () => {
     const copy = await copyOf(WARRIOR);
-    expect(copy).toMatchObject({ kind: 'pose', name: 'Warrior II, variation', origin: 'made-here' });
-    expect(copy.text).toBe(`asanakit: 4\nkind: pose\nid: ${copy.id}\nname: Warrior II, variation\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
-    await addressIs(`#/asana/${copy.id}/edit`);
-    await link('From Warrior II').waitFor();
-    await page.goBack();
-    await heading('Warrior II, variation');
+    expect(copy).toMatchObject({ kind: 'pose', name: 'Warrior II 2', origin: 'made-here' });
+    expect(copy.text).toBe(`asanakit: 4\nkind: pose\nid: ${copy.id}\nname: Warrior II 2\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
     await addressIs(`#/asana/${copy.id}`);
+    await link('From Warrior II').waitFor();
     await command().waitFor();
   });
 
@@ -284,7 +281,7 @@ describe('Edit', () => {
     const session = await openSessionIn(other, 'pose', one);
     await rename(session, 'Short stance');
     expect((await tell(session, 'close')).stored).toMatchObject({ id: one.id, name: 'Short stance' });
-    expect((await store.list()).objects.map(({ id, name }) => [id, name]).sort()).toEqual([[one.id, 'Short stance'], [two.id, two.name]].sort());
+    expect((await store.list()).objects.filter(({ kind }) => kind === 'pose').map(({ id, name }) => [id, name]).sort()).toEqual([[one.id, 'Short stance'], [two.id, two.name]].sort());
     await open(`#/asana/${one.id}`);
     await heading('Short stance');
   });
@@ -294,7 +291,7 @@ describe('Edit', () => {
     const received = await add(variationText('low', 'Low tree', { base: 'tree', hash: tree.hash }), 'received');
     await store.change([{ do: 'remove', was: tree }]);
     const copy = await copyOf('#/asana/low');
-    expect(copy).toMatchObject({ name: 'Low tree, variation', origin: 'made-here', base: received.base });
+    expect(copy).toMatchObject({ name: 'Low tree 2', origin: 'made-here', base: received.base });
     expect(copy.text).toContain(`extends:\n  id: tree\n  hash: ${tree.hash}\n`);
     expect(await store.read('pose', 'low')).toEqual(received);
     await drawn();

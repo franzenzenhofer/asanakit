@@ -1,6 +1,6 @@
 import type { CDPSession, Locator } from 'playwright';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { add, button, field, LAPTOP, open, openForEachTest, page, store, storedAtRest } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, LAPTOP, open, openForEachTest, page, storedAtRest, workText } from '../../../tests/browser/builder-tab.js';
 import { apart, bodyFaults, placeOf } from '../../../tests/pose-places.js';
 import { bundledText, poseOf } from '../../../tests/store-documents.js';
 import type { PartId } from '../../engine/drag.js';
@@ -49,7 +49,7 @@ const edit = async (id: string): Promise<string> => {
   return text;
 };
 
-const storedText = async (): Promise<string> => (await store.read('pose', 'own'))?.text ?? '';
+const storedText = (): Promise<string> => workText('own');
 const storedPose = async (): Promise<Asana> => poseOf(await storedText());
 
 /** How many pixels one body height has: from the hips to the higher foot, whose places in the room are known. */
@@ -263,7 +263,7 @@ describe('the dots', () => {
     const figure = page.locator('.editor-stage .figure-drawing > svg');
     const drawn = await figure.innerHTML();
     await page.getByRole('tab', { name: 'Details' }).click();
-    await field('Name of this asana').waitFor();
+    await field('Sanskrit name').waitFor();
     expect(await figure.innerHTML()).toBe(drawn);
   });
 

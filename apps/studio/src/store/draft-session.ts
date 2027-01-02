@@ -9,7 +9,6 @@ import { beginGesture, changed, endGesture, redo, startHistory, undo, type Histo
 import type { ObjectStore } from './objects.js';
 import { addOpenWork } from './open-work.js';
 import type { Edit, Session, SessionState } from './session.js';
-import type { WorkAddress } from './unfinished.js';
 
 type Asana = WorkingDocuments['pose'];
 
@@ -82,10 +81,9 @@ export class DraftSession implements Session<'pose'> {
     return this.#start.base === undefined ? [] : [this.#start.base.text];
   }
 
-  /** Where the original is: the draft is found there. */
-  get address(): WorkAddress {
-    const { id, at } = this.#source;
-    return at === undefined ? { kind: 'pose', id } : { kind: 'sheet', id: at.sheet, asana: id };
+  /** What it was made from. The draft is found by it. */
+  get source(): DraftSource {
+    return this.#source;
   }
 
   get closed(): AbortSignal {

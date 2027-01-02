@@ -1,4 +1,5 @@
 import type { RefObject } from 'preact';
+import type { AsanaPage } from './use-asana-page.js';
 import { useMemo } from 'preact/hooks';
 import type { StepPlace } from '../../engine/step-edits.js';
 import { useSteady } from '../../ui/use-steady.js';
@@ -26,13 +27,6 @@ export interface UsedList extends Pick<ReturnType<typeof useSteps>, 'said' | 'as
   readonly selection: Selection;
   readonly reorder: Reorder;
   readonly onlyHere: OnlyHere;
-}
-
-/** The way to the editor for the asana of a step, and back. */
-export interface AsanaPage {
-  /** The step whose asana was changed just now. */
-  readonly backAt: StepPlace | undefined;
-  readonly open: (place: StepPlace) => void;
 }
 
 export interface ListProps {

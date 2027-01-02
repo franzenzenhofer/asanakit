@@ -58,10 +58,10 @@ export const SAVED = 'Saved in your sheets, opens the list';
 
 export const field = (label: string): Locator => page.getByLabel(label, { exact: true });
 
-/** In the editor for an asana. Its name is on a tab of its own, and Choose is open first. */
+/** In the editor for an asana. */
 export const openDetails = async (): Promise<void> => {
   await page.getByRole('tab', { name: 'Details' }).click();
-  await field('Name of this asana').waitFor();
+  await field('Sanskrit name').waitFor();
 };
 
 /** In the editor for an asana. The parts of the body can be pulled while this tab is open. */
@@ -141,6 +141,17 @@ export const newSection = async (name: string): Promise<void> => {
   await sections().getByRole('heading', { level: 2, name, exact: true }).waitFor();
 };
 
+/** The asana with this id as it is being changed: what its draft has, or the store when there is none. */
+export const workText = async (id: string): Promise<string> =>
+  (await store.drafts()).drafts.find(({ source }) => source.id === id)?.now.text ?? (await store.read('pose', id))?.text ?? '';
+
+/** In the editor: opens the list for what was changed, and saves it as it is ticked. */
+export const saveChanges = async (): Promise<void> => {
+  await button('Save').click();
+  await page.getByRole('dialog', { name: 'Save to' }).getByRole('button', { name: 'Save' }).click();
+  await page.getByText(/^Saved/).first().waitFor();
+};
+
 /**
  * What the store has of an asana when it changes no more. A finger that rests on its way is stored there too, so the first change after
  * a pull is not always the last one.
@@ -149,7 +160,7 @@ export const storedAtRest = async (id: string, before: string): Promise<string> 
   let last = before;
   await expect.poll(async () => {
     const seen = last;
-    last = (await store.read('pose', id))?.text ?? '';
+    last = await workText(id);
     return last !== before && last === seen;
   }, { interval: 1000 }).toBe(true);
   return last;

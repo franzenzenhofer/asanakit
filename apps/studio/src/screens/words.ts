@@ -110,3 +110,6 @@ export const onlyThisPrintWords = (origin: 'library' | 'received'): string =>
 
 export const movedPrintWords = (name: string): string =>
   `This sheet was changed or deleted elsewhere meanwhile. Your choices are in a copy, '${name}'.`;
+
+/** The command in place of Edit, where a draft waits. */
+export const CONTINUE = 'Continue editing';

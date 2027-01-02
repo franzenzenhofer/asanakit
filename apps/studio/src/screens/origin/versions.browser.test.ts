@@ -107,19 +107,15 @@ describe('the earlier versions of an asana', () => {
     await expect.poll(() => rows().allTextContents()).toEqual(listed);
   });
 
-  it('are reached again after Undo and Redo in the editor', async () => {
+  it('are there after a Save in the editor, one for each Save and none for a draft', async () => {
     await add(poseText('crow', 'Crow'));
     await open('#/asana/crow/edit');
-    await page.getByRole('tab', { name: 'Details' }).click();
-    await page.getByLabel('Name of this asana', { exact: true }).fill('Raven');
-    await page.getByLabel('Name of this asana', { exact: true }).blur();
-    const isCalled = (name: string): Promise<void> => expect.poll(async () => (await store.read('pose', 'crow'))?.name).toBe(name);
-    await isCalled('Raven');
-    await button('Undo').click();
-    await isCalled('Crow');
-    await button('Redo').click();
-    await isCalled('Raven');
-    await button('Done').click();
+    await page.getByLabel('Name', { exact: true }).fill('Raven');
+    await expect.poll(async () => (await store.drafts()).drafts.length).toBe(1);
+    expect(await store.versions('pose', 'crow')).toEqual([]);
+    await button('Save').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(async () => (await store.read('pose', 'crow'))?.name).toBe('Raven');
     await link('Earlier versions').click();
     await expect.poll(() => rows().count()).toBe(1);
   });

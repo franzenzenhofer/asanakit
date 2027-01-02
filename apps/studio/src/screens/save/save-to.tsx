@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { FigureView } from '../../engine/render.js';
 import { isGeneral } from '../../remix/general.js';
 import type { SaveSheet } from '../../remix/save-list.js';
+import type { DraftSource } from '../../store/draft-record.js';
 import type { Origin } from '../../store/record.js';
 import { Button } from '../../ui/button.js';
 import { Dialog } from '../../ui/dialog.js';
@@ -22,7 +23,11 @@ interface SaveToProps {
   readonly view: FigureView;
   readonly origin: Origin | 'library';
   readonly saving: Saving;
+  /** The step of an own sheet that it was opened from. */
+  readonly at?: DraftSource['at'];
   readonly onClose: () => void;
+  /** With the id that it was saved with. */
+  readonly onSaved: (id: string) => void;
 }
 
 /** What is saved here. */
@@ -67,19 +72,33 @@ const List = ({ offer: { list: { sheets }, refused }, used, error }: ListProps):
   );
 };
 
-/** The list "Save to": a tick says that exactly this asana is in the sheet, or will be. Nothing is stored before Save. */
-export const SaveTo = ({ view, origin, saving, onClose }: SaveToProps): JSX.Element => {
-  const { offer, step, saveTicks, forgetFault } = saving;
-  const known = offer && 'value' in offer ? offer.value : undefined;
-  const used = useTicks(known?.list);
-  const { ticks, fresh: { name, isTicked } } = used;
-  const [isAsked, setAsked] = useState(false);
-  const isNameless = isTicked && name.trim() === '';
-  // It begins without the fault of a tap on the page before. Back takes it away without its Close.
+interface SaveCommandProps {
+  readonly step: Saving['step'];
+  readonly isReady: boolean;
+  readonly onClick: () => void;
+}
+
+const SaveCommand = ({ step, isReady, onClick }: SaveCommandProps): JSX.Element => (
+  <Button kind="primary" disabled={!isReady} busy={step === 'busy'} busyLabel="Saving..." onClick={onClick}>{step === 'failed' ? 'Try again' : 'Save'}</Button>
+);
+
+/** The list begins without the fault of a tap on the page before. Back takes it away without its Close. */
+const useNoOldFault = (forgetFault: () => void): void => {
   useEffect(() => {
     forgetFault();
     return forgetFault;
   }, []);
+};
+
+/** The list "Save to": a tick says that exactly this asana is in the sheet, or will be. Nothing is stored before Save. */
+export const SaveTo = ({ view, origin, saving, at, onClose, onSaved }: SaveToProps): JSX.Element => {
+  const { offer, step, saveTicks, forgetFault } = saving;
+  const known = offer && 'value' in offer ? offer.value : undefined;
+  const used = useTicks(known?.list, at);
+  const { ticks, fresh: { name, isTicked } } = used;
+  const [isAsked, setAsked] = useState(false);
+  const isNameless = isTicked && name.trim() === '';
+  useNoOldFault(forgetFault);
   const close = (): void => {
     used.forget();
     onClose();
@@ -87,11 +106,13 @@ export const SaveTo = ({ view, origin, saving, onClose }: SaveToProps): JSX.Elem
   const save = async (): Promise<void> => {
     setAsked(isNameless);
     if (known === undefined || isNameless) return;
-    if (await saveTicks({ list: known.list, ticks, ...(isTicked ? { newName: name.trim() } : {}) })) close();
+    const savedAs = await saveTicks({ list: known.list, ticks, ...(isTicked ? { newName: name.trim() } : {}) });
+    if (savedAs === undefined) return;
+    used.forget();
+    onSaved(savedAs);
   };
-  const command = <Button kind="primary" disabled={known === undefined} busy={step === 'busy'} busyLabel="Saving..." onClick={() => void save()}>{step === 'failed' ? 'Try again' : 'Save'}</Button>;
   return (
-    <Dialog title="Save to" onClose={close} commands={command}>
+    <Dialog title="Save to" onClose={close} commands={<SaveCommand step={step} isReady={known !== undefined} onClick={() => void save()} />}>
       <Asana view={view} origin={origin} />
       <MessagePlace message={troubleOf(saving)} />
       {known !== undefined && <List offer={known} used={used} error={isAsked && isNameless ? NAME_IT : undefined} />}

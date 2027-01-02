@@ -3,7 +3,7 @@ import type { PoseEntryInput, SheetSpecInput } from '@franzenzenhofer/asanakit-e
 import { olderAsana } from '../../tests/older-asana.js';
 import { asanaHash, bundledText, libraryHash, poseOf, poseText } from '../../tests/store-documents.js';
 import { libraryAsana, libraryPose } from './library.js';
-import { alsoAt, asanaSource, entryAt, isOnlyHere, sheetStyle, showAsana } from './step-asana.js';
+import { asanaSource, entryAt, isOnlyHere, showAsana } from './step-asana.js';
 import { readWork, type Source } from './work.js';
 
 const HASH = `sha256:${'a'.repeat(64)}` as const;
@@ -20,12 +20,6 @@ const sheetWith = (poses: readonly PoseEntryInput[], first: readonly string[], s
 const at = (section: number, step: number): { section: number; step: number } => ({ section, step });
 const shown = ({ sections = [] }: SheetSpecInput): string[][] => sections.map(({ steps }) => steps.map(({ pose }) => pose));
 const listed = ({ poses = [] }: SheetSpecInput): string[] => poses.map(({ id }) => id);
-
-describe('the other steps with the asana of a step', () => {
-  it('are found in every section', () => {
-    expect(alsoAt(sheetWith([pin('tree'), pin('crow')], ['tree', 'crow', 'tree'], ['tree']), at(0, 0))).toEqual([at(0, 2), at(1, 0)]);
-  });
-});
 
 describe('a changed asana', () => {
   it('is shown at the steps that are named, with all that was said about them, and the others stay', () => {
@@ -114,9 +108,4 @@ describe('an asana that lives in one sheet alone', () => {
   ])('%s', (_what, entry, expected) => {
     expect(isOnlyHere(entry, kept)).toBe(expected);
   });
-});
-
-it('a sheet that names no style is hand-drawn', () => {
-  expect(sheetStyle(sheetWith([], []))).toBe('stick');
-  expect(sheetStyle({ ...sheetWith([], []), print: { style: 'blueprint' } })).toBe('blueprint');
 });

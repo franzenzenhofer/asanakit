@@ -41,16 +41,20 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   await teacher.picture('07-swapped');
 
   await teacher.openStep(/Extended Triangle/);
-  await teacher.press('Change this asana');
-  await teacher.reads(/^Only in this sheet, at step/);
+  await teacher.press('Edit this asana');
+  await teacher.reads(/^In '.*', step/);
   await teacher.picture('08-triangle');
   await teacher.press('Choose', 'tab');
   await teacher.press(/Block/);
   await expect.poll(async () => (await teacher.find('button', /Block/)).getAttribute('aria-pressed')).toBe('true');
   await teacher.picture('09-hand-on-block');
-  await teacher.press('Done');
-  await page.getByRole('button', { name: 'Only in this sheet' }).waitFor();
-  await teacher.picture('10-only-here');
+  await teacher.press('Save');
+  await page.getByRole('dialog').getByRole('checkbox', { checked: true }).waitFor();
+  await teacher.picture('10-save-to-this-step');
+  await teacher.press('Save');
+  await teacher.reads(/^Saved to /);
+  await teacher.press('Back');
+  await page.getByRole('button', { name: 'Edit this asana' }).waitFor();
 
   await teacher.press('Preview');
   await teacher.sees('Print preview');

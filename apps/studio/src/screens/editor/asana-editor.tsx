@@ -1,18 +1,22 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useState } from 'preact/hooks';
-import type { KnownRoute } from '../../router.js';
+import { useRef, useState } from 'preact/hooks';
+import { formatRoute, pageOf } from '../../router.js';
 import { Tabs } from '../../ui/tabs.js';
 import { useWide } from '../../ui/use-wide.js';
+import { useCloseDialog } from '../use-close-dialog.js';
+import { useAddress } from '../work/use-address.js';
+import { useSession, useWork } from '../work/use-work.js';
 import { Unopened } from '../work/unopened.js';
-import { useOpenWork } from '../work/use-work.js';
-import { QuietMessages } from '../work/work-messages.js';
+import { showSaved } from '../work/way.js';
 import { BodyCheck } from './body-check.js';
-import { EditorHead, type OpenAsanaWork } from './editor-head.js';
+import { DraftMessages } from './draft-messages.js';
+import { EditorHead } from './editor-head.js';
 import { EditorStage } from './editor-stage.js';
-import { asanaDesk } from './open-work.js';
+import { draftDesk, draftKey, editorPage, type EditorRoute, type OpenDraft } from './open-draft.js';
 import type { EditedAsana } from './panel.js';
 import { FIRST_PANEL, PANELS, TABS, type PanelName } from './panels.js';
-import { UsedIn } from './used-in.js';
+import { SaveDraft } from './save-draft.js';
+import { useDraftSaving } from './use-draft-saving.js';
 import { useMoving } from './use-moving.js';
 
 interface EditorBodyProps extends EditedAsana {
@@ -20,8 +24,8 @@ interface EditorBodyProps extends EditedAsana {
   readonly children: ComponentChildren;
 }
 
-/** The figure with its dots, what there is to say, and the panel. What the body check says stands below the panel, so nothing moves when it comes or goes. Nothing else lies over the figure, and a dot that is taken opens Move. It is the same for an asana inside a sheet. */
-export const EditorBody = ({ session, state, children }: EditorBodyProps): JSX.Element => {
+/** The figure with its dots, what there is to say, and the panel. What the body check says stands below the panel, so nothing moves when it comes or goes. Nothing else lies over the figure, and a dot that is taken opens Move. */
+const EditorBody = ({ session, state, children }: EditorBodyProps): JSX.Element => {
   const [chosen, setChosen] = useState<PanelName>(FIRST_PANEL);
   const moving = useMoving(() => setChosen('move'));
   const { Content } = PANELS[chosen];
@@ -39,27 +43,73 @@ export const EditorBody = ({ session, state, children }: EditorBodyProps): JSX.E
   );
 };
 
-/** One of My work, or the copy that becomes one. */
-const OwnAsana = ({ open: { work: { session }, state } }: { readonly open: OpenAsanaWork }): JSX.Element => (
-  <EditorBody session={session} state={state}>
-    <QuietMessages session={session} state={state} />
-    {state.stored && <UsedIn id={state.stored.id} />}
-  </EditorBody>
-);
-
-interface AsanaEditorProps {
-  readonly route: Extract<KnownRoute, { readonly page: 'asana-editor' }>;
+interface OpenedProps {
+  readonly open: OpenDraft;
+  readonly state: EditedAsana['state'];
+  readonly route: EditorRoute;
+  readonly isWide: boolean;
 }
 
-/** Changes an asana of the teacher. One of the Library, or one that was received, stays as it is: the first change makes a copy. */
-export const AsanaEditor = ({ route }: AsanaEditorProps): JSX.Element => {
-  const { answer, retry, open, title } = useOpenWork(route, asanaDesk);
+/** The asana while it is changed. Only Save, here or in the list, puts it into a sheet. */
+const Opened = ({ open, state, route, isWide }: OpenedProps): JSX.Element => {
+  const { session } = open;
+  const isListOpen = route.page.endsWith('save');
+  const hasEditorBehind = useRef(!isListOpen);
+  const close = useCloseDialog({ isOpen: isListOpen, parent: editorPage(route) });
+  const saving = useDraftSaving({ open, state, route });
+  const [undoDiscard, setUndoDiscard] = useState<() => void>();
+  const discard = (): void => {
+    const undo = session.discard();
+    setUndoDiscard(() => undo);
+  };
+  if (!isListOpen) hasEditorBehind.current = true;
+  return (
+    <>
+      <EditorHead route={route} open={open} state={state} saving={saving} isWide={isWide} onDiscard={discard} />
+      <EditorBody session={session} state={state}>
+        <DraftMessages session={session} state={state} saving={saving} undoDiscard={undoDiscard} onSeen={() => setUndoDiscard(undefined)} />
+      </EditorBody>
+      {isListOpen && (
+        <SaveDraft
+          open={open} state={state} route={route} unchanged={saving.now} onClose={close}
+          onSaved={(id) => showSaved({ kind: 'pose', id }, { isOverEditor: hasEditorBehind.current })}
+        />
+      )}
+    </>
+  );
+};
+
+/** Changes an asana, whoever it is from. What is done here is a draft, which is there again whenever somebody comes back, until it is saved or discarded. */
+export const AsanaEditor = ({ route }: { readonly route: EditorRoute }): JSX.Element => {
+  const { answer, retry, holds } = useWork(draftKey(route), draftDesk);
   const isWide = useWide();
+  const open = answer && 'value' in answer ? answer.value : undefined;
+  const state = useSession<EditedAsana['state']>(open?.session);
+  useAddress(route, { name: state?.document.name, storedAs: undefined, isOpen: () => open !== undefined && holds(open) });
   return (
     <div class="editor">
-      <EditorHead title={title} open={open} id={route.id} isWide={isWide} />
-      {answer && open === undefined && <div class="editor-closed"><Unopened kind="pose" answer={answer} onRetry={retry} /></div>}
-      {open && <OwnAsana open={open} />}
+      {/* One heading from the start: the focus is on it when the asana is opened. */}
+      <h1 class="visually-hidden" tabIndex={-1}>{state === undefined ? pageOf(route).title : `Edit ${state.document.name}`}</h1>
+      {open && state && <Opened key={draftKey(route)} open={open} state={state} route={route} isWide={isWide} />}
+      {(open === undefined || state === undefined) && <EditorHead route={route} isWide={isWide} />}
+      {answer && open === undefined && <div class="editor-closed"><Closed route={route} answer={answer} onRetry={retry} /></div>}
     </div>
+  );
+};
+
+interface ClosedProps {
+  readonly route: EditorRoute;
+  readonly answer: Parameters<typeof Unopened>[0]['answer'];
+  readonly onRetry: () => void;
+}
+
+/** Why there is nothing to change. */
+const Closed = ({ route, answer, onRetry }: ClosedProps): JSX.Element => {
+  if ('fault' in answer || !('step' in route)) return <Unopened kind="pose" answer={answer} onRetry={onRetry} />;
+  return (
+    <>
+      <p>This sheet has no asana to change at this step.</p>
+      <p><a class="page-link" href={formatRoute({ page: 'sheet', id: route.id })}>Open the sheet</a></p>
+    </>
   );
 };

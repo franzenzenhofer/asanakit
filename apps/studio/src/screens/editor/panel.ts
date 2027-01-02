@@ -1,11 +1,11 @@
 import type { ComponentType } from 'preact';
-import type { Session, SessionState } from '../../store/session.js';
+import type { DraftSession, DraftState } from '../../store/draft-session.js';
 import type { Moving } from './use-moving.js';
 
 /** The asana that is open, and its state now. */
 export interface EditedAsana {
-  readonly session: Session<'pose'>;
-  readonly state: SessionState<'pose'>;
+  readonly session: DraftSession;
+  readonly state: DraftState;
 }
 
 /** What every part of the panel gets. It changes the asana through the session and through nothing else. */
