@@ -17,23 +17,80 @@ const isBeside = ([ax, ay]: Vec2, [bx, by]: Vec2, { minX, maxX, minY, maxY }: Bo
   (ax < minX - margin && bx < minX - margin) || (ax > maxX + margin && bx > maxX + margin)
   || (ay < minY - margin && by < minY - margin) || (ay > maxY + margin && by > maxY + margin);
 
-/** The share of an edge inside a convex outline that is moved outward by `margin`. */
-export const spanInside = ({ from: a, to: b }: Way, { corners, box }: Outline, margin: number): Span | null => {
+/**
+ * An outline that is asked about the edges of another one, one after the other. What it remembers changes no answer, only the time it takes:
+ * the side that had the last edge outside has most often the next one outside too, and where one edge ends inside the next one begins.
+ */
+export interface Watched {
+  readonly outline: Outline;
+  side: number;
+  inside: Vec2 | null;
+}
+
+export const watched = (outline: Outline): Watched => ({ outline, side: 0, inside: null });
+
+const WHOLE: Span = [0, 1];
+
+const hasInside = ({ corners, box }: Outline, point: Vec2): boolean => {
+  if (point[0] < box.minX || point[0] > box.maxX || point[1] < box.minY || point[1] > box.maxY) return false;
+  let p = corners[corners.length - 1] as Vec2;
+  for (const q of corners) {
+    if (inward(p, q, point) < 0) return false;
+    p = q;
+  }
+  return true;
+};
+
+/** The share of an edge inside a convex outline that is moved outward by `margin`. The walk round the outline begins at the watched side. */
+const spanFrom = ({ from: a, to: b }: Way, state: Watched, margin: number): Span | null => {
+  const { corners, box } = state.outline;
   if (isBeside(a, b, box, Math.max(margin, 0))) return null;
   let from = 0;
   let to = 1;
-  let p = corners.at(-1) as Vec2;
-  for (const q of corners) {
+  const count = corners.length;
+  let side = state.side;
+  let p = corners[side === 0 ? count - 1 : side - 1] as Vec2;
+  for (let walked = 0; walked < count; walked += 1, side = side + 1 === count ? 0 : side + 1) {
+    const q = corners[side] as Vec2;
     const least = margin === 0 ? 0 : -margin * Math.sqrt((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2);
     const atA = inward(p, q, a) - least;
     const atB = inward(p, q, b) - least;
     p = q;
-    if (atA < 0 && atB < 0) return null;
+    if (atA < 0 && atB < 0) {
+      state.side = side;
+      return null;
+    }
     if (atA < 0) from = Math.max(from, atA / (atA - atB));
     else if (atB < 0) to = Math.min(to, atA / (atA - atB));
     if (from >= to) return null;
   }
   return [from, to];
+};
+
+export const spanInside = (way: Way, outline: Outline, margin: number): Span | null => spanFrom(way, watched(outline), margin);
+
+/** The same for a watched outline that is not moved. */
+export const spanInWatched = (way: Way, state: Watched): Span | null => {
+  const isWhole = state.inside === way.from && hasInside(state.outline, way.to);
+  const span = isWhole ? WHOLE : spanFrom(way, state, 0);
+  state.inside = span !== null && span[0] === 0 && span[1] === 1 ? way.to : null;
+  return span;
+};
+
+/** The stretches of an edge that lie in any of these. One that has all of it is the whole answer, and comes first for the next edge. */
+export const spansInAny = (way: Way, all: Watched[]): readonly Span[] => {
+  const spans: Span[] = [];
+  for (let i = 0; i < all.length; i += 1) {
+    const state = all[i] as Watched;
+    const span = spanInWatched(way, state);
+    if (span === null) continue;
+    if (span[0] === 0 && span[1] === 1) {
+      [all[0], all[i]] = [state, all[0] as Watched];
+      return [span];
+    }
+    spans.push(span);
+  }
+  return joined(spans);
 };
 
 /** The stretches of `span` where something holds, with their ends found by halving. */
@@ -67,8 +124,11 @@ export const overlap = (a: Span | null, b: Span | null): Span | null => {
   return both[0] < both[1] ? both : null;
 };
 
+const NOTHING: readonly Span[] = [];
+
 /** What is left of some spans without another one. */
 export const withoutSpan = (spans: readonly Span[], [from, to]: Span): readonly Span[] => {
+  if (from <= 0 && to >= 1) return NOTHING;
   if (spans.every(([a, b]) => b <= from || a >= to)) return spans;
   const left: Span[] = [];
   for (const [a, b] of spans) {

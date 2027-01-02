@@ -84,6 +84,20 @@ export const sharedBy = (a: Outline, b: Outline): Outline | null => {
   return rest === a.corners ? a : outlineOf(rest);
 };
 
+/** Whether two convex shapes share anything. A corner of one that lies well inside the other says so without a cut. */
+export const isSharing = (a: Outline, b: Outline): boolean =>
+  !areApart(a.box, b.box) && (a.corners.some((corner) => isWellInside(b, corner)) || sharedBy(a, b) !== null);
+
+const isWellInside = ({ corners, box }: Outline, point: Vec2): boolean => {
+  if (point[0] <= box.minX || point[0] >= box.maxX || point[1] <= box.minY || point[1] >= box.maxY) return false;
+  let from = corners.at(-1) as Vec2;
+  for (const to of corners) {
+    if (inward(from, to, point) <= SAME_EDGE) return false;
+    from = to;
+  }
+  return true;
+};
+
 const boxIsIn = (inner: Bounds, outer: Bounds): boolean =>
   inner.minX >= outer.minX - SAME_EDGE && inner.maxX <= outer.maxX + SAME_EDGE && inner.minY >= outer.minY - SAME_EDGE && inner.maxY <= outer.maxY + SAME_EDGE;
 

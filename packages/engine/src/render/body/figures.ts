@@ -5,8 +5,9 @@ import { LIMB_RADII } from '../../core/body.js';
 import { dist, lerp } from '../../core/vec2.js';
 import type { RenderContext } from '../context.js';
 import { areApart, type Corners, type Outline, outlineOf, sharedBy } from './convex.js';
+import { hullAt } from './hull.js';
 import { limbTaper, reversed } from './limbs.js';
-import { type Body, bodyOf, discOf, hullAt, type OutlinesAt, type PartId } from './parts.js';
+import { type Body, bodyOf, discOf, type OutlinesAt, type PartId } from './parts.js';
 import type { IsOver, Pile } from './pile.js';
 import { type Cover, type Island, remainderOf, wholeIslands } from './remainder.js';
 import { beyondCap, coveringBeyondCap, isCut } from './root-cut.js';
@@ -140,7 +141,7 @@ const overTrunk = (figure: Figure, close: readonly OutlinesAt[], isOver: IsOver,
 
 const toneOf = (part: PartId, { style }: RenderContext): string => (part.endsWith('L') ? style.figure.strokeLeft : style.figure.stroke);
 
-export const figuresOf = ({ parts, isOver }: Pile, ctx: RenderContext): Figure[] => {
+const figuresIn = ({ parts, isOver }: Pile, ctx: RenderContext): Figure[] => {
   const gap = ctx.style.figure.occlusionGap * ctx.proj.s;
   return parts.map((part, place) => {
     const body = bodyOf(part, ctx);
@@ -153,6 +154,17 @@ export const figuresOf = ({ parts, isOver }: Pile, ctx: RenderContext): Figure[]
     const close = (body.pieces.length > 0 ? body.pieces.map(({ at }) => at) : body.cover).map(apart);
     return overTrunk(withCovers(figure, { clear: body.cover.map(apart), close }), close, isOver, ctx);
   });
+};
+
+/** A pile belongs to one picture, and the gaps in the body and the shade of the head are both told from its figures. */
+const knownFigures = new WeakMap<Pile, readonly Figure[]>();
+
+export const figuresOf = (pile: Pile, ctx: RenderContext): readonly Figure[] => {
+  const known = knownFigures.get(pile);
+  if (known !== undefined) return known;
+  const figures = figuresIn(pile, ctx);
+  knownFigures.set(pile, figures);
+  return figures;
 };
 
 /** What is drawn of a part in these places when only some of the others are in front of it. */

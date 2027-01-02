@@ -6,10 +6,11 @@
  * the limb were not there.
  */
 import { dist, lerp, type Vec2 } from '../../core/vec2.js';
-import { type Corners, type Outline, outlineOf } from './convex.js';
-import { discOf, hullAt, type OutlinesAt } from './parts.js';
+import { areApart, type Corners, type Outline, outlineOf } from './convex.js';
+import { hullAt } from './hull.js';
+import { discOf, type OutlinesAt } from './parts.js';
 import { type Island, overlap as meet } from './remainder.js';
-import { joined, overlap, type Span, spanInside, withoutSpan } from './spans.js';
+import { joined, overlap, type Span, spansInAny, watched, withoutSpan } from './spans.js';
 
 /** One convex shape round all that lies in an outline, and as far beyond it as `room`. */
 export const shapeAround = ({ corners }: Outline, room: number): OutlinesAt =>
@@ -19,9 +20,12 @@ type Edge = readonly [Vec2, Vec2];
 
 const edgesOf = (corners: Corners): Edge[] => corners.map((from, i) => [from, corners[(i + 1) % corners.length] as Vec2]);
 
-/** The shares of an edge that lie in a part. */
-const insideOf = ([from, to]: Edge, part: readonly Outline[]): readonly Span[] =>
-  joined(part.map((piece) => spanInside({ from, to }, piece, 0)).filter((span) => span !== null));
+/** The shares of each of these edges that lie in a part. */
+const insidesOf = (edges: readonly Edge[], part: readonly Outline[]): (readonly Span[])[] => {
+  const { box } = outlineOf(edges.map(([from]) => from));
+  const pieces = part.filter((piece) => !areApart(piece.box, box)).map(watched);
+  return edges.map(([from, to]) => spansInAny({ from, to }, pieces));
+};
 
 /** Three sizes of one shape, corner by corner: one inside of it, its own, and one that has room for a gap and something beside it. */
 export type Sizes = readonly [inner: Corners, own: Corners, outer: Corners];
@@ -44,8 +48,9 @@ export const rimsBeside = ([inner, own, outer]: Sizes, part: readonly Outline[],
   const ends = outsides.reduce<number[]>((all, [from, to]) => [...all, (all.at(-1) as number) + dist(from, to)], [0]);
   const wayOf = (i: number): Span => [ends[i] as number, ends[i + 1] as number];
   const along = (i: number, share: number): number => lerp([wayOf(i)[0], 0], [wayOf(i)[1], 0], share)[0];
-  const narrow = edges.flatMap((edge, i) =>
-    insideOf(outsides[i] as Edge, part).reduce(withoutSpan, insideOf(edge, part)).map(([a, b]): Span => [along(i, a), along(i, b)]));
+  const [near, far] = [insidesOf(edges, part), insidesOf(outsides, part)];
+  const narrow = near.flatMap((spans, i) =>
+    (far[i] as readonly Span[]).reduce(withoutSpan, spans).map(([a, b]): Span => [along(i, a), along(i, b)]));
   const rims = joined(joined(narrow).map(([a, b]): Span => [a - more, b + more])).filter(([a, b]) => b - a >= least + 2 * more);
   return outsides.flatMap(([from, to], i) => rims.flatMap((rim) => {
     const [way, [a, b]] = [wayOf(i), insides[i] as Edge];

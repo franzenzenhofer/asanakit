@@ -52,8 +52,13 @@ const pointOf = ({ oval: { centre, halfAxes }, direction, reach }: Touch, margin
   const size = reach - dot(centre, direction);
   // A flat oval seen from its edge, or one without any size, does not reach out of its centre.
   if (size === 0) return add(centre, scale(direction, margin));
-  const onOval = halfAxes.reduce((point, half) => add(point, scale(half, dot(half, direction) / size)), centre);
-  return add(onOval, scale(direction, margin));
+  let [x, y] = centre;
+  for (const half of halfAxes) {
+    const share = dot(half, direction) / size;
+    x += half[0] * share;
+    y += half[1] * share;
+  }
+  return [x + direction[0] * margin, y + direction[1] * margin];
 };
 
 /** Two directions with a smaller sine between them are one direction. */
@@ -126,9 +131,15 @@ const CORNER_DIRECTIONS: readonly Vec2[] = Array.from({ length: CORNERS }, (_, i
 
 /**
  * The same outline as `hullPath`, as corners clockwise in the picture: one for each margin, by which it is moved outward, or
- * inward if it is negative. All of them come from one walk.
+ * inward if it is negative. All of them come from one walk, also those that are asked for later.
  */
-export const hullOutlines = (ovals: readonly Oval[], margins: readonly number[]): Vec2[][] => {
-  const touches = CORNER_DIRECTIONS.map((direction) => farthest(ovals, direction));
-  return margins.map((margin) => touches.map((touch) => pointOf(touch, margin)));
+export const hullAt = (ovals: readonly Oval[]): ((margins: readonly number[]) => Vec2[][]) => {
+  let touches: readonly Touch[] | null = null;
+  return (margins) => {
+    const walked = (touches ??= CORNER_DIRECTIONS.map((direction) => farthest(ovals, direction)));
+    return margins.map((margin) => walked.map((touch) => pointOf(touch, margin)));
+  };
 };
+
+/** The same for shapes that are asked for once. */
+export const hullOutlines = (ovals: readonly Oval[], margins: readonly number[]): Vec2[][] => hullAt(ovals)(margins);

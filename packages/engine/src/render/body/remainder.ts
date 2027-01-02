@@ -9,7 +9,7 @@
  * Both sizes have the same corners, one for each direction. So the band between them is a row of small four-sided strips.
  */
 import { add, dist, fromPolar, lerp, scale, type Vec2 } from '../../core/vec2.js';
-import { areApart, type Corners, isIn, type Outline, outlineOf, sharedBy } from './convex.js';
+import { areApart, type Corners, isIn, isSharing, type Outline, outlineOf, sharedBy } from './convex.js';
 import { type Contour, contoursOf, type HoleSide } from './region.js';
 
 export interface Cover {
@@ -95,12 +95,21 @@ const islandsIn = (contours: readonly Contour[], covers: readonly Cover[], piece
   });
 };
 
+/** The trunk has more pieces than all other parts together, and it is asked for beside each of its limbs. */
+const knownWholes = new WeakMap<readonly Outline[], Island[]>();
+
 /** The islands of a part that nothing hides: most are one. */
-export const wholeIslands = (pieces: readonly Outline[]): Island[] => islandsIn(contoursOf(pieces, []), [], pieces);
+export const wholeIslands = (pieces: readonly Outline[]): readonly Island[] => {
+  const known = knownWholes.get(pieces);
+  if (known !== undefined) return known;
+  const islands = islandsIn(contoursOf(pieces, []), [], pieces);
+  knownWholes.set(pieces, islands);
+  return islands;
+};
 
 /** What the covers leave of a part, given as convex pieces, or null if none of them hides any of it. */
 export const remainderOf = (pieces: readonly Outline[], covers: readonly Cover[]): Island[] | null => {
-  const hiding = covers.filter((cover) => pieces.some((piece) => sharedBy(piece, cover.hiding) !== null));
+  const hiding = covers.filter((cover) => pieces.some((piece) => isSharing(piece, cover.hiding)));
   if (hiding.length === 0) return null;
   if (pieces.every((piece) => hiding.some(({ wide }) => isIn(piece, wide)))) return [];
   return islandsIn(contoursOf(pieces, hiding.map(({ wide }) => wide)), hiding, pieces);

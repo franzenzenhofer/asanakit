@@ -16,8 +16,8 @@ interface Surroundings {
   readonly trunk: Figure;
   /** What lies over the limb. */
   readonly fronts: readonly Figure[];
-  /** What is drawn of the trunk and of the limb. */
-  readonly beside: readonly Island[];
+  /** What is drawn of the trunk and of the limb. Only a crumb has to ask. */
+  readonly beside: () => readonly Island[];
   readonly isOver: IsOver;
 }
 
@@ -30,7 +30,7 @@ export const rootCap = (part: PartId, { trunk, fronts, beside, isOver }: Surroun
   if (cap === null) return null;
   const piece: Figure = { ...trunk, outlines: [cap], pieces: [{ at: () => [cap.corners], isNeck: false }] };
   const islands = islandsOf(piece, fronts, ctx) ?? wholeIslands([cap]);
-  const isCrumb = (island: Island): boolean => isSmall([island], statureOf(ctx)) && !beside.some(({ shore }) => overlap(island.shore, shore));
+  const isCrumb = (island: Island): boolean => isSmall([island], statureOf(ctx)) && !beside().some(({ shore }) => overlap(island.shore, shore));
   return pathOf(islands.filter((island) => !isCrumb(island)).flatMap(({ outlines }) => outlines));
 };
 

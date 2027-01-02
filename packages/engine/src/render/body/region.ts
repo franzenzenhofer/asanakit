@@ -11,7 +11,7 @@
  */
 import { lerp, type Vec2 } from '../../core/vec2.js';
 import { areApart, type Corners, type Outline } from './convex.js';
-import { joined, type Span, spanInside, withoutSpan } from './spans.js';
+import { type Span, spanInWatched, spansInAny, type Watched, watched, withoutSpan } from './spans.js';
 
 /** An edge of a hole that is a border of the region. */
 export interface HoleSide {
@@ -53,25 +53,27 @@ const bordersOn = ({ corners }: Outline, spansOf: (a: Vec2, b: Vec2) => readonly
 
 const WHOLE: readonly Span[] = [[0, 1]];
 
-const without = (spans: readonly Span[], a: Vec2, b: Vec2, others: readonly Outline[]): readonly Span[] => {
+/** What the others leave of an edge. The one that hides the last of it comes first for the next edge, which most often lies in it too. */
+const without = (spans: readonly Span[], a: Vec2, b: Vec2, others: Watched[]): readonly Span[] => {
   let left = spans;
-  for (const other of others) {
-    if (left.length === 0) return left;
-    const inside = spanInside({ from: a, to: b }, other, 0);
-    if (inside !== null) left = withoutSpan(left, inside);
+  for (let i = 0; i < others.length && left.length > 0; i += 1) {
+    const other = others[i] as Watched;
+    const inside = spanInWatched({ from: a, to: b }, other);
+    if (inside === null) continue;
+    left = withoutSpan(left, inside);
+    if (left.length === 0 && i > 0) [others[0], others[i]] = [other, others[0] as Watched];
   }
   return left;
 };
 
 const bordersOf = (pieces: readonly Outline[], holes: readonly Outline[]): Border[] => [
   ...pieces.flatMap((piece) => {
-    const others = near([...pieces.filter((other) => other !== piece).reverse(), ...holes], piece);
+    const others = near([...pieces.filter((other) => other !== piece).reverse(), ...holes], piece).map(watched);
     return bordersOn(piece, (a, b) => without(WHOLE, a, b, others));
   }),
   ...holes.flatMap((hole, i) => {
-    const [within, others] = [near(pieces, hole), near(holes.filter((other) => other !== hole), hole)];
-    const inPieces = (a: Vec2, b: Vec2): readonly Span[] => joined(within.map((piece) => spanInside({ from: a, to: b }, piece, 0)).filter((span) => span !== null));
-    return within.length === 0 ? [] : bordersOn(hole, (a, b) => without(inPieces(a, b), a, b, others), i);
+    const [within, others] = [near(pieces, hole).map(watched), near(holes.filter((other) => other !== hole), hole).map(watched)];
+    return within.length === 0 ? [] : bordersOn(hole, (a, b) => without(spansInAny({ from: a, to: b }, within), a, b, others), i);
   }),
 ];
 

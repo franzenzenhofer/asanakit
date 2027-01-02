@@ -130,7 +130,7 @@ const capsOf = ({ figures, isOver }: Stack, left: Remains, known: Known, ctx: Re
   return trunk === undefined ? new Map() : new Map(drawn.flatMap(({ part }) => {
     const fronts = drawn.filter((front) => front !== trunk && isOver(front.part, part))
       .flatMap((front) => (scrapsOf(front, left, known).length > 0 ? whereDrawn(front, trunk, left.get(front.part) ?? []) : [front]));
-    const beside = [trunk, ...figures.filter((figure) => figure.part === part)].flatMap((figure) => left.get(figure.part) ?? wholeIslands(figure.outlines));
+    const beside = (): Island[] => [trunk, ...figures.filter((figure) => figure.part === part)].flatMap((figure) => left.get(figure.part) ?? wholeIslands(figure.outlines));
     const cap = rootCap(part, { trunk, fronts, beside, isOver }, ctx);
     return cap === null ? [] : [[part, cap] as const];
   }));

@@ -6,9 +6,9 @@ import { headOutline, headShape } from '../head-shape.js';
 import type { Corners, Outline } from './convex.js';
 import { outlineOf } from './convex.js';
 import { handOrFootPieces, isHandOrFoot } from './hands-feet.js';
-import { hullOutlines, type Oval } from './hull.js';
+import { hullAt, type Oval } from './hull.js';
 import { archOf, limbTaper } from './limbs.js';
-import { type Disc, type Taper, taperOutline } from './taper.js';
+import { type Disc, taperAt } from './taper.js';
 import { trunkBody } from './trunk.js';
 
 /** What is drawn in one go: a segment of an arm or a leg, a hand or a foot, the head or the trunk. */
@@ -18,8 +18,6 @@ export const discOf = ({ centre, radius }: Disc): Oval => ({ centre, halfAxes: [
 
 /** The outlines of one convex piece, one for each margin. */
 export type OutlinesAt = (margins: readonly number[]) => Corners[];
-
-export const hullAt = (ovals: readonly Oval[]): OutlinesAt => (margins) => hullOutlines(ovals, margins);
 
 const headAt = (ctx: RenderContext): OutlinesAt => {
   const { centre, across, down } = headOutline(headShape(ctx));
@@ -34,8 +32,6 @@ const cornersAt = (corners: Corners): OutlinesAt => {
     return lerp(middle, corner, away === 0 ? 1 : Math.max(1 + margin / away, 0.5));
   }));
 };
-
-const taperAt = (taper: Taper): OutlinesAt => (margins) => margins.map((margin) => taperOutline(taper, margin));
 
 interface OwnPiece {
   readonly at: OutlinesAt;

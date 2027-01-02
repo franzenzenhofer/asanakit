@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Vec2 } from '../../core/vec2.js';
-import { areApart, type Corners, isIn, outlineOf, sharedBy } from './convex.js';
+import { areApart, type Corners, isIn, isSharing, outlineOf, sharedBy } from './convex.js';
 import { hullOutlines } from './hull.js';
 
 const square = (x: number, y: number, size: number): Corners => [[x, y], [x + size, y], [x + size, y + size], [x, y + size]];
@@ -20,6 +20,13 @@ describe('two convex shapes', () => {
     expect(sharedBy(WHOLE, outlineOf(square(90, 90, 40)))?.box).toEqual({ minX: 90, maxX: 100, minY: 90, maxY: 100 });
     expect(sharedBy(WHOLE, outlineOf(square(0, 0, 200)))).toBe(WHOLE);
     expect(sharedBy(WHOLE, outlineOf(square(110, 20, 5)))).toBeNull();
+  });
+
+  test('whether they share anything is told without the cut as with it', () => {
+    for (const other of [square(90, 90, 40), square(0, 0, 200), square(110, 20, 5), square(100, 20, 5), square(50, 50, 5), disc(110, 110, 12), disc(110, 110, 16)].map(outlineOf)) {
+      expect(isSharing(WHOLE, other)).toBe(sharedBy(WHOLE, other) !== null);
+      expect(isSharing(other, WHOLE)).toBe(sharedBy(other, WHOLE) !== null);
+    }
   });
 
   test('those that only touch are apart', () => {
