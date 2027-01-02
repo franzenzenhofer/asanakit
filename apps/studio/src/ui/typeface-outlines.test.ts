@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NOTICE, OUTLINE_HEIGHT, RETRY, type Outline } from './typeface-outlines.js';
 
-const DESIGN = readFileSync(new URL('../../../../docs/design/README.md', import.meta.url), 'utf8');
+const DESIGN = readFileSync(new URL('../../../../docs/design/look.md', import.meta.url), 'utf8');
 
 const sentenceOf = (outlines: readonly Outline[]): string => outlines.map(({ word }) => word).join(' ');
 

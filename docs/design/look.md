@@ -122,6 +122,8 @@ Spacing only from 26 up and in the wordmark. Words on controls are ink, never so
 
 **At twice the text size.** All text doubles except the wordmark, the keyboard, and the words under round buttons: in the dock, the tab bar and the foot of a bottom sheet they grow to 26 at most, with at least 16 between two of them. Heights become least heights. What stood side by side and does not fit goes one under the other: the rows of a step, label and stepper, the two or three parts of a segmented row, the two columns of tiles. The figures keep their size.
 
+When the files of the two typefaces do not load, show “Studio could not load its typeface.” and Retry. The words are drawn as outlines, so that they do not need what is missing.
+
 ## Colours, one meaning each
 
 | Name | Hex | The one meaning | On paper |

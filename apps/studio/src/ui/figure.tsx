@@ -11,7 +11,7 @@ export const SheetStyle = createContext<StyleId | undefined>(undefined);
 
 interface FigureProps extends Company<FigureView> {
   readonly view: FigureView;
-  /** `step` on the ground of a sheet that is read, `card` in the row of figures on the card of a sheet, `row` beside the name of an asana on its card, `thumb` in a row, `sample` in the row of a step and in a chooser, `tile` in the index, `stage` for the one figure a screen is about. */
+  /** `step` on the ground of a sheet that is read, `card` in the row of figures on the card of a sheet, `row` beside the name of an asana on its card, `thumb` in a row, `sample` in the row of a step and in a chooser, `tile` among the asanas, `stage` for the one figure a screen is about. */
   readonly place: 'step' | 'card' | 'row' | 'thumb' | 'sample' | 'tile' | 'stage';
   /** What stands beside the figure, or what a sheet says about it. Without it the figure says its name itself. */
   readonly caption?: FigureCaption;
@@ -20,7 +20,7 @@ interface FigureProps extends Company<FigureView> {
 }
 
 /** What a picture depends on, for the views it is compared with: they are new objects at every call. */
-const looksOf = ({ beside = [], inTurnWith, room, fills = false }: Company<FigureView>): string =>
+const looksOf = ({ beside = [], inTurnWith, room, fills }: Company<FigureView>): string =>
   JSON.stringify(room ?? [fills, ...[beside, inTurnWith === undefined ? [] : [inTurnWith]].map((views) => views.map(({ pose, hash, camera, style, side, ground }) => [hash ?? pose, camera, style, side, ground]))]);
 
 /** Undefined when nobody knows in which style. */

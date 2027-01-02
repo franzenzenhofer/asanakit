@@ -17,6 +17,8 @@
   --well: #efedea;
   /* Word and glyph of what cannot act yet. */
   --off: #6b6764;
+  /* A figure that waits where something of the teacher will stand. */
+  --resting: 0.45;
   /* The one thing to do now, "Yours", Saved and the logo. Nothing else is red. */
   --red: #c4261a;
   --red-down: #98190f;
@@ -131,6 +133,7 @@
   --figure-air: 8px;
   --sample: 96px;
   --tile: 168px;
+  --tile-figure: 128px;
   --tile-wide: 216px;
   --step: 320px;
   --stage: 256px;

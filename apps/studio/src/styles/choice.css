@@ -197,3 +197,45 @@
 [role='tabpanel'] {
   padding-top: var(--s4);
 }
+
+/* Chips: words in a row that is wider than the window, from edge to edge, so that one that is cut shows that there are more. */
+.chips {
+  position: relative;
+  display: flex;
+  gap: var(--s2);
+  margin-inline: calc(var(--side) * -1);
+  padding: calc(var(--stroke) + var(--gap)) var(--side);
+  overflow-x: auto;
+  isolation: isolate;
+  scrollbar-width: none;
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  padding-inline: var(--s4);
+  border: var(--outline);
+  border-radius: var(--corner);
+  background: var(--card);
+  color: var(--ink);
+  font: var(--label);
+  white-space: nowrap;
+}
+
+.chip:active {
+  background: var(--well);
+}
+
+.chip:has(:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--card);
+}
+
+.chip:has(:focus-visible) {
+  outline: var(--focus);
+  outline-offset: var(--gap);
+}

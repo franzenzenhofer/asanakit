@@ -23,17 +23,22 @@ const listed = (object: StoredObject): readonly OwnAsana[] => {
   return work.pose === undefined ? [] : [{ ...work, pose: work.pose }];
 };
 
-/** What was there when the screen was left, so that whoever comes back sees the same index at once. */
-let last: OwnAsanas = { asanas: [], damaged: 0 };
+/** What was there when the screen was left, so that whoever comes back sees the same asanas at once. */
+let last: OwnAsanas | undefined;
+
+const NONE: OwnAsanas = { asanas: [], damaged: 0 };
 
 const readOwnAsanas = async (store: ObjectStore): Promise<OwnAsanas> => {
   const { objects, unreadable } = await store.list();
   const asanas = await inPortions(objects.filter(({ kind }) => kind === 'pose'), listed);
-  last = { asanas: asanas.flat(), damaged: unreadable.filter(({ kind }) => kind === 'pose').length };
-  return last;
+  const own = { asanas: asanas.flat(), damaged: unreadable.filter(({ kind }) => kind === 'pose').length };
+  last = own;
+  return own;
 };
 
 interface Own extends OwnAsanas {
+  /** The store has answered, now or when the page was open before. */
+  readonly isKnown: boolean;
   /** The store did not answer, so the own asanas are not searched. */
   readonly isClosed: boolean;
   readonly retry: () => void;
@@ -42,7 +47,7 @@ interface Own extends OwnAsanas {
 export const useOwnAsanas = (): Own => {
   const { answer, retry } = useStored(readOwnAsanas);
   const own = answer !== undefined && 'value' in answer ? answer.value : last;
-  return { ...own, isClosed: answer !== undefined && 'fault' in answer, retry };
+  return { ...(own ?? NONE), isKnown: own !== undefined, isClosed: answer !== undefined && 'fault' in answer, retry };
 };
 
 /** For the search of variations among them. */

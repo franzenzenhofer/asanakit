@@ -32,9 +32,9 @@ it.each(SIZES)('from My work to the list "Save to", at $width', async (size) => 
 
   await open('#/asanas');
   await page.getByRole('searchbox').fill('stance');
-  await expect.poll(() => markAt('.index-card', 'Short stance')).toEqual(['Yours']);
+  await expect.poll(() => markAt('.asana-row', 'Short stance')).toEqual(['Yours']);
   await page.getByRole('searchbox').fill('tree pose');
-  await expect.poll(() => markAt('.index-card', 'Tree Pose')).toEqual([]);
+  await expect.poll(() => markAt('.asana-row', 'Tree Pose')).toEqual([]);
 
   await open('#/sheet/flow');
   expect(await markAt('.page-head', 'Tuesday beginners')).toEqual(['Your copy of Hatha Beginner Flow']);

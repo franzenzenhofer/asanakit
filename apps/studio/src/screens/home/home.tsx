@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useRef } from 'preact/hooks';
 import { allSeries } from '../../engine/series.js';
 import { pageOf } from '../../router.js';
 import type { BackupState } from '../../store/backup-age.js';
@@ -12,12 +12,13 @@ import { NewSheet } from '../my-work/new-sheet.js';
 import { Unreadable } from '../my-work/unreadable.js';
 import { useChanges } from '../my-work/use-changes.js';
 import { useStored } from '../use-stored.js';
+import { SelectSome } from '../work/select-some.js';
+import { useSelecting } from '../work/use-selecting.js';
 import { faultWords } from '../words.js';
 import { loadHome, type FirstCard, type HomeWork } from './load-home.js';
 import { OwnSheets } from './own-sheets.js';
 import painting from './painting.webp';
-import { SelectSheets } from './select-sheets.js';
-import { DraftCard, OwnSheet, SeriesCard, SeriesCards } from './sheet-cards.js';
+import { DraftCard, OwnSheet, PickedSheet, SeriesCard, SeriesCards } from './sheet-cards.js';
 
 /** Only a reminder has a place here. Once it is shown it stays, so that it can say what became of the backup. */
 const Reminder = ({ state }: { readonly state: BackupState }): JSX.Element | null => {
@@ -77,13 +78,6 @@ const Start = ({ isKnown, notices, ...below }: StartProps): JSX.Element => {
   );
 };
 
-/** Whether the sheets are to be ticked. It ends by itself when there is none left. */
-const useSelecting = (sheets: number): { readonly isSelecting: boolean; readonly select: () => void; readonly leave: () => void } => {
-  const [isSelecting, setSelecting] = useState(false);
-  useEffect(() => { if (sheets === 0) setSelecting(false); }, [sheets]);
-  return { isSelecting, select: () => setSelecting(true), leave: useCallback(() => setSelecting(false), []) };
-};
-
 /** Where the Studio opens: a painting, one card that goes on with what was last, and below it everything else there is. */
 export const Home = (): JSX.Element => {
   const { answer, retry } = useStored(loadHome);
@@ -101,7 +95,11 @@ export const Home = (): JSX.Element => {
   return (
     <>
       {isSelecting
-        ? <SelectSheets sheets={sheets} onClose={leave} onDelete={(chosen) => { changes.remove(chosen); leave(); }} />
+        ? (
+          <SelectSome objects={sheets.map(({ object }) => object)} onClose={leave} onDelete={(chosen) => { changes.remove(chosen); leave(); }}>
+            {(pickingOf) => <ul class="cards">{sheets.map((work) => <li key={work.object.id}><PickedSheet work={work} {...pickingOf(work.object)} /></li>)}</ul>}
+          </SelectSome>
+        )
         : <Start work={work} isKnown={answer !== undefined} onSelect={select} notices={notices} />}
       <div class="toast-place"><MessagePlace message={changes.message} onDismiss={changes.dismiss} /></div>
     </>

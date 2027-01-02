@@ -7,10 +7,10 @@ openForEachTest();
 /** What a screen reader has to say about the page, from the first line to the last. */
 const heard = (): Promise<string> => page.locator('body').ariaSnapshot();
 
-it('of an asana in the index begin with its name, and not with the side it is seen from', async () => {
+it('of an asana to find are its name alone, and not the side it is seen from', async () => {
   await open('#/asanas');
-  await drawn('.index-card');
-  expect(await heard()).toContain('link "Mountain Pose Tāḍāsana Front view."');
+  await drawn('.asana-tile');
+  expect(await heard()).toContain('link "Mountain Pose"');
 });
 
 it('of a picture to choose from begin with what it is', async () => {

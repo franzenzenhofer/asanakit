@@ -5,7 +5,8 @@ import { Button } from '../ui/button.js';
 import { Checkbox } from '../ui/checkbox.js';
 import { Figure } from '../ui/figure.js';
 import { Icon } from '../ui/icon.js';
-import { IndexCard } from '../ui/index-card.js';
+import { AsanaRow, AsanaTile } from '../ui/asana-tile.js';
+import { CardName } from '../ui/card.js';
 import { ObjectRow } from '../ui/object-row.js';
 import { OwnerMark } from '../ui/owner-mark.js';
 import { Tally } from '../ui/tally.js';
@@ -63,8 +64,9 @@ export const FigureBlocks = ({ poses }: { readonly poses: ReadonlyMap<string, Ha
   const asanas = ROW.map(find);
   return (
     <>
-      <h2>Figures in the index</h2>
-      <ul class="index">{asanas.map((asana) => <IndexCard key={asana.hash} href="#card" view={asana} />)}</ul>
+      <h2>Asanas as tiles, and as rows</h2>
+      <ul class="tiles">{asanas.map((asana) => <AsanaTile key={asana.hash} view={asana} name={<CardName href="#card">{asana.pose.name}</CardName>} />)}</ul>
+      <ul class="card asana-rows">{asanas.map((asana) => <AsanaRow key={asana.hash} view={asana} name={<CardName href="#row">{asana.pose.name}</CardName>} />)}</ul>
       <Rows asana={find('virabhadrasana-b')} />
       <FigurePlaces asanas={asanas} warrior={find('virabhadrasana-b')} />
     </>

@@ -15,7 +15,7 @@ values of all of it in [tokens.css](tokens.css).
 
 | Place | Drawing space and behavior |
 |---|---|
-| Index tile | Full track width, `--tile` 168px high on phone, `--tile-wide` 216px on laptop. No enclosing border. One open button for drawing and names, sibling plus command in the top end corner. Keep its hit area clear of the drawing. |
+| Asana tile | A white card, two in a row on a phone. The figure fills `--tile-figure` 128px, on a floor that all tiles share, with the name below it. The whole tile opens the asana. |
 | Step and object row | `--sample` 96px square for every step of a sheet, open or not, in the builder and in Insert from a sheet, and for a variation, a style sample or the cover beside a collection. `--thumb` 64px square for the cover of an object in My work, a collection or the sheet index. Fit width first and let words wrap. When less than eight times the base size is left beside the figure of a step, as with text of twice the size, put name and facts under it, as wide as the row. |
 | Stage | `--stage` 256px high for a phone detail or editor. `--step` 320px for a step of a sheet that is read. `--stage-wide` 520px for laptop. Reduce blank air first in short viewports. Place tools below or alongside. Their overlap limit is `--cover-limit` of the stage, at most 45 of every 100 units. Prefer no overlap. |
 | Printed cell | Use the physical drawing slot below. Preserve ground and contact, even for a lying pose. Use a single shared scale within each comparison or style sample set. |

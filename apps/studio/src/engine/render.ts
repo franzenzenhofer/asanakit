@@ -4,7 +4,7 @@ import {
   type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type Stand, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 import { createCache } from './cache.js';
-import { contentOf, heightOf, inTurnOf, reachOf, standFilling, standIn, standOnLine, togetherOf, type Content, type PlacedContent, type Size } from './frame.js';
+import { contentOf, heightOf, inTurnOf, reachOf, standFilling, standIn, standLarge, standOnLine, togetherOf, type Content, type PlacedContent, type Size } from './frame.js';
 import { sideLetters, type SideLetters } from './side-letters.js';
 
 export type { Size, StyleId };
@@ -99,12 +99,12 @@ export interface Company<View extends FigureView = StyledView> {
   readonly inTurnWith?: View | undefined;
   /** The room that somebody holds, whatever the pose does: then nothing is fitted, and the picture keeps its scale and its place. */
   readonly room?: PlacedContent | undefined;
-  /** Whether it is the one figure of its screen: then it fills its place, and its floor runs to the edges. */
-  readonly fills?: boolean | undefined;
+  /** With a floor that runs to the edges: `middle` for the one figure of a screen, as large as its place allows, `floor` for one of many tiles, larger than its neighbours if it is low. */
+  readonly fills?: 'middle' | 'floor' | undefined;
 }
 
 /** The floor is left out where it is a line, because that may be wider than the place. */
-const standAlone = ({ pose, options }: Seen, size: Size): Stand => standFilling(size, contentOf(onPage(pose), options));
+const standAlone = ({ pose, options }: Seen, size: Size, fills: 'middle' | 'floor'): Stand => (fills === 'middle' ? standFilling : standLarge)(size, contentOf(onPage(pose), options));
 
 const roomFor = (seen: Seen, { beside = [], inTurnWith, room }: Company): Content & Partial<PlacedContent> => {
   if (room !== undefined) return room;
@@ -125,7 +125,7 @@ const standBeside = (seen: Seen, size: Size, { ground, ...company }: Company & {
 export const pictureOf = (view: StyledView, size: Size, company: Company): { readonly pose: PoseSpec; readonly options: RenderOptions & { readonly stand: Stand } } => {
   const seen = seenAs(view);
   const { pose, options: { style } } = seen;
-  const stand = company.fills === true ? standAlone(seen, size) : standBeside(seen, size, { ...company, ground: view.ground });
+  const stand = company.fills !== undefined ? standAlone(seen, size, company.fills) : standBeside(seen, size, { ...company, ground: view.ground });
   return { pose, options: { ...seen.options, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) } };
 };
 
@@ -149,7 +149,7 @@ export const lookOf = ({ pose, camera = pose.camera, style, side = pose.shows, g
 
 /** Kept as long as every pose in it has a hash and nobody holds the room. */
 export const figurePicture = (view: StyledView, size: Size, company: Company = {}): FigurePicture => {
-  const { beside = [], inTurnWith, fills = false } = company;
+  const { beside = [], inTurnWith, fills = 'not' } = company;
   const all = [view, ...beside, ...(inTurnWith === undefined ? [] : [inTurnWith])];
   if (company.room !== undefined || all.some(({ hash }) => hash === undefined)) return drawFigure(view, size, company);
   const looks = all.map((one) => `${one.hash} ${lookOf(one, size)}`);

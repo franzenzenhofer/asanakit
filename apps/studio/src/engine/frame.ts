@@ -90,18 +90,22 @@ export const inTurnOf = (contents: readonly PlacedContent[]): PlacedContent => {
   return { ...togetherOf(contents), width: right - left, middle: (left + right) / 2 };
 };
 
+/** The scale of a body that stands upright in this place. */
+const uprightIn = ({ height }: Size): number => Math.max(height - 2 * AIR, 1) / (1 + 2 * FOOT_ROOM);
+
+const standOnFloor = (size: Size, { width: across, above, below, middle }: Content & Partial<PlacedContent>, largest: number): Stand => {
+  const room = { width: Math.max(size.width - 2 * AIR, 1), height: Math.max(size.height - 2 * AIR, 1) };
+  const line = size.height - AIR - FOOT_ROOM * uprightIn(size);
+  const scale = Math.min(largest, room.width / across, room.height / (above + below), (line - AIR) / Math.max(above, LOWEST));
+  return { scale, floor: Math.min(line, size.height - AIR - below * scale), ...(middle === undefined ? {} : { middle }) };
+};
+
 /**
  * The largest figure that has room in this place, on the floor that all places of this height share. None is drawn larger
  * than one that stands upright, or a squat would look like a giant beside it and need a floor of its own. A picture that
  * goes far below the floor, because the camera looks down on it, is lifted as far as it must be.
  */
-export const standIn = ({ width, height }: Size, { width: across, above, below, middle }: Content & Partial<PlacedContent>): Stand => {
-  const room = { width: Math.max(width - 2 * AIR, 1), height: Math.max(height - 2 * AIR, 1) };
-  const upright = room.height / (1 + 2 * FOOT_ROOM);
-  const line = height - AIR - FOOT_ROOM * upright;
-  const scale = Math.min(upright, room.width / across, room.height / (above + below), (line - AIR) / Math.max(above, LOWEST));
-  return { scale, floor: Math.min(line, height - AIR - below * scale), ...(middle === undefined ? {} : { middle }) };
-};
+export const standIn = (size: Size, content: Content & Partial<PlacedContent>): Stand => standOnFloor(size, content, uprightIn(size));
 
 /**
  * The same on the one line that the page draws for a whole row: whatever is lowest in the picture touches it. So a body that is
@@ -127,3 +131,9 @@ export const standFilling = ({ width, height }: Size, { width: across, above, be
 
 /** From the lowest point of a body to its highest, in body heights. */
 export const heightOf = ({ above, below }: Content): number => above + below - 2 * FOOT_ROOM;
+
+/** How much larger than a body that stands a low one may be. With more it would look like a giant beside it. */
+const LARGER = 1.4;
+
+/** For a figure to be found among others by its shape: larger than beside them if it is low, and on the floor that all of them share. */
+export const standLarge = (size: Size, content: PlacedContent): Stand => standOnFloor(size, content, LARGER * uprightIn(size));

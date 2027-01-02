@@ -1,4 +1,4 @@
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { scrollToShow } from './strip.js';
 
@@ -20,15 +20,18 @@ const showInRow = (row: HTMLElement, item: HTMLElement): void => {
   );
 };
 
+/** Scrolls the chosen item of a row into view whenever it changes. */
+export const useChosenInView = (row: RefObject<HTMLElement>, chosen: string | undefined): void => {
+  useEffect(() => {
+    const item = row.current?.querySelector<HTMLElement>(':is([aria-selected="true"], label:has(:checked))');
+    if (row.current && item) showInRow(row.current, item);
+  }, [chosen]);
+};
+
 /** The row that tabs and the segmented switch have in common. When its items need more room than there is, tabs scroll and a switch wraps. */
 export const StripRow = ({ role, label, chosen, onKeyDown, children }: StripRowProps): JSX.Element => {
   const row = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const item = row.current?.querySelector<HTMLElement>('.strip-item:is([aria-selected="true"], :has(:checked))');
-    if (row.current && item) showInRow(row.current, item);
-  }, [chosen]);
-
+  useChosenInView(row, chosen);
   return (
     <div class="strip">
       <div ref={row} class="strip-items" role={role} aria-label={label} onKeyDown={onKeyDown}>{children}</div>

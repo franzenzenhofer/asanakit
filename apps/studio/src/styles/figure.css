@@ -58,7 +58,7 @@
 }
 
 .figure-tile > .figure-drawing {
-  height: var(--tile);
+  height: var(--tile-figure);
 }
 
 .figure-step > .figure-drawing {
@@ -123,10 +123,6 @@
 }
 
 @media (min-width: var(--bp-laptop)) {
-  .figure-tile > .figure-drawing {
-    height: var(--tile-wide);
-  }
-
   .figure-stage > .figure-drawing {
     height: var(--stage-wide);
   }

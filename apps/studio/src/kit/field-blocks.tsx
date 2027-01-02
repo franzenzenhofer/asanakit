@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { FilterChip } from '../ui/filter-chip.js';
+import { Chips } from '../ui/chips.js';
 import { RangeField } from '../ui/range-field.js';
 import { SearchField } from '../ui/search-field.js';
 import { Select } from '../ui/select.js';
@@ -9,12 +9,14 @@ import { TextArea } from '../ui/text-area.js';
 import { TextField } from '../ui/text-field.js';
 
 const FAMILIES = [
+  { value: 'all', label: 'All' },
+  { value: 'yours', label: 'Yours', isOwn: true },
   { value: 'standing', label: 'Standing' },
   { value: 'seated', label: 'Seated' },
-  { value: 'twist', label: 'Twist' },
+  { value: 'twist', label: 'Twists' },
 ] as const;
 
-const LEVELS = [{ value: '1', label: 'Level 1' }, { value: '3', label: 'Level 3' }] as const;
+const LEVELS = [{ value: 'all', label: 'All levels' }, { value: '1', label: 'Level 1' }, { value: '3', label: 'Level 3' }] as const;
 
 const PAPERS = [{ value: 'a4', label: 'A4' }, { value: 'letter', label: 'Letter' }] as const;
 
@@ -25,13 +27,13 @@ const nothing = (): void => undefined;
 
 const Finding = (): JSX.Element => {
   const [query, setQuery] = useState('');
-  const [family, setFamily] = useState<(typeof FAMILIES)[number]['value']>();
-  const [level, setLevel] = useState<(typeof LEVELS)[number]['value'] | undefined>('3');
+  const [family, setFamily] = useState<(typeof FAMILIES)[number]['value']>('yours');
+  const [level, setLevel] = useState<(typeof LEVELS)[number]['value']>('3');
   return (
     <>
       <SearchField label="Search 140 asanas" value={query} onInput={setQuery} />
-      <FilterChip label="Family" all="All families" choices={FAMILIES} chosen={family} onChoose={setFamily} />
-      <FilterChip label="Level" all="All levels" choices={LEVELS} chosen={level} onChoose={setLevel} />
+      <Chips label="Family" chips={FAMILIES} chosen={family} onChoose={setFamily} />
+      <Chips label="Level" chips={LEVELS} chosen={level} onChoose={setLevel} />
     </>
   );
 };

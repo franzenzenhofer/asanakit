@@ -17,7 +17,7 @@ export const AsanaFigure = ({ seen, setLook, in3d: { state, turnOff } }: AsanaFi
     <section class="asana-stage" aria-label="Figure" aria-busy={state.step === 'loading'}>
       {state.step === 'on' && style !== undefined
         ? <View3d create={state.create} view={{ ...seen, style }} camera={camera} onTurn={(to) => setLook((before) => turnedTo(pose.camera, before, to))} onFault={turnOff} />
-        : <Figure view={seen} place="stage" caption="beside" fills />}
+        : <Figure view={seen} place="stage" caption="beside" fills="middle" />}
     </section>
   );
 };

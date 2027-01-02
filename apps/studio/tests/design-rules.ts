@@ -31,7 +31,7 @@ const PX_PER_PT = 96 / 72;
 const LIGHT = 0.8;
 
 /** The only things that are filled: the one main button with red, and with ink what is ticked, chosen or has just been done. The key of the muscles has the colours of the figure. */
-const FILLED = /\.(button-primary|main-button|switch-button|owner-dot|well|message-done|muscle-working|muscle-stretched)\b/;
+const FILLED = /\.(button-primary|main-button|switch-button|chip|owner-dot|well|message-done|muscle-working|muscle-stretched)\b/;
 
 /** Red has four places: the main button, "Yours", the glyph Saved, and the logo. */
 const RED = /^\.(button-primary|main-button|owner-dot|brand-mark)\b|^\.save-button \.button-secondary \.icon$/;

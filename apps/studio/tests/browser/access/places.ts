@@ -5,22 +5,34 @@ import { collectionText } from '../collection-tab.js';
 import { askDatabase } from '../store-tab.js';
 import { insecureStudio } from '../studio.js';
 import { addDraft, addFlow, addShort, damage, dialog, drawn, row, search, shows, tab } from './fixtures.js';
-import type { States } from './state.js';
+import type { Exception, States } from './state.js';
 
 const openLibrary = async (): Promise<void> => {
   await open('#/asanas');
-  await drawn('.index-card');
+  await drawn('.asana-tile');
 };
 
 const refuseSettings = (): Promise<unknown> => askDatabase(other, 'put', { style: 'ink', paper: 'letter', startSide: 'left' }, 'settings');
 
+const chip = (name: string): Promise<void> => page.locator('.chip', { hasText: name }).first().click();
+
+const IN_A_TASK: readonly Exception[] = (['no-logo', 'no-settings'] as const)
+  .map((rule) => ({ rule, element: 'body', reason: 'A task has the window for itself, and Close leads back.' }));
+
 const LIBRARY: States = [
   { name: 'as it opens', reach: openLibrary },
   { name: 'a search that finds one of mine', reach: async () => { await addShort(); await openLibrary(); await search('short'); await shows('Yours'); } },
-  { name: 'a search that finds nothing', reach: async () => { await openLibrary(); await search('wariorr zz'); await shows("Nothing called 'wariorr zz'."); } },
+  { name: 'a search that finds nothing', reach: async () => { await openLibrary(); await search('wariorr zz'); await shows('No asana of this name'); } },
   {
     name: 'filters that hide every find',
-    reach: async () => { await openLibrary(); await page.getByLabel('Level').selectOption('5'); await search('mountain'); await button('Clear filters').waitFor(); },
+    reach: async () => { await openLibrary(); await chip('Level 5'); await search('mountain'); await button('Clear filters').waitFor(); },
+  },
+  { name: 'with nothing of mine', reach: async () => { await openLibrary(); await chip('Yours'); await shows('Nothing of yours yet'); } },
+  { name: 'with something of mine', reach: async () => { await addShort(); await openLibrary(); await chip('Yours'); await drawn('.asana-tile'); } },
+  {
+    name: 'some of mine ticked',
+    reach: async () => { await addShort(); await openLibrary(); await chip('Yours'); await button('Select').click(); await page.locator('.asana-tile').click(); await shows('1 chosen'); },
+    exceptions: IN_A_TASK,
   },
   {
     name: 'a search while one of mine is damaged',
@@ -73,10 +85,7 @@ const HOME: States = [
   {
     name: 'sheets to select',
     reach: async () => { await addWork(); await openHome(); await button('Select').click(); await page.locator('.check-row', { hasText: 'Monday' }).click(); await shows('1 chosen'); },
-    exceptions: [
-      { rule: 'no-logo', element: 'body', reason: 'A task has the window for itself, and Close leads back.' },
-      { rule: 'no-settings', element: 'body', reason: 'A task has the window for itself, and Close leads back.' },
-    ],
+    exceptions: IN_A_TASK,
   },
   { name: 'something that nobody can read', reach: async () => { await damage(await addFlow()); await openHome(); await said('Studio cannot read the sheet'); } },
   {

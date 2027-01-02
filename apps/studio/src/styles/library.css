@@ -1,75 +1,188 @@
-/* The index of the Library: asanas as tiles. */
-.library {
+/* The place Asanas: a search, two rows of chips, and tiles by family. */
+main:has(> .asanas) {
+  padding-top: var(--s2);
+}
+
+.asanas {
   display: grid;
-  gap: var(--s4);
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: var(--s6);
+}
+
+.asana-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+
+.asanas > .message-place:has(.message) {
   margin-top: var(--s4);
 }
 
-.library > * {
-  min-width: 0;
-}
-
-.own-places {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--s6);
-}
-
-.index-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s4);
-}
-
-.library .message {
+.asana-place {
   margin-top: var(--s4);
 }
 
-.index-place:focus {
+.asana-place:focus {
   outline: none;
 }
 
+.asana-place > .section {
+  margin-top: 0;
+}
+
+.asana-place > .section + .section {
+  margin-top: var(--s8);
+}
+
+.asana-place .section-line {
+  margin-bottom: var(--s2);
+}
+
 /* Two tracks, and one when a reader has zoomed in so far that half the width is no place for a figure. */
-.index {
+.tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(var(--sample), calc((100% - var(--s4)) / 2)), 1fr));
-  gap: var(--s8) var(--s4);
-  margin: var(--s8) 0 0;
+  align-content: start;
+  gap: var(--s4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.index-card {
+.asana-tile {
+  position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--s1);
-  height: 100%;
-  color: var(--ink);
-  font: var(--label);
+  padding: var(--s2) var(--s3) var(--s3);
   text-align: center;
+  text-wrap: balance;
+}
+
+:is(.asana-tile, .asana-row) .card-name {
   text-decoration: none;
 }
 
-.index-card > .figure {
-  order: -1;
+.asana-tile > .owner-mark {
+  justify-self: center;
 }
 
-/* Nothing else shows that it can be tapped. */
-.index-name {
+/* Under "Yours" the chip has said it, so the dot is enough to see. */
+.asana-tile > .owner-dot {
+  position: absolute;
+  top: var(--s3);
+  right: var(--s3);
+}
+
+/* While somebody selects, the tick stands in the corner, and the tile is its hit area. */
+.asana-tile > .check-row {
+  justify-content: center;
+  min-height: 0;
   font: var(--name);
-  text-decoration: underline;
 }
 
-.index-sanskrit {
+.asana-tile:has(:checked) {
+  box-shadow: inset 0 0 0 var(--stroke) var(--ink), var(--lift);
+}
+
+.asana-tile > .check-row:active {
+  background: transparent;
+}
+
+.asana-tile > .check-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.asana-tile .check {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s2);
+}
+
+.asana-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.asana-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s1) var(--s4) var(--s1) var(--s2);
+}
+
+.asana-row + .asana-row {
+  border-top: var(--between);
+}
+
+.asana-row:has(.card-name:active) {
+  background: var(--well);
+}
+
+.asana-row > .card-words {
+  flex: 1;
+  gap: 0;
+}
+
+/* A line of its own: what is chosen, or what can be done with all of them. */
+.tiles-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 var(--s4);
+  margin-bottom: var(--s3);
+}
+
+.tiles-line > p {
+  flex: 1;
+  margin: 0;
   color: var(--soft);
-  font: var(--sanskrit);
+  font: var(--label);
 }
 
-.index-nothing {
-  margin-top: var(--s6);
+.nothing-yet,
+.nothing-found {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  padding-block: var(--s6) var(--s4);
+  text-align: center;
 }
 
-.index-ways,
+.nothing-yet {
+  padding-top: var(--s16);
+}
+
+.nothing-yet > span {
+  width: var(--tile);
+  opacity: var(--resting);
+}
+
+:is(.nothing-yet, .nothing-found) > :is(h2, p) {
+  margin: 0;
+}
+
+:is(.nothing-yet, .nothing-found) > h2 {
+  font: var(--section);
+  letter-spacing: var(--space-section);
+}
+
+.nothing-found > p {
+  color: var(--soft);
+  font: var(--label);
+}
+
 .close-names {
   display: flex;
   flex-wrap: wrap;
@@ -80,31 +193,44 @@
 }
 
 @media (min-width: var(--bp-laptop)) {
-  .own-places {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--s6);
-}
-
-.index-filters {
-    grid-template-columns: repeat(2, var(--filter));
+  main:has(> .asanas) {
+    padding-bottom: 0;
   }
 
-  .index {
+  /* The main button stands at the lower edge, however little is found. */
+  .asanas {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--top) - var(--s2));
+    padding-bottom: 0;
+  }
+
+  .asanas > .new-sheet {
+    margin-top: auto;
+  }
+
+  .asanas > .search {
+    width: var(--column);
+    max-width: 100%;
+  }
+
+  .asana-rows {
+    max-width: var(--column);
+  }
+
+  .tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-
 }
 
 @media (min-width: var(--bp-wide)) {
-  .index {
+  .tiles {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    column-gap: var(--s6);
   }
 }
 
 @media (min-width: var(--bp-six)) {
-  .index {
+  .tiles {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }

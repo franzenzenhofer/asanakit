@@ -49,9 +49,9 @@ describe('the picker on a phone', () => {
   it('lists the asanas in the order of the Library', async () => {
     const listed = await page.locator('.pick-name').allTextContents();
     await open('#/asanas');
-    await page.locator('.index-card').first().waitFor();
+    await page.locator('.asana-tile').first().waitFor();
     expect(listed.length).toBeGreaterThan(100);
-    expect(listed).toEqual(await page.locator('.index-card .index-name').allTextContents());
+    expect(listed).toEqual(await page.locator('.asana-tile .card-name').allTextContents());
   });
 
   it('is closed by Back and by Escape, and opened again by its address', async () => {

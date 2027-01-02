@@ -138,11 +138,6 @@
   pointer-events: none;
 }
 
-.select[data-chosen='true'] > .control {
-  border: var(--chosen);
-  font: var(--strong-label);
-}
-
 .select option {
   background: var(--paper);
   color: var(--ink);
