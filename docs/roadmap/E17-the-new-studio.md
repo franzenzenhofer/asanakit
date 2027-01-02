@@ -98,7 +98,8 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
     is named, and counts as a difference unless it is given by name.
   - The clock and the time zone of the page are fixed. In a first comparison by hand 6 of 474 pictures differed by the time of day alone.
   - Stored pictures only for the blocks of `/kit/` that show no figure, in `apps/studio/tests/pictures/`, written and compared on Linux alone. The Chromium of
-    Playwright and the typeface of the Studio are both pinned, so no container is needed.
+    Playwright and the typeface of the Studio are both pinned, so no container is needed. How a system smooths letters is not: the pictures are of the
+    one Fedora that runs the suite, and on Ubuntu every one with words differs.
   - A page counts as at rest when its fonts are there, no short timer and no question to a worker is open, and two pictures in a row are equal.
   - Pictures that differ, up to 20, are taken again on both sides. They are equal only when two takes are equal to the last pixel, and their names are printed: such a
     page may be drawn in two ways for people too. The first one was the bar of a phone, whose words stood on half a pixel. It is repaired here. The dialogs on a laptop were the

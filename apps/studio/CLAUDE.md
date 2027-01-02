@@ -27,13 +27,15 @@ npm test -w apps/studio           # logic, in Node, with a build of the site in 
 npm run test:browser              # everything that needs a page: *.browser.test.ts, then those of the repository
 npm run test:webkit               # the building blocks and the ways of a teacher again, in the engine of every iPhone. Needs `npx playwright install webkit`
 npm run compare -- main HEAD      # whether two commits show the same Studio, to the last pixel. Minutes; on Linux, or on a Mac with its display on
-npm run kit:update                # after a change of a block on purpose, on Linux: its stored pictures in tests/pictures
+npm run kit:update                # after a change of a block on purpose, on the Fedora that runs the browser suite: its stored pictures in tests/pictures
 npm run studio:build              # writes dist/studio, the folder that is deployed
 ```
 
 The browser tests drive Chromium through Playwright. They need `npx playwright install chromium` once, and on a Mac a display
 that is on: with the display off Chromium hangs.
 They get the headers of `public/_headers`, as the live site sends them: no script, font or connection from elsewhere, and no `eval` or string as code.
+The stored pictures of the blocks are taken on that one Fedora and compared there: another Linux may smooth the letters in another way, as Ubuntu does with
+coloured edges, and then every picture with words differs.
 They use the real storage of the browser. A test that needs no page is a Node test beside its source.
 `tests/browser/engine.ts` says which engine a run has. In WebKit a mouse pulls where a finger would, and a copied text is read back from the page
 and not from the clipboard, because Playwright can do neither there.

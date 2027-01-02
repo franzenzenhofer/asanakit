@@ -1,6 +1,7 @@
 /**
  * The building blocks without a figure look as they do in `tests/pictures`, to the last pixel. Letters are drawn in another way on a Mac, so this
- * runs on Linux alone. After a change on purpose: `npm run kit:update` on Linux, and look at the pictures before they are committed.
+ * runs on Linux alone, and the pictures are of the Fedora that runs the suite: Ubuntu gives letters coloured edges. After a change on purpose:
+ * `npm run kit:update` there, and look at the pictures before they are committed.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
