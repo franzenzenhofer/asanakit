@@ -115,7 +115,7 @@ describe('a link that cannot be opened', () => {
     ['without a number for its form', `${HOME}#/i/q1YqzE`],
     ['with a form there never was', `${HOME}#/i/0.q1YqzE`],
     ['with a number that is written in another way', `${HOME}#/i/01.q1YqzE`],
-    ['to another page', `${HOME}#/library`],
+    ['to another page', `${HOME}#/asanas`],
     ['without a #', 'https://example.com/i/1.q1YqzE'],
     ['that is no address', 'Namaste'],
     ['that is empty', ''],

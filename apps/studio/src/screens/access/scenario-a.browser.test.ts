@@ -22,8 +22,8 @@ beforeEach(async () => {
 });
 
 const openForEdit = async (keys: Keyboard): Promise<void> => {
-  await open('#/library');
-  await title('Library').waitFor();
+  await open('#/asanas');
+  await title('Asanas').waitFor();
   await keys.tabTo('tab', 'Asanas');
   await keys.press('ArrowRight');
   await keys.tabTo('link', /^Hatha Beginner Flow/);

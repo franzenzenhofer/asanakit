@@ -282,7 +282,7 @@ module.exports = {
       comment: 'The page loads Preact, the asanakit packages and its own files. Anything more needs a written reason in the commit.',
       severity: 'error',
       from: { path: STUDIO, pathNot: TEST },
-      to: { pathNot: [STUDIO, '^packages/', 'node_modules/(preact|@preact/signals)/', '^docs/design/tokens\\.css$'] },
+      to: { pathNot: [STUDIO, '^apps/studio/fonts/', '^packages/', 'node_modules/(preact|@preact/signals)/', '^docs/design/tokens\\.css$'] },
     },
     {
       name: 'nothing-builds-on-a-screen',

@@ -2,9 +2,13 @@
 
 Visual specification for phone, laptop and paper.
 
+**[look.md](look.md) decides how the Studio looks since 2027-01-01, and [flow.md](flow.md) where its screens lead. They win over everything here.** The parts about colours, lettering,
+measures and the bars say the same as they do. The mockups below are older: take from them what is on a screen, and neither colours nor type. The ten screens are
+rebuilt one after the other by the tickets of `docs/roadmap/E12-look-start-settings.md`.
+
 ## The idea
 
-Every body stands, sits or rests on a fine line of ink. Just below it a teacher can count a breath for each short blue stroke. The same drawing, line and count travel together from the phone to the paper beside the mat.
+Every body stands, sits or rests on a fine line of ink. Just below it a teacher can count a breath for each short stroke. The same drawing, line and count travel together from the phone to the paper beside the mat.
 
 Start with [the poster](mockups/22-key-visual.webp), [the teaching view](mockups/04-sheet-view-phone.webp), [the paper](mockups/20-print-sheet.webp) and [the figure plate](mockups/21-figure-sheet.webp). **The written specification wins over every image.** Use [tokens.css](tokens.css) for values. Follow the [product decisions](../concept/studio.md) for behavior and the [wireframe](../concept/studio-wireframe.html) for sample content. The single-format rule and font requirements below take precedence. The generated images describe composition and weight. Render the real data in the app.
 
@@ -12,62 +16,60 @@ Start with [the poster](mockups/22-key-visual.webp), [the teaching view](mockups
 |---|---|---|
 | A teacher's fine pen drawing, an open oval, a little grey | A rigid pictogram with a filled head | The left arm and leg stay grey when the teacher turns the pose. The head stays open even in a small cell. |
 | One ground line per drawing, names below | Boxes around every object | Across a row, compare contact points before reading. |
-| Medium titles and a quiet italic second line | Heavy display lettering | A block of black type beside a few pen strokes would become the first thing the eye sees. Give the figure the largest uninterrupted space. |
-| Count in words with a short tally | A meter or countdown | Five strokes mean five breaths on each named side. A copier can lose the blue and keep the instructions. |
+| Titles in a book serif and a quiet italic second line | Heavy display lettering | A block of black type beside a few pen strokes would become the first thing the eye sees. Give the figure the largest uninterrupted space. |
+| Count in words with a short tally | A meter or countdown | Five strokes mean five breaths on each named side. A copier can lose them and keep the instructions. |
 | Source under the title, scope at the change | A confirmation after every edit | Teachers can see whose work will change before they touch it. |
 | A taller row or another page | Condensed type or clipped cues | A long name and a teacher's own words deserve the same space as a short name. |
 
 ## Ink and paper
 
-Ratios below are linear sRGB luminance ratios with the standard 0.05 offset, rounded to two decimals. Columns are backgrounds. Fill against fill and optional rule contrast are included for reference. Always use separate edges or explicit text for meaning.
+Measured contrast: linear sRGB luminance with the standard 0.05 offset, rounded to two decimals. Text needs 4.5:1, an edge 3:1.
 
-| Token | Hex | Role | Paper | White | Desk | Wash |
-|---|---|---|---:|---:|---:|---:|
-| `--paper` | #fcfbf7 | Main screen, rails and dock | 1 | 1.04 | 1.11 | 1.11 |
-| `--white` | #ffffff | Print, fields, handle interior, primary label | 1.04 | 1 | 1.15 | 1.15 |
-| `--desk` | #f1efe9 | Around pages, inert dialog surround, disabled fill | 1.11 | 1.15 | 1 | 1.00 |
-| `--wash` | #eceefb | Open row, press on light control, review line | 1.11 | 1.15 | 1.00 | 1 |
-| `--ink` | #1a1817 | Head outline, spine, anatomical right limbs, primary text and ground | 17.09 | 17.69 | 15.39 | 15.32 |
-| `--soft` | #57534d | Supporting text, Sanskrit, hints and disabled labels | 7.38 | 7.64 | 6.64 | 6.62 |
-| `--left` | #726f69 | Anatomical left limbs and control edges only | 4.84 | 5.01 | 4.36 | 4.34 |
-| `--link` | #000000 | Underlined links, printed ink | 20.28 | 21 | 18.26 | 18.19 |
-| `--blue` | #303cc4 | Count marks, active edge, focus, primary fill | 7.89 | 8.17 | 7.11 | 7.08 |
-| `--down` | #222b91 | Primary held down | 11.13 | 11.52 | 10.02 | 9.98 |
-| `--error` | #a32e26 | Invalid field edge and reason, body warning | 6.81 | 7.06 | 6.14 | 6.11 |
-| `--line` | #d5d2c9 | Optional separators only | 1.46 | 1.51 | 1.31 | 1.31 |
-| `--ruled` | #1b3859 | Ruled pose strokes | 11.55 | 11.96 | 10.40 | 10.36 |
-| `--working` | #d1495b | A working muscle in Anatomy, a full patch inside ink contours only | 4.21 | 4.36 | 3.79 | 3.78 |
-| `--stretched` | #3d7ea6 | A stretched muscle in Anatomy, always striped | 4.28 | 4.44 | 3.86 | 3.84 |
-| `--print-left` | #6f6f6f | Left limbs on the white page | 4.85 | 5.02 | 4.37 | 4.35 |
+| Token | Hex | Role | On paper | On wash |
+|---|---|---|---:|---:|
+| `--paper` | #ffffff | Every screen, every field, print | 1 | 1.12 |
+| `--wash` | #f2f2f2 | What is open or held down, around the pages of a sheet, disabled fill | 1.12 | 1 |
+| `--ink` | #111111 | Text, links, edges, focus, the ground, the chosen value of a switch | 18.88 | 16.87 |
+| `--soft` | #555555 | Supporting text, Sanskrit, hints and disabled labels | 7.46 | 6.66 |
+| `--green` | #246440 | The one filled button, ticks, the current tab. Nothing else | 7.07 | 6.31 |
+| `--green-down` | #184a2e | The filled button held down | 10.21 | 9.12 |
+| `--error` | #a11616 | Invalid field edge and reason, body warning | 7.95 | 7.1 |
+| `--left` | #726f69 | The sample of the left side in the key beside a figure | 5.01 | 4.47 |
+| `--ruled` | #1b3859 | Ruled pose strokes | 11.96 | 10.68 |
+| `--working` | #d1495b | A working muscle in Anatomy, a full patch inside ink contours only | 4.36 | 3.9 |
+| `--stretched` | #3d7ea6 | A stretched muscle in Anatomy, always striped | 4.44 | 3.96 |
+| `--print-left` | #6f6f6f | Left limbs on the white page | 5.02 | 4.49 |
 
-White on blue reads at 8.17:1, white on down at 11.52:1. Keep all other text on the four light surfaces. Minimum text contrast is 4.5:1. Keep labels opaque, including hints. No other theme or surface effects.
+White on green reads at 7.07:1, white on green held down at 10.21:1. Keep all other text on paper and wash. Keep labels opaque, including hints. No other theme or surface effects.
 
 ## Lettering
 
-Use Source Sans 3 (`--family`) throughout. Self-host upright and real italic with extended Latin coverage, keep copyright and SIL Open Font License 1.1 with the files. Use the same release for browser, sheet measurement and embedded PDF fonts. See [Adobe's release](https://github.com/adobe-fonts/source-sans), [licence](https://raw.githubusercontent.com/adobe-fonts/source-sans/release/LICENSE.md) and [face metadata](https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/METADATA.pb). Bundle both faces with the app. Gate drawing, layout measurement and export on successful load and glyph checks. On failure show “Studio could not load its typeface.” and Retry. Ship this one error notice and the Retry label as static Source Sans 3 outlines with equivalent accessible text and a real button, independent of the font loader. Retry loads the same assets. Never measure or draw in a substitute typeface.
+Names, titles, sections and the cue of the teacher are written in EB Garamond (`--book`), everything else in Source Sans 3 (`--family`). EB Garamond looks small, so nothing in it is below 20px. It is for the screen alone: every picture, sheet and file has Source Sans 3. Where it comes from, and what was cut from it, is in `apps/studio/fonts/README.md`.
 
-Use each token as a CSS font shorthand. Values are size / line height in px at `--base` 16px. Respect larger user settings. Keep the root at the browser default. Weights are `--regular` 400, `--medium` 500 and `--strong` 600.
+Self-host upright and real italic with extended Latin coverage, keep copyright and SIL Open Font License 1.1 with the files. Use the same release for browser, sheet measurement and embedded PDF fonts. See [Adobe's release](https://github.com/adobe-fonts/source-sans), [licence](https://raw.githubusercontent.com/adobe-fonts/source-sans/release/LICENSE.md) and [face metadata](https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/METADATA.pb). Bundle all faces with the app. Gate drawing, layout measurement and export on successful load and glyph checks. On failure show “Studio could not load its typeface.” and Retry. Ship this one error notice and the Retry label as static Source Sans 3 outlines with equivalent accessible text and a real button, independent of the font loader. Retry loads the same assets. Never measure or draw in a substitute typeface.
 
-| Token | px | Use |
-|---|---|---|
-| `--label` | 16 / 22 | Facts, fields, dates, status, disclosure copy |
-| `--action` | 16 / 22 | Buttons, selected tabs, L and R, counts |
-| `--sanskrit` | 16 / 24 | Regular italic directly under English |
-| `--body` | 18 / 26 | Cues, teacher notes, descriptions, differences |
-| `--name` | 18 / 24 | Object names, compact editor title, rail wordmark |
-| `--section` | 20 / 26 | Section starts, names in teaching view |
-| `--title` | 26 / 32 | Object or dialog title |
-| `--display` | 32 / 38 | Library, My work and wide document titles |
+Use each token as a CSS font shorthand. Values are size / line height in px at `--base` 16px. Respect larger user settings. Keep the root at the browser default. Weights are `--regular` 400 and `--strong` 600; the serif has 400 alone.
 
-Apply `--tight` to title and display only. Sentence case. Align prose and labels left. Center the two names under each index figure. Use tabular numerals for steps, counts and inputs. English document language. Wrap Vīrabhadrāsana B, Vṛkṣāsana and Śavāsana in `lang="sa-Latn"`. Keep NFC text, letter spacing normal, no artificial slant. Break at spaces first, then between grapheme clusters if necessary. Allow another line and preserve the depth of marks below ṭ, ṇ, ṣ and ṛ. Use the engine's normalized spelling only for matching.
+| Token | px | Typeface | Use |
+|---|---|---|---|
+| `--label` | 17 / 23 | Sans | Facts, dates, status, hints |
+| `--body` | 18 / 26 | Sans | Fields, notes, descriptions, differences, tabs |
+| `--action` | 18 / 23, 600 | Sans | Buttons, the current tab, L and R, counts |
+| `--sanskrit` | 21 / 27, below 360px 20 | Serif, true italic | Under the English name |
+| `--cue` | 22 / 30 | Serif | What the teacher says |
+| `--name` | 24 / 29 | Serif | Names in lists, title of an editor |
+| `--section` | 30 / 35 | Serif | Section starts, wordmark |
+| `--title` | 40 / 43, below 360px 34, on a laptop 48 | Serif | Title of a screen and of a dialog |
+
+Sentence case. Align prose and labels left. Center the two names under each index figure. Use tabular numerals for steps, counts and inputs. English document language. Wrap Vīrabhadrāsana B, Vṛkṣāsana and Śavāsana in `lang="sa-Latn"`. Keep NFC text, letter spacing normal, no artificial slant. Break at spaces first, then between grapheme clusters if necessary. Allow another line and preserve the depth of marks below ṭ, ṇ, ṣ and ṛ. Use the engine's normalized spelling only for matching.
 
 ## Frame and rhythm
 
-- `--s1` 4px joins a name to its reading. `--s2` 8px joins related actions. `--s3` 12px pads a row vertically. `--s4` 16px separates objects. `--s6` 24px separates sections. `--s8` 32px starts a new work area.
-- Phone reference `--phone-w` by `--phone-h`, 390 by 844px. Two equal tracks inside s4 edges with s4 gap. Span both for a document. Dock reserves `--dock` 56px plus `--safe`. Reserve the measured wrapped height when taller. Give scroll containers matching scroll padding.
-- Laptop reference `--laptop-w` by `--laptop-h`, 1440 by 900px. At `--bp-laptop` 900px replace dock with `--rail-small` 120px, inset main by s4. At `--bp-wide` 1200px use `--rail` 192px, s8 edges and s6 column gaps. Use five index tracks until `--bp-six` 1560px, then six. Ordinary two-pane views give flexible space to the figure and `--tools` 360px to controls. Limit reading columns to `--reading` 680px. Resolve breakpoint custom properties into media queries at build time.
+- `--s1` 4px joins a name to its reading. `--s2` 8px joins related actions. `--s3` 12px pads a row vertically. `--s4` 16px separates objects. `--s6` 24px separates sections. `--s8` 32px starts a new work area, `--s16` 64px a new section of a sheet. `--side` is the edge of a page: 20px, below 360px 16px, on a laptop 48px.
+- Phone reference `--phone-w` by `--phone-h`, 390 by 844px. Two equal tracks inside the edges with s4 gap. Span both for a document. The bar at the top is `--top` 64px high, on a laptop 84px, and scrolls with the page. The dock reserves `--dock` 56px plus `--safe`. Reserve the measured wrapped height when taller. Give scroll containers matching scroll padding.
+- Laptop reference `--laptop-w` by `--laptop-h`, 1440 by 900px. At `--bp-laptop` 900px the two places go from the dock into the bar at the top. Content is at most `--page` 1200px wide. At `--bp-wide` 1200px use s6 column gaps. Use five index tracks until `--bp-six` 1560px, then six. Ordinary two-pane views give flexible space to the figure and `--tools` 360px to controls. Limit reading columns to `--reading` 680px. Resolve breakpoint custom properties into media queries at build time.
 - Reflow by available space. At double zoom allow the narrower frame, wrap text and toolbars, then stack paired controls or reduce the grid to one track if labels or targets collide. Keep reading and tab order. Local horizontal scroll only for the angle list, variation chooser, page at zoom and source text. Ensure focus scrolls into view. No clipping at the dock or software keyboard.
-- `--flat` square edges on pages, rail, rows. `--corner` 4px only for controls and dialog. `--round` for circular landmarks and radio wells. `--elevation` none. `--hair` 1px powers `--divider` for groups, `--edge` for controls, `--floor` for section rules. `--stroke` 2px for line icons, `--rule` 3px for selected edges. No raised cards.
+- `--flat` square edges on everything. `--round` for circular landmarks and radio wells. `--elevation` none. No box stands around a group and no hairline between rows: space parts them, and the ground line (`ui/ground.tsx`), which runs from edge to edge. `--edge`, 1.5px of ink, is for outlined buttons, wells, the line a field stands on, and the upper end of a bar that stays. `--stroke` 2px for the focus, `--rule` 3px for the current tab and a chosen value. No raised cards.
 
 ## Components
 
@@ -78,10 +80,10 @@ Apply this table to every component below, including controls inside rows, menus
 | State | Rendering and behavior |
 |---|---|
 | Rest | Paper, ink and label unless a component specifies otherwise. Interactive targets at least `--hit` 44px square, including icon, link, handle and disclosure. Entire label activates its field. |
-| Pressed | Light surfaces fill with wash, solid blue goes to down. Keep the outline or selection mark. Commit on release inside. Cancel on Escape or pointer cancellation. |
-| Focus | `:focus-visible` uses `--focus` outside with `--gap` 2px of paper visible. Reserve space around the ring. Never replace selected styling. Back and dialog close restore focus to the opener. |
-| Selected | Action weight, blue rule and current, pressed or checked semantics. Lists use a leading rule and wash. Tabs underline. Checkboxes use an actual check. Text states the choice. |
-| Disabled | What has a fill or an edge at rest gets desk fill, soft text and edge. A quiet command, an icon alone, a link and a tab have neither and get none: only their text or icon turns soft, so that they never weigh more than the ones that work. Forced colors show both in the grey of the system. Native disabled where possible. Explain the missing condition alongside. Preserve layout and current value. |
+| Pressed | Light surfaces fill with wash, green goes to green-down. Keep the outline or selection mark. Commit on release inside. Cancel on Escape or pointer cancellation. |
+| Focus | `:focus-visible` uses `--focus` outside with `--gap` 3px of paper visible. Reserve space around the ring. A title that gets the focus when its screen opens shows none. Never replace selected styling. Back and dialog close restore focus to the opener. |
+| Selected | Action weight, ink rule (green for a tab) and current, pressed or checked semantics. Lists use a leading rule and wash. Tabs underline. Checkboxes use an actual check. Text states the choice. |
+| Disabled | What has a fill or an edge at rest gets wash, soft text and edge. A quiet command, an icon alone, a link and a tab have neither and get none: only their text or icon turns soft, so that they never weigh more than the ones that work. Forced colors show both in the grey of the system. Native disabled where possible. Explain the missing condition alongside. Preserve layout and current value. |
 | Busy | Keep the object visible. Flag its region busy, prevent duplicate commits and put a live verb in the action or adjacent status, such as “Preparing PDF”. Reserve width for both labels. |
 | Error | Error edge plus a plain reason and recovery action at the source. Connect the reason to the field. Keep edits, announce once, focus the first invalid field on submit. A body warning leaves Done enabled. |
 | Empty | Keep the heading and relevant controls. Give one short explanation with the actual next actions. Clear search restores the full list. Omit empty optional metadata and its space. |
@@ -90,17 +92,17 @@ Apply this table to every component below, including controls inside rows, menus
 
 | Component | Anatomy, dimensions and local states |
 |---|---|
-| Command | `--control` 48px minimum height, s4 horizontal inset, s2 gap, action text. One solid blue primary at most, white label. Secondary uses edge. Quiet command has plain ink. Icon only uses a hit square, centered `--icon` 20px glyph and accessible name. Use plain strokes for Back, Close, plus, minus, search, grip and disclosure. Destructive action says Remove or Delete in error ink and provides Undo. |
-| Link and origin | Black, always underlined, even during press. Origin immediately below the title in label text. “From” plus the name opens the trail. Inside the trail only a present parent is linked. A missing parent keeps its name as soft text. |
-| Navigation and toolbar | Two equal text buttons in the phone dock, active rule above. Stack below mark and wordmark on the laptop rail with active rule below. Divider at content edge. Object toolbar at least dock high, s2 gaps, Back left, commands right. Wrap object titles on a second row. Editors replace the phone dock with document actions. Back follows browser history, including dialogs. |
-| Tabs and angle strip | Single choice with s3 inline padding per item, hit height, divider across base. Rule aligned to active text. Use tablist for panels, radio group for value choices. Arrow keys move within group, Home and End reach extremes. Keep chosen item visible. |
-| Field and search | Label above by s1, control minimum, white, edge, s3 inset. Search has magnifier, accessible label and Clear on entry. Count in hint follows the library. Textarea starts at two control heights and grows. Source text wraps optionally. Keep pasted text intact on invalid input. |
+| Command | `--control` 52px minimum height, s4 horizontal inset, s2 gap, action text. One green primary at most, white label. Secondary uses edge. Quiet command has plain ink. Icon only uses a hit square, centered `--icon` 24px glyph and accessible name. Use plain strokes for Back, Close, plus, minus, search, grip and disclosure. Destructive action says Remove or Delete in error ink and provides Undo. |
+| Link and origin | Ink, always underlined, even during press. Origin immediately below the title in label text. “From” plus the name opens the trail. Inside the trail only a present parent is linked. A missing parent keeps its name as soft text. |
+| Bar at the top and navigation | The first line of every screen, also of an editor and of a dialog: the mark with the wordmark at the left, which leads Home, and the settings icon at the right. Back from Settings leads to the same place, scrolled as before. Home and Asanas stand between them on a laptop. On a phone they are the dock, on these two places alone. The current one is green, in action weight, with a rule below its word. Object toolbar at least dock high, s2 gaps, Back left, commands right. Wrap object titles on a second row. Back follows browser history, including dialogs. |
+| Tabs and angle strip | Single choice with s3 inline padding per item, hit height. Rule aligned to active text. Use tablist for panels, radio group for value choices. Arrow keys move within group, Home and End reach extremes. Keep chosen item visible. |
+| Field and search | Label above by s1, control minimum, on a line of ink, without a box. Search has magnifier, accessible label and Clear on entry. Count in hint follows the library. Textarea starts at two control heights and grows. Source text wraps optionally. Keep pasted text intact on invalid input. |
 | Filter, select and menu | Rectangular trigger, edge and trailing chevron. Filter says Family or Level until chosen, then label the value and show selected edge. Open a native select or a list of hit-high check rows. Commit closes single choice. Multiple selection has Done and Clear. Empty dependent list explains how to change the filter. |
-| Checkbox, radio and switch | Hit row, icon-sized well, stroke edge, s2 to label. Blue fill with white check, minus for mixed, dot for radio. Use checkboxes for Move both sides together, notes and screen wake. Announce refused wake lock and clear the check. |
-| Stepper and range | Minus and plus hit squares around a tabular field with unit. Disable only the end at its limit. Switch breaths to seconds explicitly. Precise uses labelled native range plus numeric field and unit, control height, icon thumb and blue current track. Announce the resulting value. |
-| Disclosure and dialog | Hit-high summary, swapped chevron, expanded content inset s3 with divider. Native dialog fills phone or centers at max `--dialog` 520px on desk, s6 padding, edge. Title and Close first, scrolling body, commands last. Constrain tab order, Escape cancels. No entrance animation. |
-| Review and status | One label line with wrapping quiet actions, s3 vertical inset and divider. Wash for decisions, error for a problem. Keep adjacent to the affected item. Use a polite live region for edits and undo, alert for blocked import or storage failure. Status stays until resolved or dismissed. What a new copy is, is said until its first change or until another page opens. No clock takes a status away. |
-| File input | Full-width command above paste field. On laptop plain edge surrounds the drop area, wash and blue rule while a file is over it. File picker is always available. List parsed names and outcomes before import. Reject unreadable content with reason and choose-again action. |
+| Checkbox, radio and switch | Hit row, `--well` 26px square with the edge, s2 to label. Green check in the white well, minus for mixed, dot of ink for radio. Use checkboxes for Move both sides together, notes and screen wake. Announce refused wake lock and clear the check. |
+| Stepper and range | Minus and plus hit squares around a tabular field with unit. Disable only the end at its limit. Switch breaths to seconds explicitly. Precise uses labelled native range plus numeric field and unit, control height, icon thumb and ink current track. Announce the resulting value. |
+| Disclosure and dialog | Hit-high summary, swapped chevron, expanded content below it. A native dialog is a screen of its own at every width, with the bar at the top; on a laptop its content has reading width. Title and Close first, scrolling body, commands last. Constrain tab order, Escape cancels. No entrance animation. |
+| Review and status | One label line with wrapping quiet actions, s3 vertical inset. Wash for decisions, error for a problem. Keep adjacent to the affected item. Use a polite live region for edits and undo, alert for blocked import or storage failure. Status stays until resolved or dismissed. What a new copy is, is said until its first change or until another page opens. No clock takes a status away. |
+| File input | Full-width command above paste field. On laptop plain edge surrounds the drop area, wash and a rule while a file is over it. File picker is always available. List parsed names and outcomes before import. Reject unreadable content with reason and choose-again action. |
 
 ### Figure and ground
 
@@ -123,7 +125,7 @@ Give each figure a text alternative generated from its name, side and camera. In
 
 ### Moving a body
 
-In Move, pin white circles with a blue stroke to head, shoulders, elbows, hand endpoints, hips, knees and feet. Rest diameter `--joint` 12px, selected `--picked` 20px with rule weight. Planted endpoints use filled blue `--anchor` 14px squares with a named Release action. Draw handles after the pose. Keep them in every tab, where taking one opens Move. Hide them from prints and comparison. Keep the selection name and planted state in text. Locked joints name the reason. A warning marks the joint with an error outline and a review line with the offered fix.
+In Move, pin white circles with an ink stroke to head, shoulders, elbows, hand endpoints, hips, knees and feet. Rest diameter `--joint` 12px, selected `--picked` 20px with rule weight. Planted endpoints use filled ink `--anchor` 14px squares with a named Release action. Draw handles after the pose. Keep them in every tab, where taking one opens Move. Hide them from prints and comparison. Keep the selection name and planted state in text. Locked joints name the reason. A warning marks the joint with an error outline and a review line with the offered fix.
 
 Give each control a hit square. When squares intersect, use one target for the cluster that opens a list of the named joints in hit rows. Selecting one closes the list, focuses that handle and assigns the whole target to it for the next drag. Restore the group after release. Keep a labelled joint selector beside the nudge controls so an obscured joint is reachable. Tab to the group, arrow through joints, Enter to select, then Tab to the same buttons used for touch. Escape cancels a drag. Announce the side, change and resulting angle on commit.
 
@@ -131,11 +133,11 @@ Give each control a hit square. When squares intersect, use one target for the c
 
 Place a short group of right-leaning strokes beside the written count. Draw a round-capped line `--tick-height` high, `--tick-width` wide, rotate by `--tick-rise` from vertical, repeat every `--tick-pitch`. Break after `--tick-group` strokes with s2 extra space. Above `--tick-groups` full groups or when the row wraps, use the words alone. Seconds and minutes have no strokes. For both sides draw the count once, per side, with the side order in text. Decorative strokes stay out of speech. No ticking or progress behavior.
 
-The Library mark is one group of blue strokes in `--brand-width` by `--brand-height`, on the right of the phone title or above the rail wordmark. [The key visual](mockups/22-key-visual.webp) expands one teaching step with names at left and the count at right. [The app icon](mockups/23-app-icon.webp) crops Warrior II at the shoulders. In a square `--icon-box` units across, center the open oval of height `--icon-oval` and arms spanning `--icon-span`, with five strokes of height `--icon-height` at `--icon-pitch` intervals below. Use `--icon-bar` pen width, `--icon-space` clear vertical gap and the same tilt. Center the combined drawing on paper. Keep the source square for platform masks.
+The mark is somebody who sits, seen from the front: head, one stroke from knee to knee over the shoulders, two crossed shins, the ground. Five strokes of the engine's pen, drawn by `npm run studio:pictures`. `--mark` 32px beside the wordmark "asanakit", in lower case, in the serif. The app icon is the mark in ink on a white square with air for the mask of a platform, the favicon goes to the edges. `npm run studio:pictures` makes both, and the picture for a message with the link.
 
 ### Motion
 
-Only the background of a pressed or newly selected control changes over `--state-time` 120ms with `--ease` ease-out so the finger gets a brief acknowledgment. The rule, check, focus ring and error are immediate. Use `--instant` 0ms for every other transition. Drag and orbit follow input directly, without momentum. A reorder shows a blue insertion rule until release. Keep the original in place until the drop. Original comparison switches directly so the teacher can see what changed. No animated pages, looping indicators, hover styles or alternate motion path.
+Only the background of a pressed or newly selected control changes over `--state-time` 120ms with `--ease` ease-out so the finger gets a brief acknowledgment. The rule, check, focus ring and error are immediate. Use `--instant` 0ms for every other transition. Drag and orbit follow input directly, without momentum. A reorder shows an insertion rule until release. Keep the original in place until the drop. Original comparison switches directly so the teacher can see what changed. No animated pages, looping indicators, hover styles or alternate motion path.
 
 ## The page beside the mat
 
@@ -146,7 +148,7 @@ Use [Tuesday beginners on paper](mockups/20-print-sheet.webp) as a reading test.
 - Separate sections and columns by `--gutter` 6mm. Cell width is live width less inter-column gutters divided by column count. Two columns on A4 give 90mm each. Inset each cell by `--pad` 2mm on all sides. Align the drawing grounds across a row, then the name baselines. Start the number and English name at the left. Add optional italic Sanskrit, then side order, count and phase, then the selected cues and notes. Separate drawing and caption by pad. Wrap every line. Measure the deepest cell to size the row.
 - Start the drawing slot at `--print-height` 68mm. Fit the full figure with pad as its air. Use the same pen proportions, with `--print-bone-min` 0.25mm minimum stroke for bones and ground. Printed ticks have `--print-tick` 0.35mm weight, `--print-pitch` 1.8mm spacing and `--print-rise` 3.5mm height. Keep the screen tilt, use pad between groups.
 - Free respects the selected column count. For One page and Two pages, test each allowed count, wrapping real copy first. Find the largest common slot that meets the page limit, down to `--print-min` 18mm. Prefer fewer columns on ties. Keep a section start with its first row. Break between rows, repeat section and rounds on continuation pages. Never crop an overlong note. Continue it with its step name. If no fit exists, show the measured page count and offer Free or a change to the included fields. Require that decision before printing.
-- Black and white only. Map all type, rules, ticks, right strokes and ruled blue to link black. Use `--print-left` for the left limbs and keep the two muscle colours of Anatomy, which a black printer still tells apart by the stripes. Send neutral greys as black-channel tints. Keep the named sides in text. Repeat R and L on the figure key even if the optional practice instruction is off. No blue, interface controls, shadows, printer headers or automatic shrink. Print at actual size.
+- Black and white only. Map all type, rules, ticks, right strokes and ruled blue to black. Use `--print-left` for the left limbs and keep the two muscle colours of Anatomy, which a black printer still tells apart by the stripes. Send neutral greys as black-channel tints. Keep the named sides in text. Repeat R and L on the figure key even if the optional practice instruction is off. No blue, interface controls, shadows, printer headers or automatic shrink. Print at actual size.
 
 | Token | Type / lead in pt | Equivalent mm, rounded | Use |
 |---|---|---|---|
@@ -155,7 +157,7 @@ Use [Tuesday beginners on paper](mockups/20-print-sheet.webp) as a reading test.
 | `--print-name` | 14 / 17 | 4.94 / 6.00 | Step number and name |
 | `--print-body` | 12 / 15 | 4.23 / 5.29 | All other text, true italic for Sanskrit |
 
-The smallest printed type corresponds to base text at CSS actual size. Show real pages in a keyboard-scrollable viewport on desk with edge and no shadow. Keep the smallest type at least base on screen. When a full page cannot fit, use a window on the page with named pan and zoom controls. As long as whole lines have room, from the first letter to the rounds at the end, center them, however little air is left. Otherwise begin with s4 before the lines. Fit page stops at the readable scale and explains any remaining scroll. Preserve the current step while changing settings. Give the preview a text reading order matching the sheet. Use this same page component in the builder and teaching view.
+The smallest printed type corresponds to base text at CSS actual size. Show real pages in a keyboard-scrollable viewport on wash with edge and no shadow. Keep the smallest type at least base on screen. When a full page cannot fit, use a window on the page with named pan and zoom controls. As long as whole lines have room, from the first letter to the rounds at the end, center them, however little air is left. Otherwise begin with s4 before the lines. Fit page stops at the readable scale and explains any remaining scroll. Preserve the current step while changing settings. Give the preview a text reading order matching the sheet. Use this same page component in the builder and teaching view.
 
 ## Ten screens
 
@@ -169,7 +171,7 @@ Every object opens read-only, with Edit as its one primary command. For a Librar
 
 Phone. Put search below the title and mark. Follow with Asanas / Sheets tabs, paired Family and Level filters and the two-track index. Filter choices show families and levels 1 to 5. Show matching personal asanas first with Mine in label type. The open button reads both names. Plus or long press opens a sheet picker with recent sheets and New sheet. The sheet index uses a first-row sample and title. Changing tabs preserves each query and scroll position.
 
-Laptop. Use the rail, full-width search and compact adjacent filters, then five or six tracks. Use the same search order and spelling rules as concept section 10. For an empty result quote the search, offer the three closest names and Clear filters. Announce result changes without moving focus.
+Laptop. Full-width search and compact adjacent filters, then five or six tracks. Use the same search order and spelling rules as concept section 10. For an empty result quote the search, offer the three closest names and Clear filters. Announce result changes without moving focus.
 
 ### 02 Asana
 
@@ -204,9 +206,9 @@ Laptop. Keep the toolbar above the real pages. Keep stores an unchanged received
 
 [Phone](mockups/05-sheet-builder-phone.webp) · [Laptop](mockups/05-sheet-builder-desktop.webp)
 
-Phone. Undo, Redo and Preview over the editable name, origin and section list. A section has name, rounds stepper and optional source. A step has a grip, thumbnail, number, name and facts. Tap the row to expand in wash with a blue leading rule. Keep grip, disclosure and selection checkbox separate. Add asanas opens a persistent picker with search, tile pluses, an announced running count and Done. Keep New section and Insert from a sheet available. Empty gives Add your first asana, Start from a ready sheet and Insert from a sheet.
+Phone. Undo, Redo and Preview over the editable name, origin and section list. A section has name, rounds stepper and optional source. A step has a grip, thumbnail, number, name and facts. Tap the row to expand in wash with a leading rule. Keep grip, disclosure and selection checkbox separate. Add asanas opens a persistent picker with search, tile pluses, an announced running count and Done. Keep New section and Insert from a sheet available. Empty gives Add your first asana, Start from a ready sheet and Insert from a sheet.
 
-Laptop. After the rail, lay out the `--picker` 240px library, flexible ordered list and live page, with vertical dividers. Reserve at least tools width for the list when possible. Let the page fill remaining space and scroll locally. If three readable panes no longer fit, put the live page below the list and keep Preview in the toolbar. On wide screens give the page the largest share. Share sits beside Preview.
+Laptop. Lay out the `--picker` 240px library, flexible ordered list and live page, with space between them. Reserve at least tools width for the list when possible. Let the page fill remaining space and scroll locally. If three readable panes no longer fit, put the live page below the list and keep Preview in the toolbar. On wide screens give the page the largest share. Share sits beside Preview.
 
 - Step controls start with One, Both sides, Left or Right, a duration stepper and Swap / Change this asana. More exposes breaths or seconds, inhale or exhale, note, camera, Duplicate, Remove and Move commands. Drag across sections or use Move up, Move down and Move to section. Select adds checkboxes and applies the same actions to a group. Announce the resulting position.
 - Change this asana defaults to the tapped occurrence. Mark an embedded edit with “Only in this sheet”, linked to its scope and Save to my asanas. Offer other occurrences by step number, unchecked. Swap offers variations, family, then search. Preserve side, duration and note. Clear the custom label.
@@ -216,7 +218,7 @@ Laptop. After the rail, lay out the `--picker` 240px library, flexible ordered l
 
 [Phone](mockups/06-origin-remix-phone.webp)
 
-Phone. Show Original and Mine in equal comparison tiles. List changes in body text, then the origin trail nearest first, with name, optional author and date separated by dividers. Link only available documents. For a sheet group step differences by added, removed, moved and changed. An empty trail reads “Made from scratch here.” Go back to the original is an outlined command. Clearing a variation's changes offers Undo.
+Phone. Show Original and Mine in equal comparison tiles. List changes in body text, then the origin trail nearest first, with name, optional author and date. Link only available documents. For a sheet group step differences by added, removed, moved and changed. An empty trail reads “Made from scratch here.” Go back to the original is an outlined command. Clearing a variation's changes offers Undo.
 
 Laptop. Comparison left, trail and actions in the tools column. Review newer drawing shows the pinned and proposed drawings at identical size. Apply variation changes to the proposal for review, show the body check there and offer Use new or Keep for each. A new received original leaves a personal copy alone. Compare with mine leads to the differences and Insert from a sheet.
 
@@ -243,7 +245,7 @@ Laptop. Put page stack left and tools right with output actions at the bottom. A
 
 [Phone](mockups/09-my-work-phone.webp)
 
-Phone. Settings beside the title. New sheet and Import, then search, backup age with Back up now and Sheets / Asanas / Collections tabs. Rows have a cover, name, changed date or received status, optional source and chevron. Most recently changed first. A collection opens a named list of sheets and asanas. Use the same object rows, check picker for membership and a field for the collection name. Share the collection as one `.asanakit.yaml` file. Keep Recently deleted beneath the list. A line above the rows has the number of objects at the left and Select at the right. Select turns the rows into check rows with Delete and Done in that line. Empty offers Open the Hatha Beginner Flow, Make a sheet and Open a file or link.
+Phone. New sheet and Import, then search, backup age with Back up now and Sheets / Asanas / Collections tabs. Rows have a cover, name, changed date or received status, optional source and chevron. Most recently changed first. A collection opens a named list of sheets and asanas. Use the same object rows, check picker for membership and a field for the collection name. Share the collection as one `.asanakit.yaml` file. Keep Recently deleted beneath the list. A line above the rows has the number of objects at the left and Select at the right. Select turns the rows into check rows with Delete and Done in that line. Empty offers Open the Hatha Beginner Flow, Make a sheet and Open a file or link.
 
 Laptop. Keep lists to reading width and move backup status and file actions into the tools column. Show a review line after ten changed objects or thirty days without backup. Include objects, history identifiers and settings in the backup. Expose the last twenty revisions on the object with dated rows and Restore. Deleted items retain Restore for thirty days. On first creation in iPhone Safari show the two illustrated home screen steps and Not now before writing. If deferred, keep the backup warning until a backup succeeds.
 
@@ -251,7 +253,7 @@ Laptop. Keep lists to reading width and move backup status and file actions into
 
 [Phone](mockups/10-settings-phone.webp)
 
-Phone. My work opens Settings with Back. Figure style is a single radio group. Each full-width row has a well, name, optional Default label and a real Warrior II sample on the right, with divider and s3 vertical inset. Order is Hand-drawn (`stick`, default), Ruled (`blueprint`), Outline, Solid and Anatomy. Keep the same solve, size, camera and ground. Default identifies Hand-drawn even when another radio is checked. Below, use paired choices for A4 / Letter and Right / Left under New sheets.
+Phone. The icon at the top right opens Settings with Back. Figure style is a single radio group. Each full-width row has a well, name, optional Default label and a real Warrior II sample on the right. Order is Hand-drawn (`stick`, default), Ruled (`blueprint`), Outline, Solid and Anatomy. Keep the same solve, size, camera and ground. Default identifies Hand-drawn even when another radio is checked. Below, use paired choices for A4 / Letter and Right / Left under New sheets.
 
 Laptop. The group occupies the reading column with new sheet choices in tools. Selection stores immediately on this device and travels in backup. Keep the last confirmed value on a failed write and show Retry. Style governs every figure outside a sheet, and a new sheet gets it. A sheet keeps its own style for every recipient, and one that names none is hand-drawn. Use A4 and Right as initial choices. Tuesday beginners explicitly starts Left. Changes to paper or start side apply only to new sheets.
 

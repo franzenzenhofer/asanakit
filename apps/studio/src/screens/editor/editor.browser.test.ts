@@ -228,7 +228,7 @@ describe('a change', () => {
     await field(NAME).fill('A longer name than before '.repeat(40));
     await button('Done').click();
     await said('Your last changes are only on this page, not in My work. This device has no room left for Studio.');
-    await page.evaluate(() => { location.hash = '#/my-work'; });
+    await page.evaluate(() => { location.hash = '#/home'; });
     await page.getByRole('heading', { level: 1, name: 'My work' }).waitFor();
     await addressIs('#/asana/own/edit');
     await said('Your last changes are only on this page');
@@ -243,7 +243,7 @@ describe('a change', () => {
     await open('#/asana/own/edit');
     await openDetails();
     await field(NAME).fill('Quick');
-    await page.evaluate(() => { location.hash = '#/my-work'; setTimeout(() => { location.hash = '#/asana/own/edit'; }, 20); });
+    await page.evaluate(() => { location.hash = '#/home'; setTimeout(() => { location.hash = '#/asana/own/edit'; }, 20); });
     await page.waitForTimeout(500);
     await title('Quick').waitFor();
     expect(await storedName('own')).toBe('Quick');
@@ -253,7 +253,7 @@ describe('a change', () => {
 describe('the way', () => {
   it('leads from Edit to the editor, and Done leads back, so that Back does not come to the asana twice', async () => {
     await addShort();
-    await open('#/my-work');
+    await open('#/home');
     await page.evaluate(() => { location.hash = '#/asana/short'; });
     await button('Edit').click();
     await addressIs('#/asana/short/edit');
@@ -263,7 +263,7 @@ describe('the way', () => {
     await addressIs('#/asana/short');
     await title('Hips').waitFor();
     await page.goBack();
-    await addressIs('#/my-work');
+    await addressIs('#/home');
   });
 
   it('leads from Edit of an asana of the Library to its copy, and Back from there to the original', async () => {
@@ -287,7 +287,7 @@ describe('the way', () => {
   });
 
   it.each(['Back', 'Done'])('leads with %s from an unchanged asana to its page, and nothing of it is in My work', async (command) => {
-    await open('#/library');
+    await open('#/asanas');
     await page.evaluate(() => { location.hash = '#/asana/virabhadrasana-b'; });
     await button('Edit').click();
     await firstChange().waitFor();
@@ -296,7 +296,7 @@ describe('the way', () => {
     await title('Warrior II').waitFor();
     expect((await store.list()).objects).toEqual([]);
     await page.goBack();
-    await addressIs('#/library');
+    await addressIs('#/asanas');
   });
 
   it('leads with Back to the copy when there is one, in the moment after the first change too', async () => {
@@ -322,7 +322,7 @@ describe('the way', () => {
   });
 
   it.each([['at once', 0], ['when it is stored', 800]])('leads with Back of the browser to the copy too, %s, and further back to where it began', async (_, wait) => {
-    await open('#/library');
+    await open('#/asanas');
     await page.evaluate(() => { location.hash = '#/asana/virabhadrasana-b'; });
     await button('Edit').click();
     await openChoose();
@@ -333,7 +333,7 @@ describe('the way', () => {
     await button('Edit').waitFor();
     expect((await store.list()).objects).toHaveLength(1);
     await page.goBack();
-    await addressIs('#/library');
+    await addressIs('#/asanas');
   });
 
   it('a link to the original still leads there', async () => {

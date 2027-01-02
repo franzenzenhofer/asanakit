@@ -6,7 +6,7 @@ import type { Teacher } from './teacher.js';
 const WARRIOR = 'Warrior II';
 
 const openWarrior = async (teacher: Teacher): Promise<void> => {
-  await teacher.goTo('Library');
+  await teacher.goTo('Asanas');
   await teacher.search(WARRIOR);
   await teacher.press(/Warrior II\b/, 'link');
   await teacher.sees(WARRIOR);
@@ -48,6 +48,7 @@ const addTwoViews = async (teacher: Teacher): Promise<void> => {
 scenario('c', 'one asana in three stances becomes a handout', async (arrive) => {
   const teacher = await arrive();
   await teacher.open();
+  await teacher.goTo('Asanas');
   await openWarrior(teacher);
   await teacher.picture('01-warrior');
   await teacher.press('Add to sheet');

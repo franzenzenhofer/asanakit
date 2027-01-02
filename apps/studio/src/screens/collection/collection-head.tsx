@@ -67,7 +67,7 @@ export const CollectionHead = ({ title, open, id }: CollectionHeadProps): JSX.El
   const about = useRef<HTMLDivElement>(null);
   const naming = useNaming(open);
   const session = open?.work.session;
-  const { done, back } = useLeaving({ kind: 'collection', id, work: session, changedAs: changedId(open?.state), parent: { page: 'my-work' } });
+  const { done, back } = useLeaving({ kind: 'collection', id, work: session, changedAs: changedId(open?.state), parent: { page: 'home' } });
   const isWide = useWide();
   const shut = (): void => {
     about.current?.querySelector('button')?.focus();

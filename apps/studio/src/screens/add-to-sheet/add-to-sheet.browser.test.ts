@@ -37,7 +37,7 @@ describe('the plus on a card', () => {
     const old = await add(bareSheet('old', 'Old one', ['Standing', 'Floor']));
     await add(bareSheet('last', 'Last one'));
     await add(bareSheet('friday', 'From a friend'), 'received');
-    await open('#/library');
+    await open('#/asanas');
     await plus('Corpse Pose').click();
     await dialog().getByText('Corpse Pose goes to the end of the sheet.').waitFor();
     await dialog().locator('.object-name').first().waitFor();
@@ -45,7 +45,7 @@ describe('the plus on a card', () => {
     await dialog().getByRole('button', { name: 'Old one' }).click();
     await said("Corpse Pose is in 'Old one'.");
     expect(await dialog().count()).toBe(0);
-    expect(new URL(page.url()).hash).toBe('#/library');
+    expect(new URL(page.url()).hash).toBe('#/asanas');
     await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Add Corpse Pose to a sheet');
     expect((await store.read('sheet', 'old'))?.text).toMatch(/name: Floor\n\s+steps:\n\s+- { pose: savasana }/);
     await inMessage('Undo').click();
@@ -54,7 +54,7 @@ describe('the plus on a card', () => {
   });
 
   it('makes a new sheet, which opens from the message, and which Undo takes away', async () => {
-    await open('#/library');
+    await open('#/asanas');
     await plus('Tree Pose').click();
     await dialog().getByText('You have no sheet yet. Tree Pose can be the first step of a new one.').waitFor();
     await dialog().getByRole('button', { name: 'New sheet' }).click();
@@ -73,7 +73,7 @@ describe('the plus on a card', () => {
   it('works for an own asana, which goes along whole', async () => {
     await add(poseText('my-tree', 'Tree of mine'));
     await add(bareSheet('new', 'Tuesday'));
-    await open('#/library');
+    await open('#/asanas');
     await page.getByRole('searchbox').fill('tree of mine');
     await plus('Tree of mine').click();
     await dialog().getByRole('button', { name: 'Tuesday' }).click();
@@ -83,7 +83,7 @@ describe('the plus on a card', () => {
 
   it('changes nothing when the sheet has gone on meanwhile', async () => {
     const was = await add(bareSheet('new', 'Tuesday'));
-    await open('#/library');
+    await open('#/asanas');
     await plus('Tree Pose').click();
     await dialog().getByRole('button', { name: 'Tuesday' }).click();
     await said("Tree Pose is in 'Tuesday'.");
@@ -95,7 +95,7 @@ describe('the plus on a card', () => {
   });
 
   it('says why there are no sheets on a page without https', async () => {
-    await page.goto(`${insecureStudio()}/#/library`);
+    await page.goto(`${insecureStudio()}/#/asanas`);
     await plus('Tree Pose').click();
     await dialog().getByText('Studio can keep your work only on a page whose address begins with https.').waitFor();
     await dialog().getByRole('button', { name: 'Close' }).click();
@@ -106,21 +106,21 @@ describe('the plus on a card', () => {
 describe('a finger that rests on a card', () => {
   it('opens the sheets, and lifting it neither follows the link nor picks a sheet', async () => {
     for (let n = 0; n < 12; n += 1) await add(bareSheet(`sheet-${n}`, `Sheet ${n}`));
-    await open('#/library');
+    await open('#/asanas');
     await rest(card('Tree Pose').first(), 900);
     await dialog().locator('.object-name').nth(11).waitFor();
     await page.waitForTimeout(300);
-    expect(new URL(page.url()).hash).toBe('#/library');
+    expect(new URL(page.url()).hash).toBe('#/asanas');
     expect(await page.locator('.message').count()).toBe(0);
     await dialog().getByRole('button', { name: 'Sheet 3', exact: true }).click();
     await said("Tree Pose is in 'Sheet 3'.");
   });
 
   it('that only taps opens the asana, and one that moves does nothing', async () => {
-    await open('#/library');
+    await open('#/asanas');
     await rest(card('Tree Pose').first(), 900, 40);
     expect(await dialog().count()).toBe(0);
-    expect(new URL(page.url()).hash).toBe('#/library');
+    expect(new URL(page.url()).hash).toBe('#/asanas');
     await rest(card('Tree Pose').first(), 50);
     await page.getByRole('heading', { level: 1, name: 'Tree Pose' }).waitFor();
     expect(await dialog().count()).toBe(0);
@@ -132,7 +132,7 @@ describe('for every hand', () => {
     await add(bareSheet('new', 'Tuesday'));
     for (const size of [PHONE, LAPTOP]) {
       await page.setViewportSize(size);
-      await open('#/library');
+      await open('#/asanas');
       await page.reload();
       const box = await plus('Tree Pose').boundingBox();
       expect([box?.width, box?.height]).toEqual([44, 44]);
@@ -151,7 +151,7 @@ describe('for every hand', () => {
   it('a keyboard is enough, and the second tab knows the new step at once', async () => {
     await add(bareSheet('new', 'Tuesday'));
     await other.goto(`${new URL(page.url() === 'about:blank' ? other.url() : page.url()).origin}/#/sheet/new`);
-    await open('#/library');
+    await open('#/asanas');
     await plus('Tree Pose').focus();
     await page.keyboard.press('Enter');
     await dialog().getByRole('button', { name: 'Tuesday' }).focus();

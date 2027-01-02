@@ -66,7 +66,7 @@ export const BuilderHead = ({ title, work, id, isWide }: BuilderHeadProps): JSX.
   const about = useRef<HTMLDivElement>(null);
   const isOpen = work !== undefined && (choice ?? work.bench.isBlank);
   const toggle = (): void => setChoice(!isOpen);
-  const { back } = useLeaving({ kind: 'sheet', id, work: work?.bench, changedAs: changedId(work?.state), parent: { page: 'my-work' } });
+  const { back } = useLeaving({ kind: 'sheet', id, work: work?.bench, changedAs: changedId(work?.state), parent: { page: 'home' } });
   const lead = (
     <>
       <h1 tabIndex={-1}>{title}</h1>

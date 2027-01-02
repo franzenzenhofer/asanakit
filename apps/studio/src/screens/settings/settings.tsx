@@ -105,7 +105,7 @@ export const Settings = (): JSX.Element => {
   const message = failed && { text: faultWords(failed.fault), tone: 'error' as const, actions: [{ label: 'Retry', run: (): void => choose(failed.wanted) }] };
   return (
     <>
-      <Toolbar onBack={() => goBack({ page: 'my-work' })} lead={<h1 tabIndex={-1}>{pageOf({ page: 'settings' }).title}</h1>} />
+      <Toolbar onBack={() => goBack({ page: 'home' })} lead={<h1 tabIndex={-1}>{pageOf({ page: 'settings' }).title}</h1>} />
       <MessagePlace message={message} />
       {fault !== undefined && <MessagePlace message={{ text: faultWords(fault), tone: 'error', actions: [{ label: 'Retry', run: retrySettings }] }} />}
       <div role="status">{picked && wholeSettings(picked) === undefined && <p>{stillToChooseWords(picked)}</p>}</div>

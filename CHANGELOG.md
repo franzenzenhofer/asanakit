@@ -133,6 +133,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `supta-vajrasana`, `bharadvajasana-ii` and `eka-pada-sirsasana`. The library has 169.
 - **Four more series**: `ashtanga-standing`, `ashtanga-primary-seated` and `ashtanga-finishing`, the parts of the Ashtanga practice as sheets of their
   own, and `evening-rest`.
+- `drawnAlong` of the engine is the pen of the hand-drawn figures: a stroke along points, as an outline to fill. The mark of the Studio is drawn with it.
 - **A muscle can have a side.** In `muscles` the name means both sides, as before, and `quadricepsL` or `quadricepsR` only the left or the right
   one, so the style Anatomy, the 3D view and the GLB colour the leg that works and not both. A list names a muscle once: `quadriceps` beside
   `quadricepsL`, or `quadricepsL` beside `quadricepsR`, is an error. `mirrorPose` swaps the sides, and `interpolatePose` keeps what both poses
@@ -402,8 +403,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   where they begin to where they end, and bend with the body over a joint. You see the ones the pose names, on the side that faces
   the camera: a full patch works, a striped one is stretched, so a black and white print says it too.
 - The Latin names of the rotator cuff and the spinal erectors are right, and `Shin` is called `Front of shin`.
-- All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine. The engine package
-  also holds the Medium weight, for the titles of the Studio.
+- All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine.
 - Names and teaching cues break into lines and stay inside the picture.
 - All figures of a sheet, printed or contact sheet, have one scale and one line weight, and the figures of a row stand on
   one floor line. The title of a contact sheet stands at the top left, as on a printed sheet.
@@ -450,7 +450,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 [asanakit Studio](https://asanakit.franzai.com) is built anew, for a teacher with a phone in one hand. Whoever has used the app before gets it
 by itself, at the second or third visit.
 
-- **Two places.** The Library has every asana and every ready sheet. My work has what is yours: sheets, asanas and collections, each stored
+- **A new look**: white ground, more space, names and titles in the book serif EB Garamond, one green for the button that matters, and a
+  ground line in place of boxes and hairlines. The logo, somebody who sits, is on top of every screen and leads Home; the icon at
+  the top right opens the settings and Back leads to the same place. The two places are called Home and Asanas, and their addresses are
+  `#/home` and `#/asanas`. The old addresses `#/library` and `#/my-work` are unknown. The app opens on Home.
+- **Two places.** Asanas has every asana and every ready sheet of the Library. Home has your own work: sheets, asanas and collections, each stored
   as you go, with Undo, earlier versions, and thirty days to bring back what you deleted.
 - **"Make my own"** on any sheet or asana gives you a copy to change. It says where it came from, and the original stays as it is.
 - **Build a sheet** by tapping asanas. Swap one, move it with a finger, set breaths, side and notes, take a section out of another sheet, and

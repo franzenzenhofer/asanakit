@@ -52,6 +52,7 @@ export { boneEndingAt, jointsOfBone } from './core/skeleton.js';
 export { resolveCamera, type CameraAngles, type CameraInput } from './core/camera.js';
 export type { BoneDef, BoneGroup, BoneSegment, Bounds, Bounds3, JointRotation, Rig, Side, Skeleton } from './core/types.js';
 export type { Quat } from './core/quat.js';
+export type { Vec2 } from './core/vec2.js';
 export type { Vec3 } from './core/vec3.js';
 
 // From a pose to places in its picture and back: for dots on the figure that a finger can pull, and for frames that fit it.

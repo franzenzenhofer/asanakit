@@ -21,9 +21,10 @@
   min-width: 0;
 }
 
+/* With a long title they take a line of their own before one of them breaks. */
 .toolbar-commands {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;

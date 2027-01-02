@@ -1,6 +1,7 @@
 /* The sheet view: a list to read on a phone, the pages on a laptop. */
 .sheet-head {
   display: grid;
+  gap: var(--s1);
   justify-items: start;
 }
 
@@ -128,9 +129,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Here a space follows, so that nobody hears the number and the name as one word. */
+/* Here a space follows, so that nobody hears the number and the name as one word. One line goes below both. */
 .object-name > .step-number {
-  margin-right: var(--s2);
+  margin-right: var(--flat);
 }
 
 .step-line > .step-hold {
@@ -257,7 +258,7 @@
 
   .sheet-view:has(.desk) {
     display: grid;
-    grid-template-rows: auto minmax(var(--stage), 1fr);
+    grid-template-rows: auto minmax(calc(var(--stage) + var(--control) * 2), 1fr);
     height: calc(100dvh - var(--top));
   }
 

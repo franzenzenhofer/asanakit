@@ -86,22 +86,6 @@ describe('a bundled sheet on a phone', () => {
     expect(await drawn()).toBeLessThan(8);
   });
 
-  it('scrolls below the navigation, which stays readable', async () => {
-    await open(HATHA);
-    await steps().first().waitFor();
-    const covered = await page.evaluate(() => {
-      const library = document.querySelector('nav a')?.getBoundingClientRect() ?? new DOMRect();
-      const found: string[] = [];
-      for (let top = 0; top < 1500; top += 25) {
-        window.scrollTo(0, top);
-        const seen = document.elementFromPoint(library.x + library.width / 2, library.y + library.height / 2);
-        if (seen?.closest('nav') === null) found.push(`${top}: ${seen.className}`);
-      }
-      return found;
-    });
-    expect(covered).toEqual([]);
-  });
-
   it('has no command that leads nowhere, and all are large enough for a finger', async () => {
     await open(HATHA);
     await button('Edit').waitFor();
@@ -132,6 +116,8 @@ describe('a bundled sheet on a laptop', () => {
   });
 
   it('has whole lines in the window, with the rounds at their end and the same room at both sides, and scrolls with the keys', async () => {
+    // Just wide enough for the lines at the size that can be read.
+    await page.setViewportSize({ ...LAPTOP, width: 1180 });
     await open(HATHA);
     await page.locator('.paper-picture text').first().waitFor();
     const desk = await page.locator('.desk').boundingBox();
@@ -259,7 +245,6 @@ describe('Edit', () => {
     await link('From Hatha Beginner Flow').waitFor();
     expect(await steps().count()).toBe(18);
     await button('Edit').waitFor();
-    expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     await link('From Hatha Beginner Flow').click();
     await page.waitForURL(new RegExp(`#/sheet/${copy.id}/origin$`));
     await page.goBack();
@@ -323,8 +308,8 @@ describe('the address of a sheet', () => {
   it('that no sheet has says so, and leads on', async () => {
     await open('#/sheet/monday');
     await page.getByText('This sheet is not on this device.').waitFor();
-    expect(await page.getByRole('main').getByRole('link').allTextContents()).toEqual(['Open the Library', 'Import a file or a link', 'Look in Recently deleted']);
-    expect(await link('Look in Recently deleted').getAttribute('href')).toBe('#/my-work/deleted');
+    expect(await page.getByRole('main').getByRole('link').allTextContents()).toEqual(['Open Asanas', 'Import a file or a link', 'Look in Recently deleted']);
+    expect(await link('Look in Recently deleted').getAttribute('href')).toBe('#/home/deleted');
   });
 });
 
@@ -382,7 +367,7 @@ describe('an own sheet', () => {
     await askDatabase(other, 'put', { ...mixed, id: 'hatha-beginner', name: 'My Hatha' });
     await open(HATHA);
     await said("Studio cannot read the sheet 'My Hatha'. It stays on this device as it is.");
-    expect(await link('Open My work').getAttribute('href')).toBe('#/my-work');
+    expect(await link('Go to Home').getAttribute('href')).toBe('#/home');
     expect(await button('Edit').count()).toBe(0);
   });
 });
@@ -429,7 +414,7 @@ describe('Keep screen on', () => {
     await box().focus();
     await page.keyboard.press('Space');
     await locksAre([true, false]);
-    await link('My work').click();
+    await link('asanakit').click();
     await locksAre([true, true]);
   });
 
@@ -478,7 +463,7 @@ it('everything can be reached with the keyboard, in the order in which it is rea
   await addMixed(await libraryHash('tadasana'), 'received');
   await open('#/sheet/mixed');
   await page.locator('.paper').first().waitFor();
-  for (const name of ['Library', 'My work', 'Back', 'Edit', 'Print', 'Keep screen on', 'Share', 'Pages']) {
+  for (const name of ['asanakit', 'Home', 'Asanas', 'Settings', 'Back', 'Edit', 'Print', 'Share', 'Keep screen on', 'Pages']) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
     expect(await focused.and(page.getByRole('link', { name }).or(button(name)).or(page.getByRole('checkbox', { name })).or(page.getByRole('region', { name, exact: true }))).count(), name).toBe(1);

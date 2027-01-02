@@ -17,7 +17,7 @@ interface ShellProps {
 }
 
 /** The places themselves. What was opened from them has its own commands at the lower edge of a phone. */
-const HAS_DOCK: ReadonlySet<Route['page']> = new Set(['library', 'my-work']);
+const HAS_DOCK: ReadonlySet<Route['page']> = new Set(['home', 'asanas']);
 
 /** The frame around every screen. Title of the document and focus follow the route. A screen that knows a better title says it with `nameWindow`. */
 export const Shell = ({ route, place, children }: ShellProps): JSX.Element => {

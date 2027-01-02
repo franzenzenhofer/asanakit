@@ -54,7 +54,7 @@ describe('the built Studio', () => {
   it('changes its layout at the widths of the design and for a printer, its greys for forced colours, and nothing for anything else', async () => {
     const queries = new Set((await site.all('.css')).match(/@media[^{]*/g));
     expect([...queries].sort()).toEqual(
-      ['@media print', '@media(forced-colors:active)', '@media(min-width:1200px)', '@media(min-width:1560px)', '@media(min-width:900px)']);
+      ['@media print', '@media(forced-colors:active)', '@media(max-width:359px)', '@media(min-width:1200px)', '@media(min-width:1560px)', '@media(min-width:900px)']);
   });
 
   it('can be put on the home screen, in the colour of the paper', async () => {

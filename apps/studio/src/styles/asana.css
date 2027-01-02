@@ -59,6 +59,7 @@
 /* Five pictures of one asana in one line, also on a narrow phone, where the pictures give way before the words do. */
 .style-switch .strip-items {
   display: grid;
+  margin-left: calc((var(--rule) + var(--gap)) * -1);
   grid-template-columns: repeat(5, minmax(min-content, 1fr));
   gap: var(--flat);
 }
@@ -67,7 +68,11 @@
   display: grid;
   grid-template-columns: 100%;
   justify-items: center;
+  align-content: start;
   padding: var(--s1) var(--flat) var(--s2);
+  overflow-wrap: normal;
+  white-space: normal;
+  text-align: center;
 }
 
 .style-switch .strip-item > span {
@@ -115,6 +120,10 @@
 .asana-variations > h2 {
   margin: var(--flat);
   font: var(--section);
+}
+
+.asana-variations > h2 {
+  margin-top: var(--s6);
 }
 
 .asana-reading > h2:not(:first-child) {
@@ -220,7 +229,7 @@
   }
 
   .asana-stage > .figure > .figure-drawing {
-    height: calc(var(--stage-wide) - var(--thumb));
+    height: clamp(var(--stage), calc(100dvh - var(--top) - var(--control) * 5.5), calc(var(--stage-wide) - var(--thumb)));
   }
 
   .asana-commands {

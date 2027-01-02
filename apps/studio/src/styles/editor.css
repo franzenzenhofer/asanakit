@@ -29,6 +29,16 @@ main:has(.editor) {
   font: var(--name);
 }
 
+/* Room for the two lines of the longest one, so nothing moves when another takes its place. */
+.editor-head > .editor-title > :is(.first-change, .editor-from, .page-link) {
+  min-height: calc(var(--base) * 2.9);
+}
+
+/* On a laptop they stand on the line of the title. */
+.toolbar-lead > .first-change {
+  min-height: 0;
+}
+
 .editor-from {
   margin: var(--flat);
   color: var(--soft);
@@ -58,8 +68,12 @@ main:has(.editor) {
 .pull {
   position: absolute;
   inset: var(--flat) var(--flat) auto;
-  height: var(--stage);
   pointer-events: none;
+}
+
+/* On a low phone the figure gives the panel room. The dots have the size of the drawing. */
+:is(.editor-figure .figure-stage > .figure-drawing, .pull) {
+  height: clamp(var(--tile), calc(100dvh - var(--top) - var(--control) * 9), var(--stage));
 }
 
 .pull-dots {
@@ -179,7 +193,7 @@ main:has(.editor) {
 .editor-panel {
   display: flex;
   flex-direction: column;
-  padding-top: var(--s2);
+  padding-top: var(--s1);
 }
 
 .editor-panel > .tabs {
@@ -200,14 +214,19 @@ main:has(.editor) {
   background: var(--paper);
 }
 
+/* What gets the focus stands clear of it. */
+:root:has(.editor-body-check .message) {
+  scroll-padding-bottom: calc(var(--control) * 4);
+}
+
 .editor-body-check .message {
   padding-bottom: var(--safe);
 }
 
-/* As with the strip: the padding holds the focus rings that the scrolling would cut off. */
+/* As with the strip: the padding holds what the scrolling would cut off. */
 .editor-panel [role='tabpanel'] {
-  margin-inline: calc((var(--rule) + var(--gap)) * -1);
-  padding: var(--s3) calc(var(--rule) + var(--gap)) calc(var(--s4) + var(--safe));
+  margin-inline: calc((var(--rule) + var(--gap) + var(--s3)) * -1);
+  padding: var(--s3) calc(var(--rule) + var(--gap) + var(--s3)) calc(var(--s4) + var(--safe));
   overflow-y: auto;
 }
 
@@ -286,8 +305,9 @@ main:has(.editor) {
     overflow-y: auto;
   }
 
-  .pull {
-    height: var(--stage-wide);
+  /* The commands below the figure are in view as well, in a window that is high enough for both. The dots have the size of the drawing. */
+  :is(.editor-figure .figure-stage > .figure-drawing, .pull) {
+    height: clamp(var(--stage), calc(100dvh - var(--top) - var(--control) * 5), var(--stage-wide));
   }
 
   .editor-stage > .editor-view {

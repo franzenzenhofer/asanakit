@@ -8,7 +8,7 @@ import { addFlow, addShort, damage, dialog, drawn, row, search, shows, tab } fro
 import type { States } from './state.js';
 
 const openLibrary = async (): Promise<void> => {
-  await open('#/library');
+  await open('#/asanas');
   await drawn('.index-card');
 };
 
@@ -36,11 +36,14 @@ const LIBRARY: States = [
   { name: 'no sheet found', reach: async () => { await openLibrary(); await tab('Sheets'); await search('zzz'); await shows("Nothing called 'zzz'."); } },
   { name: 'the question to which sheet an asana goes', reach: async () => { await addFlow(); await askWhereTo(); await row('Tuesday beginners').waitFor(); } },
   { name: 'an asana that went into a new sheet', reach: async () => { await askWhereTo(); await button('New sheet').click(); await button('Undo').waitFor(); } },
-  { name: 'settings that Studio cannot use', reach: async () => { await refuseSettings(); await open('#/library'); await button('Open Settings').waitFor(); } },
+  { name: 'settings that Studio cannot use', reach: async () => { await refuseSettings(); await open('#/asanas'); await button('Open Settings').waitFor(); } },
   {
     name: 'without its typeface',
-    reach: async () => { await page.route('**/*.woff2', (route) => route.abort()); await open('#/library'); await page.locator('.typeface-notice').waitFor(); },
-    exceptions: [{ rule: 'no-logo', element: 'body', reason: 'Without the typeface there is nothing to write the wordmark with, and no screen behind the notice.' }],
+    reach: async () => { await page.route('**/*.woff2', (route) => route.abort()); await open('#/asanas'); await page.locator('.typeface-notice').waitFor(); },
+    exceptions: [
+      { rule: 'no-logo', element: 'body', reason: 'Without the typeface there is nothing to write the wordmark with.' },
+      { rule: 'no-settings', element: 'body', reason: 'Nothing but Retry leads on from this notice.' },
+    ],
   },
 ];
 
@@ -52,7 +55,7 @@ const addWork = async (): Promise<void> => {
 };
 
 const openWork = async (): Promise<void> => {
-  await open('#/my-work');
+  await open('#/home');
   await page.getByRole('tablist').waitFor();
 };
 
@@ -70,7 +73,7 @@ const selectMonday = async (): Promise<void> => {
 };
 
 const MY_WORK: States = [
-  { name: 'with nothing in it', reach: async () => { await open('#/my-work'); await shows('Three ways to start'); } },
+  { name: 'with nothing in it', reach: async () => { await open('#/home'); await shows('Three ways to start'); } },
   { name: 'sheets', reach: async () => { await openFilled(); await tab('Sheets'); await drawn('.object-cover'); } },
   { name: 'asanas', reach: async () => { await openFilled(); await tab('Asanas'); await row('Short stance').waitFor(); } },
   { name: 'collections', reach: async () => { await openFilled(); await tab('Collections'); await row('Course').waitFor(); } },
@@ -88,25 +91,25 @@ const MY_WORK: States = [
     name: 'the way to the home screen of an iPhone',
     reach: async () => {
       await page.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { value: false }); });
-      await open('#/my-work');
+      await open('#/home');
       await button('New sheet').click();
       await page.waitForURL(/#\/sheet\/[^/]+\/edit$/);
-      await open('#/my-work');
+      await open('#/home');
       await dialog().waitFor();
     },
   },
-  { name: 'on an address without https', reach: async () => { await page.goto(`${insecureStudio()}/#/my-work`); await said('Studio can keep your work only on a page'); } },
+  { name: 'on an address without https', reach: async () => { await page.goto(`${insecureStudio()}/#/home`); await said('Studio can keep your work only on a page'); } },
 ];
 
 const deleteFlow = async (): Promise<void> => {
   const was = await addFlow();
   await store.change([{ do: 'remove', was }]);
-  await open('#/my-work/deleted');
+  await open('#/home/deleted');
   await row('Tuesday beginners').waitFor();
 };
 
 const DELETED: States = [
-  { name: 'with nothing in it', reach: async () => { await open('#/my-work/deleted'); await shows('Nothing is here now.'); } },
+  { name: 'with nothing in it', reach: async () => { await open('#/home/deleted'); await shows('Nothing is here now.'); } },
   { name: 'with a sheet', reach: async () => { await deleteFlow(); await drawn('.object-cover'); } },
   { name: 'after it was restored', reach: async () => { await deleteFlow(); await row('Tuesday beginners').getByRole('button').click(); await page.locator('.message').waitFor(); } },
 ];
@@ -118,4 +121,4 @@ const SETTINGS: States = [
 
 const UNKNOWN: States = [{ name: 'an address without a page', reach: async () => { await open('#/nowhere'); await title('Page not found').waitFor(); } }];
 
-export const PLACES = { library: LIBRARY, 'my-work': MY_WORK, deleted: DELETED, settings: SETTINGS, unknown: UNKNOWN } satisfies Partial<Record<Route['page'], States>>;
+export const PLACES = { asanas: LIBRARY, home: MY_WORK, deleted: DELETED, settings: SETTINGS, unknown: UNKNOWN } satisfies Partial<Record<Route['page'], States>>;

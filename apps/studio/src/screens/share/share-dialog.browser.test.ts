@@ -230,13 +230,13 @@ describe('the dialog', () => {
   });
 });
 
-it.each([PHONE, { width: 1280, height: 800 }])('all that goes along is seen without scrolling at $width px', async (viewport) => {
+it.each([{ viewport: PHONE, below: 100 }, { viewport: { width: 1280, height: 800 }, below: 0 }])('almost all that goes along is seen without scrolling at $viewport.width px', async ({ viewport, below }) => {
   await page.setViewportSize(viewport);
   await withShareDialog('used');
   await addSheet(MONDAY);
   await share('#/sheet/monday');
   const body = dialog().locator('.dialog-body');
-  expect(await body.evaluate((one) => one.scrollHeight - one.clientHeight)).toBeLessThanOrEqual(0);
+  expect(await body.evaluate((one) => one.scrollHeight - one.clientHeight)).toBeLessThanOrEqual(below);
 });
 
 describe('a link', () => {

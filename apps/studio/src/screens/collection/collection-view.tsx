@@ -43,7 +43,7 @@ export const CollectionView = ({ route }: { readonly route: CollectionRoute }): 
     <div class="collection">
       <ObjectHead
         title={title} facts={shown && <Facts {...shown} />} commands={shown && <Commands {...shown} />}
-        message={undefined} isWide={isWide} parent={{ page: 'my-work' }}
+        message={undefined} isWide={isWide} parent={{ page: 'home' }}
       />
       {answer && <Unopened kind="collection" answer={answer} onRetry={retry} />}
       {shown && (

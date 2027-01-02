@@ -50,7 +50,7 @@ const focused = (): Promise<string | null> => page.evaluate(() => document.activ
 
 describe('finding an asana', () => {
   it('"shavasana" leads to Corpse Pose, and Back to the search', async () => {
-    await open('#/library');
+    await open('#/asanas');
     await page.getByRole('searchbox', { name: `Search ${ASANAS} asanas` }).fill('shavasana');
     await status('1 asana');
     await cards().click();
@@ -58,7 +58,7 @@ describe('finding an asana', () => {
     await page.locator('.figure-stage svg').first().waitFor();
     expect(new URL(page.url()).hash).toBe('#/asana/savasana');
     await button('Back').click();
-    await heading('Library');
+    await heading('Asanas');
     expect(await field().inputValue()).toBe('shavasana');
     expect(await names()).toEqual(['Corpse Pose']);
   });
@@ -66,7 +66,7 @@ describe('finding an asana', () => {
   it('begins with the easy standing asanas, and asks for no text of a file', async () => {
     const asked: string[] = [];
     page.on('request', (request) => asked.push(request.url()));
-    await open('#/library');
+    await open('#/asanas');
     await status(`${ASANAS} asanas`);
     await cards().first().locator('svg').first().waitFor();
     const text = await Promise.all(asked.filter((address) => address.endsWith('.js')).map(async (address) => (await fetch(address)).text()));
@@ -82,7 +82,7 @@ describe('finding an asana', () => {
 
   it('shows an own one first, marked as such, and only when somebody searches', async () => {
     await add(poseText('my-tree', 'Tree of mine'));
-    await open('#/library');
+    await open('#/asanas');
     await status(`${ASANAS} asanas`);
     await field().fill('tree');
     await cards().filter({ hasText: 'Mine' }).waitFor();
@@ -94,7 +94,7 @@ describe('finding an asana', () => {
 
   it('does not call mine what was shared', async () => {
     await store.change([{ do: 'add', text: poseText('her-tree', 'Tree of hers'), origin: 'received' }]);
-    await open('#/library');
+    await open('#/asanas');
     await field().fill('tree');
     await cards().filter({ hasText: 'Tree of hers' }).filter({ hasText: 'Shared with you' }).waitFor();
     expect(await cards().filter({ hasText: 'Mine' }).count()).toBe(0);
@@ -103,7 +103,7 @@ describe('finding an asana', () => {
 
 describe('going back', () => {
   it('finds the filters, the place on the page and the opened card', async () => {
-    await open('#/library');
+    await open('#/asanas');
     await page.getByRole('combobox', { name: 'Family' }).selectOption('Standing');
     await page.getByRole('combobox', { name: 'Level' }).selectOption('Level 2');
     const found = await names();
@@ -118,26 +118,27 @@ describe('going back', () => {
     expect(await scrollTop()).toBe(0);
     await expect.poll(focused).toBe('H1');
     await page.goBack();
-    await heading('Library');
+    await heading('Asanas');
     expect(await names()).toEqual(found);
     await expect.poll(scrollTop).toBe(top);
     await expect.poll(focused).toBe(address);
   });
 
   it('is not the same as opening the page again', async () => {
-    await open('#/library');
+    await open('#/asanas');
     await cards().nth(20).scrollIntoViewIfNeeded();
     await cards().nth(20).click();
     await button('Back').waitFor();
-    await page.locator('nav').getByRole('link', { name: 'Library' }).click();
-    await heading('Library');
+    await page.getByRole('link', { name: 'asanakit' }).click();
+    await page.locator('nav').getByRole('link', { name: 'Asanas' }).click();
+    await heading('Asanas');
     expect(await scrollTop()).toBe(0);
     await expect.poll(focused).toBe('H1');
   });
 
   it('finds the place in My work too, whose list is read again', async () => {
     for (let n = 10; n < 40; n += 1) await add(poseText(`tree-${n}`, `Tree ${n}`));
-    await open('#/my-work');
+    await open('#/home');
     await page.getByRole('tab', { name: 'Asanas' }).click();
     const row = page.getByRole('link', { name: 'Tree 12', exact: true });
     await row.scrollIntoViewIfNeeded();
@@ -154,7 +155,7 @@ describe('going back', () => {
 
 describe('when nothing is there', () => {
   it('the search is quoted, and the closest names lead on', async () => {
-    await open('#/library');
+    await open('#/asanas');
     await field().fill('lotuss flower');
     await page.getByText("Nothing called 'lotuss flower'.").first().waitFor({ state: 'attached' });
     const offered = await page.locator('.close-names button').allTextContents();
@@ -166,7 +167,7 @@ describe('when nothing is there', () => {
   });
 
   it('filters that hide every find are named and can be cleared, and the search stays', async () => {
-    await open('#/library');
+    await open('#/asanas');
     await page.getByRole('combobox', { name: 'Family' }).selectOption('Seated');
     await field().fill('shavasana');
     await page.locator('.index-nothing').getByText("Nothing called 'shavasana' in Seated.").waitFor();
@@ -178,7 +179,7 @@ describe('when nothing is there', () => {
 
   it('My work offers its closest names', async () => {
     await add(poseText('palm', 'Swaying palm'));
-    await open('#/my-work');
+    await open('#/home');
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await field().fill('swayingpolmx');
     await button('Swaying palm').click();
@@ -188,7 +189,7 @@ describe('when nothing is there', () => {
 
 describe('the sheets', () => {
   it('have a search of their own, and each tab keeps what it had', async () => {
-    await open('#/library');
+    await open('#/asanas');
     await field().fill('tree');
     await page.getByRole('tab', { name: 'Sheets' }).click();
     await status('8 sheets');
@@ -220,7 +221,7 @@ const drawn = (): Promise<{ readonly drawn: number; readonly blank: number; read
 });
 
 it('only the figures on the screen and near it are drawn, wherever somebody scrolls', async () => {
-  await open('#/library');
+  await open('#/asanas');
   await status(`${ASANAS} asanas`);
   await expect.poll(drawn).toMatchObject({ blank: 0, first: true });
   expect((await drawn()).drawn).toBeLessThan(20);
@@ -232,7 +233,7 @@ it('only the figures on the screen and near it are drawn, wherever somebody scro
 });
 
 it('what is scrolled under the dock does not show through it', async () => {
-  await open('#/library');
+  await open('#/asanas');
   await status(`${ASANAS} asanas`);
   const seenOnDock = (): Promise<number> => page.evaluate(() => {
     const top = document.querySelector('nav')?.getBoundingClientRect().top ?? 0;
@@ -256,7 +257,7 @@ describe('what goes wrong', () => {
 
   it('a damaged own asana is mentioned when somebody searches, and its page says so', async () => {
     await damage();
-    await open('#/library');
+    await open('#/asanas');
     await field().fill('old');
     await said('One of your own asanas is damaged and cannot be searched.');
     await open('#/asana/old');
@@ -264,7 +265,7 @@ describe('what goes wrong', () => {
   });
 
   it('without a store the Library can be searched, and says what is missing', async () => {
-    await page.goto(`${insecureStudio()}/#/library`);
+    await page.goto(`${insecureStudio()}/#/asanas`);
     await field().fill('shavasana');
     await status('1 asana');
     await said('Your own asanas cannot be opened, so only the Library is searched.');
@@ -275,8 +276,8 @@ describe('what goes wrong', () => {
   it('an asana that is not here says where it may be', async () => {
     await open('#/asana/monday');
     await page.getByText('This asana is not on this device.').waitFor();
-    expect(await page.getByRole('link', { name: 'Recently deleted' }).getAttribute('href')).toBe('#/my-work/deleted');
-    await page.getByRole('link', { name: 'Open the Library' }).click();
-    await heading('Library');
+    expect(await page.getByRole('link', { name: 'Recently deleted' }).getAttribute('href')).toBe('#/home/deleted');
+    await page.getByRole('link', { name: 'Open Asanas' }).click();
+    await heading('Asanas');
   });
 });

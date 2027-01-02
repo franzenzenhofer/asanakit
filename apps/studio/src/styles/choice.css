@@ -110,11 +110,13 @@
   min-width: 0;
 }
 
-/* It scrolls by itself, and what scrolls cuts off a focus ring: the padding holds the ring, the margin takes the room back. */
+/* It scrolls by itself, and what scrolls cuts off a focus ring: the padding holds the ring, the margin takes the room back.
+   The first word stands at the edge of the page, and its hit area reaches beyond. */
 .strip-items {
   position: relative;
   display: flex;
   margin: calc((var(--rule) + var(--gap)) * -1);
+  margin-left: calc((var(--rule) + var(--gap) + var(--s3)) * -1);
   padding: calc(var(--rule) + var(--gap));
   overflow-x: auto;
   /* The item with the focus lies over the next one, but not over a bar of the page. */
@@ -173,7 +175,7 @@
   color: var(--soft);
 }
 
-.strip-item:has(:focus-visible) {
+.strip-item:is(:focus-visible, :has(:focus-visible)) {
   /* The next item would cover its side of the ring. */
   z-index: 1;
   outline: var(--focus);

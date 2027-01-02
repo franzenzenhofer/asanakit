@@ -4,7 +4,7 @@ import type { Exception, Finding } from './state.js';
 
 /** What is wrong with an element. */
 interface Trouble {
-  readonly rule: 'two-way-scrolling' | 'cut-off' | 'over-each-other' | 'hidden-focus' | 'no-logo';
+  readonly rule: 'two-way-scrolling' | 'cut-off' | 'over-each-other' | 'hidden-focus' | 'no-logo' | 'no-settings';
   readonly element: Element;
   readonly why: string;
 }
@@ -29,8 +29,8 @@ const isUnseen = (element: Element): boolean =>
 /** What the design lets scroll sideways: the pages of paper, tabs and strips, and a row of pictures to choose from. */
 const mayScroll = (element: Element): boolean => element.matches('.desk, [role="tablist"], [role="radiogroup"], .picture-row');
 
-/** The page behind an open dialog stands still, and whoever types into a field sees the end of a long text. */
-const mayCut = (element: Element): boolean => element.matches('html, input:not([type="number"])');
+/** The page behind an open dialog stands still, a ground goes past both edges of the page, and whoever types into a field sees the end of a long text. */
+const mayCut = (element: Element): boolean => element.matches('html, main, input:not([type="number"])');
 
 const isInScroller = (element: Element | null): boolean =>
   element !== null && (mayScroll(element) || isInScroller(element.parentElement));
@@ -68,6 +68,13 @@ const seenPart = (element: Element | null, { left, right, top, bottom }: DOMRect
 const isWritten = (element: Element | null): element is HTMLElement =>
   element instanceof HTMLElement && !isUnseen(element) && element.closest('option, textarea') === null;
 
+/** A box of a text is as high as its typeface allows a letter to be, and in a book serif that is more than the line. */
+const asLine = (element: Element, { left, top, width, height }: DOMRect): DOMRect => {
+  const line = parseFloat(getComputedStyle(element).lineHeight);
+  const beyond = Math.max(height - line, 0) || 0;
+  return new DOMRect(left, top + beyond / 2, width, height - beyond);
+};
+
 const linesOf = (scope: Element): Line[] => {
   const lines: Line[] = [];
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
@@ -77,7 +84,7 @@ const linesOf = (scope: Element): Line[] => {
     const range = document.createRange();
     range.selectNodeContents(node);
     const layer = layerOf(element, scope);
-    lines.push(...[...range.getClientRects()].map((box) => seenPart(element, box)).filter(({ width, height }) => width >= 1 && height >= 1)
+    lines.push(...[...range.getClientRects()].map((box) => seenPart(element, asLine(element, box))).filter(({ width, height }) => width >= 1 && height >= 1)
       .map((box) => ({ element, layer, box })));
   }
   return lines;
@@ -145,19 +152,33 @@ const hiddenFocus = async (scope: Element): Promise<Trouble[]> => {
   return troubles;
 };
 
+/** From the top of the page, below the word that a new version is ready, or of the dialog, which does not scroll with the page behind it. */
+const fromTop = (scope: Element, { top }: DOMRect): number => top - (scope.querySelector(':scope .shell') ?? scope).getBoundingClientRect().top;
+
 /** The logo stands at the top left of every screen, also of a dialog, and leads Home. */
 const withoutLogo = (scope: Element): Trouble[] => {
   const logo = [...scope.querySelectorAll('.top-bar > .logo')].find((one) => one.textContent.trim() === 'asanakit' && one.getAttribute('href') === '#/home');
   if (logo === undefined) return [{ rule: 'no-logo', element: scope, why: 'there is none' }];
-  const { left, top } = logo.getBoundingClientRect();
-  const isAtCorner = left < 60 && top + scrollY < 120;
-  return isAtCorner && !isUnseen(logo) ? [] : [{ rule: 'no-logo', element: logo, why: `it is at ${Math.round(left)}, ${Math.round(top + scrollY)}` }];
+  const box = logo.getBoundingClientRect();
+  const top = fromTop(scope, box);
+  const isAtCorner = box.left < 60 && top < 120;
+  return isAtCorner && !isUnseen(logo) ? [] : [{ rule: 'no-logo', element: logo, why: `it is at ${Math.round(box.left)}, ${Math.round(top)}` }];
+};
+
+/** The icon for the settings stands at the top right of every screen. */
+const withoutSettings = (scope: Element): Trouble[] => {
+  const icon = scope.querySelector('.top-bar > .settings-link[href="#/settings"]');
+  if (icon === null) return [{ rule: 'no-settings', element: scope, why: 'there is none' }];
+  const box = icon.getBoundingClientRect();
+  const top = fromTop(scope, box);
+  const isAtCorner = box.right > document.documentElement.clientWidth - 60 && top < 120;
+  return isAtCorner && !isUnseen(icon) ? [] : [{ rule: 'no-settings', element: icon, why: `it ends at ${Math.round(box.right)}, ${Math.round(top)}` }];
 };
 
 /** Only the uppermost dialog can be used while it is open. */
 const lookForRoom = async (exceptions: readonly Exception[]): Promise<Finding[]> => {
   const scope = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body;
-  const troubles = [...[cutOrScrolled, pastTheEdge, overEachOther, cutChoices, withoutLogo].flatMap((look) => look(scope)), ...await hiddenFocus(scope)];
+  const troubles = [...[cutOrScrolled, pastTheEdge, overEachOther, cutChoices, withoutLogo, withoutSettings].flatMap((look) => look(scope)), ...await hiddenFocus(scope)];
   const findings = troubles.map(({ rule, element, why }): [string, Finding] => [`${rule} ${nameOf(element)}`, {
     rule, at: nameOf(element), why, exception: exceptions.find((one) => one.rule === rule && element.matches(one.element)),
   }]);
@@ -170,7 +191,7 @@ const sourceOf = (parts: Readonly<Record<string, unknown>>): string =>
   Object.entries(parts).map(([name, part]) => `const ${name} = ${String(part)};`).join('\n');
 
 const ROOM_SOURCE = sourceOf({
-  nameOf, isUnseen, mayScroll, mayCut, isInScroller, boxesOf, cutOrScrolled, layerOf, seenPart, isWritten, linesOf, pastTheEdge, overEachOther, cutChoices, withoutLogo, shownFor, whyHidden, nextPicture, hiddenFocus, lookForRoom,
+  nameOf, isUnseen, mayScroll, mayCut, isInScroller, boxesOf, cutOrScrolled, layerOf, seenPart, isWritten, asLine, linesOf, pastTheEdge, overEachOther, cutChoices, fromTop, withoutLogo, withoutSettings, shownFor, whyHidden, nextPicture, hiddenFocus, lookForRoom,
 });
 
 export const findNoRoom = async (page: Page, exceptions: readonly Exception[] = []): Promise<readonly Finding[]> => {

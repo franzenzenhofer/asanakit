@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { formatRoute, pageOf, type Place, type Route } from '../router.js';
 
-const PLACES: readonly Place[] = ['library', 'my-work'];
+const PLACES: readonly Place[] = ['home', 'asanas'];
 
 /** `aria-current` of a place: "page" on its own page, "true" while something opened from it is shown. */
 export const currentMark = (route: Route, place: Place, marked: Place | undefined): 'page' | 'true' | undefined => {

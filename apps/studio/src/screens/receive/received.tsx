@@ -91,7 +91,7 @@ const Head = ({ arrived, storing, onPrint, title, isWide, children }: HeadProps)
       commands={arrived && <Commands arrived={arrived} onKeep={() => storing.store([arrived])} onPrint={onPrint} isBusy={storing.isBusy} isDone={storing.results !== undefined} />}
       message={arrived && messageOf(arrived, storing)}
       isWide={isWide}
-      parent={{ page: 'my-work' }}
+      parent={{ page: 'home' }}
     />
   );
 };

@@ -278,8 +278,8 @@ it('keeps a text that is not valid yet for a step with an asana of the Library, 
   await openText();
   await field('YAML text').fill('asanakit: 4\n');
   await page.getByText('Not valid yet').waitFor();
-  await open('#/library');
-  await page.getByRole('heading', { level: 1, name: 'Library', exact: true }).waitFor();
+  await open('#/asanas');
+  await page.getByRole('heading', { level: 1, name: 'Asanas', exact: true }).waitFor();
   await openText();
   expect(await field('YAML text').inputValue()).toBe('asanakit: 4\n');
 });

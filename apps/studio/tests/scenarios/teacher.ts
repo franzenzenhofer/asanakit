@@ -80,11 +80,12 @@ export class Teacher {
     await this.tap(await this.find(role, name));
   }
 
-  /** A phone shows no navigation while a sheet is changed. There Back comes first. */
-  async goTo(place: 'Library' | 'My work'): Promise<void> {
+  /** A phone shows the two places on themselves alone. Elsewhere the logo comes first, which leads Home. */
+  async goTo(place: 'Home' | 'Asanas'): Promise<void> {
     await this.page.getByRole('heading', { level: 1 }).waitFor();
-    if (!await this.page.getByRole('navigation').isVisible()) await this.press('Back');
-    await this.press(place, 'link');
+    const hasPlaces = await this.page.getByRole('navigation').isVisible();
+    if (!hasPlaces) await this.press('asanakit', 'link');
+    if (hasPlaces || place === 'Asanas') await this.press(place, 'link');
   }
 
   async write(label: string, text: string): Promise<void> {

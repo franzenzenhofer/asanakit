@@ -50,10 +50,6 @@ const PANELS: Readonly<Record<PanelName, ScreenState>> = {
   details: {
     name: 'Details',
     reach: async () => { await openShort(); await tab('Details'); await field('Sanskrit name').waitFor(); },
-    exceptions: [{
-      rule: 'cut-off', element: '.editor select', on: 'laptop',
-      reason: "With text of twice the size the end of 'Hand, as in Warrior II' has no room. A select has one line, and its open list says all of it.",
-    }],
   },
 };
 

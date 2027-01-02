@@ -54,7 +54,7 @@ export const RecentlyDeleted = (): JSX.Element => {
   const deleted = answer && 'value' in answer ? answer.value : undefined;
   return (
     <div class="deleted">
-      <Toolbar onBack={() => goBack({ page: 'my-work' })} />
+      <Toolbar onBack={() => goBack({ page: 'home' })} />
       <h1 tabIndex={-1}>{pageOf({ page: 'deleted' }).title}</h1>
       <p>What you delete stays here for {KEPT_DAYS} days. After that it is gone for good. It is not part of a backup.</p>
       <MessagePlace message={message} onDismiss={dismiss} />

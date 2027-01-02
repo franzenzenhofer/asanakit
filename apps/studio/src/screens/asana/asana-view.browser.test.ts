@@ -77,6 +77,7 @@ const variationNames = (): Promise<string[]> => variation().locator('.figure + s
 
 describe('an asana of the library', () => {
   it('has its names, facts and cues, and its name is the title of the window', async () => {
+    await page.setViewportSize(LAPTOP);
     await open(WARRIOR);
     await heading('Warrior II');
     await titleIs(page, 'Warrior II');
@@ -87,7 +88,7 @@ describe('an asana of the library', () => {
     const [muscles] = partsOf(completePose(poseOf(bundledText('virabhadrasana-b'))));
     expect(muscles?.title).toBe('Muscles');
     for (const words of muscles?.lines ?? []) expect(reading).toContain(words);
-    await expect.poll(() => page.locator('nav a[aria-current]').allTextContents()).toEqual(['Library']);
+    await expect.poll(() => page.locator('nav a[aria-current]').allTextContents()).toEqual(['Asanas']);
   });
 
   it('shows another picture for each angle, and says from where it is seen', async () => {
@@ -196,12 +197,13 @@ describe('variations', () => {
     await addVariation('soft', 'Soft arms', 'virabhadrasana-b');
     await addVariation('tall', 'Tall mountain', 'tadasana');
     await open(WARRIOR);
+    // A figure is drawn when it comes into view.
+    await variation().nth(2).scrollIntoViewIfNeeded();
     await variation().nth(2).locator('.figure-drawing > svg').waitFor();
     expect((await variationNames()).sort()).toEqual(['Reverse Warrior', 'Short stance', 'Soft arms']);
     await variation().filter({ hasText: 'Short stance' }).click();
     await heading('Short stance');
     await titleIs(page, 'Short stance');
-    expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     expect(await variationNames()).toEqual(['Warrior II', 'Reverse Warrior', 'Soft arms']);
     expect(await link('From Warrior II').getAttribute('href')).toBe('#/asana/short/origin');
     await variation().filter({ hasText: 'Warrior II' }).click();
@@ -268,7 +270,6 @@ describe('Edit', () => {
     expect(copy.text).toBe(`asanakit: 4\nkind: pose\nid: ${copy.id}\nname: Warrior II, variation\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
     await addressIs(`#/asana/${copy.id}/edit`);
     await link('From Warrior II').waitFor();
-    expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     await page.goBack();
     await heading('Warrior II, variation');
     await addressIs(`#/asana/${copy.id}`);
@@ -310,9 +311,9 @@ describe('Edit', () => {
   it('can be reached at once on a phone, and stands beside the figure on a laptop', async () => {
     await open(WARRIOR);
     await drawn();
-    const [bar, dock] = [await command().boundingBox(), await page.locator('nav').boundingBox()];
-    if (bar === null || dock === null) throw new Error('nothing to see');
-    expect(bar.y + bar.height).toBeLessThanOrEqual(dock.y);
+    const bar = await command().boundingBox();
+    if (bar === null) throw new Error('nothing to see');
+    expect(bar.y + bar.height).toBeLessThanOrEqual(PHONE.height);
     expect(bar.y).toBeGreaterThan(PHONE.height / 2);
     await page.setViewportSize(LAPTOP);
     // The button gets a new place on the page when the window grows, and for a moment it has none.
@@ -450,7 +451,7 @@ describe('an asana that cannot be shown', () => {
     await open('#/asana/monday');
     await page.getByText('This asana is not on this device.').waitFor();
     expect(await page.getByRole('main').getByRole('link').evaluateAll((all) => all.map((one) => [one.textContent, one.getAttribute('href')]))).toEqual([
-      ['Open the Library', '#/library'], ['Import a file or a link', '#/import'], ['Look in Recently deleted', '#/my-work/deleted'],
+      ['Open Asanas', '#/asanas'], ['Import a file or a link', '#/import'], ['Look in Recently deleted', '#/home/deleted'],
     ]);
     await titleIs(page, 'Asana');
     const mine = await add(poseText('mine', 'Mine'));
@@ -468,7 +469,7 @@ describe('an asana that cannot be shown', () => {
     await open(WARRIOR);
     await said("Studio cannot read the asana 'Mine'. It stays on this device as it is.");
     expect(await stage().count()).toBe(0);
-    expect(await link('Open My work').getAttribute('href')).toBe('#/my-work');
+    expect(await link('Go to Home').getAttribute('href')).toBe('#/home');
   });
 
   it('is only an own one when the store is closed: the library can be read, and the page says what is missing', async () => {

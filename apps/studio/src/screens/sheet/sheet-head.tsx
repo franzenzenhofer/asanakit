@@ -72,8 +72,8 @@ const Commands = ({ sheet, id }: CommandsProps): JSX.Element => (
   <>
     <EditButton kind="sheet" id={id} />
     {hasPages(sheet) && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
-    <KeepScreenOn />
     <Button onClick={() => goTo({ page: 'sheet-share', id })}>Share</Button>
+    <KeepScreenOn />
   </>
 );
 
@@ -118,6 +118,6 @@ export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Ele
     commands={sheet && <Commands sheet={sheet} id={id} />}
     message={undefined}
     isWide={isWide}
-    parent={{ page: sheet?.origin === 'library' ? 'library' : 'my-work' }}
+    parent={{ page: sheet?.origin === 'library' ? 'asanas' : 'home' }}
   />
 );

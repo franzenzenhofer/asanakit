@@ -11,8 +11,6 @@ html {
   font: var(--label);
   font-synthesis: none;
   overflow-wrap: anywhere;
-  /* A ground from edge to edge is as wide as the window with its scroll bar. */
-  overflow-x: clip;
   /* What gets the focus must not end up under the dock. */
   scroll-padding-bottom: calc(var(--dock) + var(--safe));
 }
@@ -36,6 +34,11 @@ a {
   outline-offset: var(--gap);
 }
 
+/* A new screen begins at its title for a screen reader. Nobody can do anything with it, so it gets no ring. */
+:is(h1, h2)[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 .shell {
   display: flex;
   flex-direction: column;
@@ -48,6 +51,8 @@ main {
   flex: 1;
   min-width: 0;
   padding: var(--s6) var(--side);
+  /* A ground goes a little past both edges of the window. */
+  overflow-x: clip;
 }
 
 /* One line of the pen from edge to edge, as thick at every width. */
@@ -63,13 +68,6 @@ main {
 
 .ground > path {
   vector-effect: non-scaling-stroke;
-}
-
-.title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s4);
 }
 
 h1 {
@@ -95,6 +93,27 @@ h1 {
   margin-right: auto;
   color: var(--ink);
   text-decoration: none;
+}
+
+/* The icon stands at the edge of the page, and its hit area reaches beyond. */
+.settings-link {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  margin-right: calc(var(--s2) * -1);
+  color: var(--ink);
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.settings-link:active {
+  background: var(--wash);
+}
+
+.settings-link > .icon {
+  width: var(--gear);
+  height: var(--gear);
 }
 
 .brand-mark {

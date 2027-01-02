@@ -11,15 +11,16 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
 
   // A sheet of their own with Triangle in it, which must stay as it is.
   await teacher.open();
-  await teacher.sees('Library');
-  await teacher.picture('01-library');
+  await teacher.goTo('Asanas');
+  await teacher.sees('Asanas');
+  await teacher.picture('01-asanas');
   await teacher.search('triangle');
   await teacher.press(/Extended Triangle/, 'link');
   await teacher.sees('Extended Triangle');
   await teacher.press('Add to sheet');
   await teacher.press('New sheet');
   await teacher.reads(/Extended Triangle is in 'New sheet'/);
-  await teacher.goTo('Library');
+  await teacher.goTo('Asanas');
 
   await teacher.press('Sheets', 'tab');
   await teacher.picture('02-sheets');
@@ -72,12 +73,12 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   expect(text).toContain('Triangle');
 
   await teacher.open();
-  await teacher.goTo('My work');
+  await teacher.goTo('Home');
   await teacher.picture('13-my-work');
   await teacher.press('New sheet', 'link');
   expect(await teacher.figuresOf('New sheet')).toContain('Extended Triangle');
   await teacher.picture('14-other-sheet');
-  await teacher.goTo('Library');
+  await teacher.goTo('Asanas');
   await teacher.press('Sheets', 'tab');
   await teacher.press(new RegExp(FLOW), 'link');
   expect(await teacher.figuresOf(FLOW)).toBe(original);

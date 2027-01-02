@@ -3,9 +3,9 @@ import { formatRoute, pageOf, parseRoute, placeOf, type KnownRoute } from './rou
 
 /** One address per page. The type makes a page without a row here an error. */
 const ADDRESSES: { [Page in KnownRoute['page']]: [address: string, route: Extract<KnownRoute, { page: Page }>] } = {
-  library: ['#/library', { page: 'library' }],
-  'my-work': ['#/my-work', { page: 'my-work' }],
-  deleted: ['#/my-work/deleted', { page: 'deleted' }],
+  asanas: ['#/asanas', { page: 'asanas' }],
+  home: ['#/home', { page: 'home' }],
+  deleted: ['#/home/deleted', { page: 'deleted' }],
   settings: ['#/settings', { page: 'settings' }],
   import: ['#/import', { page: 'import' }],
   asana: ['#/asana/vrksasana', { page: 'asana', id: 'vrksasana' }],
@@ -41,8 +41,8 @@ describe('the address of a page', () => {
   });
 
   it.each(['sheets', 'asanas', 'collections'] as const)('names the tab %s of My work that somebody chose', (tab) => {
-    expect(parseRoute(`#/my-work/${tab}`)).toEqual({ page: 'my-work', tab });
-    expect(formatRoute({ page: 'my-work', tab })).toBe(`#/my-work/${tab}`);
+    expect(parseRoute(`#/home/${tab}`)).toEqual({ page: 'home', tab });
+    expect(formatRoute({ page: 'home', tab })).toBe(`#/home/${tab}`);
   });
 
   it.each(['a/b', 'a b', '100%', 'Vṛkṣāsana', '#', '?', 'edit'])('carries the id "%s" unharmed', (id) => {
@@ -56,15 +56,15 @@ describe('the address of a page', () => {
 });
 
 describe('the start of the app', () => {
-  it.each(['', '#', '#/'])('"%s" opens the library', (address) => {
-    expect(parseRoute(address)).toEqual({ page: 'library' });
+  it.each(['', '#', '#/'])('"%s" opens Home', (address) => {
+    expect(parseRoute(address)).toEqual({ page: 'home' });
   });
 });
 
 describe('an address no page has', () => {
   it.each([
     '#/sheet/flow/edit/asana', '#/sheet/flow/edit/asana/1', '#/sheet/flow/edit/asana/0-1', '#/sheet/flow/edit/asana/1-x', '#/sheet/%E0%A4%A/edit/asana/1-1',
-    '#/nothing', '#library', '#/library/', '#/library/more', '#/Library', '#/my-work/', '#/my-work/poses', '#/my-work/asanas/more',
+    '#/nothing', '#library', '#/asanas/', '#/asanas/more', '#/Library', '#/home/', '#/home/poses', '#/home/asanas/more',
     '#/asana', '#/asana/', '#/asana//edit', '#/asana/vrksasana/nothing', '#/asana/vrksasana/edit/more', '#/asana/%E0%A4%A',
     '#/i', '#/i/', '#/p/abc', '#/s/abc', '#/toString', '#/asana/x/constructor',
   ])('%s is unknown, and says so', (address) => {
@@ -78,23 +78,23 @@ describe('what the frame says about a page', () => {
     expect(routes.filter((route) => !pageOf(route).title)).toEqual([]);
   });
 
-  it('marks an object of the teacher under My work, on each of its pages', () => {
+  it('marks an object of the teacher under Home, on each of its pages', () => {
     const isOwn = ({ kind, id }: { readonly kind: string; readonly id: string }): boolean => ['pose tree-k7q2m', 'sheet monday-p3x9d'].includes(`${kind} ${id}`);
-    expect(placeOf({ page: 'asana', id: 'tree-k7q2m' }, isOwn)).toBe('my-work');
-    expect(placeOf({ page: 'sheet-print', id: 'monday-p3x9d' }, isOwn)).toBe('my-work');
-    expect(placeOf({ page: 'asana', id: 'vrksasana' }, isOwn)).toBe('library');
-    expect(placeOf({ page: 'sheet', id: 'tree-k7q2m' }, isOwn)).toBe('library');
+    expect(placeOf({ page: 'asana', id: 'tree-k7q2m' }, isOwn)).toBe('home');
+    expect(placeOf({ page: 'sheet-print', id: 'monday-p3x9d' }, isOwn)).toBe('home');
+    expect(placeOf({ page: 'asana', id: 'vrksasana' }, isOwn)).toBe('asanas');
+    expect(placeOf({ page: 'sheet', id: 'tree-k7q2m' }, isOwn)).toBe('asanas');
   });
 
   it('marks neither place while nobody knows whose object it is', () => {
     expect(placeOf({ page: 'asana', id: 'vrksasana' }, undefined)).toBeUndefined();
-    expect(placeOf({ page: 'library' }, undefined)).toBe('library');
-    expect(placeOf({ page: 'sheet-builder', id: 'x' }, undefined)).toBe('my-work');
+    expect(placeOf({ page: 'asanas' }, undefined)).toBe('asanas');
+    expect(placeOf({ page: 'sheet-builder', id: 'x' }, undefined)).toBe('home');
   });
 
   it('marks the place a page belongs to, and none for a page that belongs to neither', () => {
-    expect(pageOf({ page: 'asana', id: 'vrksasana' }).place).toBe('library');
-    expect(pageOf({ page: 'sheet-builder', id: 'x' }).place).toBe('my-work');
+    expect(pageOf({ page: 'asana', id: 'vrksasana' }).place).toBe('asanas');
+    expect(pageOf({ page: 'sheet-builder', id: 'x' }).place).toBe('home');
     expect(pageOf({ page: 'receive', data: '1.x' }).place).toBeUndefined();
     expect(pageOf(parseRoute('#/nothing')).place).toBeUndefined();
   });

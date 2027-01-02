@@ -3,7 +3,7 @@ import { scenario } from './scenario.js';
 import type { Teacher } from './teacher.js';
 
 const nameNewSheet = async (teacher: Teacher, name: string): Promise<void> => {
-  await teacher.goTo('My work');
+  await teacher.goTo('Home');
   await teacher.press('New sheet');
   await teacher.write('Name of this sheet', name);
   await teacher.page.keyboard.press('Enter');
@@ -57,7 +57,7 @@ scenario('b', 'a sheet goes to a colleague, who takes a part of it', async (arri
   await colleague.press('More, Hold');
   await colleague.page.getByRole('link', { name: 'From Tuesday beginners' }).waitFor();
 
-  await colleague.goTo('My work');
+  await colleague.goTo('Home');
   await colleague.picture('06-my-work');
   await colleague.press('Thursday', 'link');
   await colleague.sees('Thursday');
@@ -84,7 +84,7 @@ scenario('b', 'a sheet goes to a colleague, who takes a part of it', async (arri
   // Somebody else gets the same sheet as a file.
   const third = await arrive();
   await third.open();
-  await third.goTo('My work');
+  await third.goTo('Home');
   await third.picture('11-no-work-yet');
   await third.press('Import');
   await third.picture('12-import');
@@ -93,6 +93,6 @@ scenario('b', 'a sheet goes to a colleague, who takes a part of it', async (arri
   await third.sees('Tuesday beginners');
   await third.picture('13-from-file');
   await third.press('Keep');
-  await third.goTo('My work');
+  await third.goTo('Home');
   await third.reads('Tuesday beginners');
 });

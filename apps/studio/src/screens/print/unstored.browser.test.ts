@@ -46,13 +46,13 @@ it('a choice that finds no room brings the preview back, which shows it, says wh
 it('a choice that finds no room is not lost when somebody leaves again and again', async () => {
   await leaveUnstored();
   await said(NOT_STORED);
-  await goTo('#/library');
+  await goTo('#/asanas');
   await said(NOT_STORED);
   expect(await field('Footer').inputValue()).toBe(FOOTER);
   // What another tab stores meanwhile does not take the place of the work on this page.
   await limitStorage(page, 100_000_000);
   await add(mine('asanakit: 4\nkind: sheet\nid: other\nname: Other\n').text);
   expect(await field('Footer').inputValue()).toBe(FOOTER);
-  await goTo('#/library');
+  await goTo('#/asanas');
   await expect.poll(async () => (await store.read('sheet', 'monday'))?.text).toContain('Bring a blanket');
 }, 60_000);

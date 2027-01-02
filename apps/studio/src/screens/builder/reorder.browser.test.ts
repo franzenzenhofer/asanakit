@@ -293,6 +293,8 @@ describe('several steps', () => {
     await choose('Mountain Pose', 'Warrior II');
     const hand = await finger();
     const drag = async (name: string, onto: string): Promise<void> => {
+      // Near an edge of the window the list would scroll on.
+      await row(onto).evaluate((one) => one.scrollIntoView({ block: 'center' }));
       const [from, to] = [await middleOf(grip(name)), await middleOf(row(onto))];
       await hand.down(from.x, from.y);
       await hand.to(to.y + to.height / 4);

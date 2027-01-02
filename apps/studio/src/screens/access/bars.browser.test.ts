@@ -33,8 +33,8 @@ const DESK = 'rgb(242, 242, 242)';
 const SOFT = 'rgb(85, 85, 85)';
 
 const lookOf = (name: string): Promise<{ readonly edge: string; readonly fill: string; readonly ink: string }> => button(name).evaluate((one) => {
-  const { borderTopColor: edge, backgroundColor: fill, color: ink } = getComputedStyle(one);
-  return { edge, fill, ink };
+  const { borderTopWidth, borderTopColor, backgroundColor: fill, color: ink } = getComputedStyle(one);
+  return { edge: borderTopWidth === '0px' ? 'rgba(0, 0, 0, 0)' : borderTopColor, fill, ink };
 });
 
 describe('a command that is not available', () => {

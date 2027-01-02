@@ -23,6 +23,7 @@ const openWarrior = async (teacher: Teacher): Promise<string> => {
 scenario('d', 'an asana of the Library is made their own with one pull', async (arrive) => {
   const teacher = await arrive();
   await teacher.open();
+  await teacher.goTo('Asanas');
   const original = await openWarrior(teacher);
   await teacher.press('Edit');
   await teacher.sees(MINE);
@@ -36,13 +37,13 @@ scenario('d', 'an asana of the Library is made their own with one pull', async (
   await teacher.page.getByRole('button', { name: 'Add to sheet' }).waitFor();
   await teacher.sees(MINE);
   expect(await figure(teacher)).not.toBe(original);
-  expect(teacher.taps, 'open, Edit, pull, Done').toBe(4);
+  expect(teacher.taps, 'Asanas, open, Edit, pull, Done').toBe(5);
   await teacher.picture('03-mine');
 
-  await teacher.goTo('My work');
+  await teacher.goTo('Home');
   await teacher.page.getByRole('link', { name: MINE }).waitFor();
   expect(await teacher.page.locator('.object-rows > li').count()).toBe(1);
-  await teacher.goTo('Library');
-  await teacher.sees('Library');
+  await teacher.goTo('Asanas');
+  await teacher.sees('Asanas');
   expect(await openWarrior(teacher)).toBe(original);
 });

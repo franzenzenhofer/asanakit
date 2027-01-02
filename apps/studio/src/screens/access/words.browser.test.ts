@@ -8,7 +8,7 @@ openForEachTest();
 const heard = (): Promise<string> => page.locator('body').ariaSnapshot();
 
 it('of an asana in the index begin with its name, and not with the side it is seen from', async () => {
-  await open('#/library');
+  await open('#/asanas');
   await drawn('.index-card');
   expect(await heard()).toContain('link "Mountain Pose Tāḍāsana Front view."');
 });
@@ -23,7 +23,7 @@ it('of a picture to choose from begin with what it is', async () => {
 
 it('of a sheet in a list begin with its name, and not with that of its first asana', async () => {
   await addFlow();
-  await open('#/my-work');
+  await open('#/home');
   await drawn('.object-cover');
   const words = await heard();
   expect(words.indexOf('link "Tuesday beginners"')).toBeGreaterThan(0);
@@ -39,7 +39,7 @@ it('of a step have a space between its number and its name', async () => {
 });
 
 it('about a search without a find are there once', async () => {
-  await open('#/library');
+  await open('#/asanas');
   await search('wariorr zz');
   await shows("Nothing called 'wariorr zz'.");
   expect((await heard()).split("Nothing called 'wariorr zz'.")).toHaveLength(2);

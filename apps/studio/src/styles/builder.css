@@ -337,10 +337,6 @@ main:has(.builder) {
   font: var(--label);
 }
 
-.pick-name > .icon {
-  color: var(--green);
-}
-
 .pick-mine {
   color: var(--soft);
   font: var(--label);
@@ -386,6 +382,12 @@ main:has(.builder) {
 
 .builder-bar > .message-place:has(.message) + .step-commands {
   margin-top: var(--s2);
+}
+
+@media (max-width: var(--bp-small)) {
+  .builder .toolbar-commands > .button {
+    padding-inline: var(--s1);
+  }
 }
 
 @media (min-width: var(--bp-laptop)) {
@@ -446,13 +448,15 @@ main:has(.builder) {
 
   .builder-list {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    /* With large text the commands below need most of the height. Then all of it scrolls. */
+    grid-template-rows: minmax(calc(var(--control) * 4), 1fr) auto;
     min-height: 0;
+    overflow-y: auto;
   }
 
   /* The link past the list stands above it as long as it has the focus. */
   .builder-list:has(> .skip:focus-within) {
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(calc(var(--control) * 4), 1fr) auto;
   }
 
   .builder-list > .skip:focus-within {
@@ -460,14 +464,14 @@ main:has(.builder) {
   }
 
   .builder-scroll {
-    padding: 0 var(--s6) var(--s4);
+    padding: 0 var(--s4) var(--s4);
     overflow-y: auto;
   }
 
   /* In its pane the edge is nearer than the one of a page. */
   :is(.builder-section[data-open='true'] > :is(h2, .section-from, .section-settings), .builder-section .object-row:has(> .object-below)) {
-    margin-inline: calc(var(--s6) * -1);
-    padding-inline: calc(var(--s6) - var(--rule)) var(--s6);
+    margin-inline: calc(var(--s4) * -1);
+    padding-inline: calc(var(--s4) - var(--rule)) var(--s4);
   }
 
   .builder-bar {

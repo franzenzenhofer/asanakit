@@ -131,7 +131,9 @@ describe('without a network, after one visit', () => {
     await page.addInitScript(() => { Object.assign(window, { print: () => Object.assign(window, { isPrinted: true }) }); });
     await site.goAway();
     await page.reload();
-    await heading('Library');
+    await heading('My work');
+    await page.getByRole('link', { name: 'Asanas', exact: true }).click();
+    await heading('Asanas');
     await page.getByRole('searchbox').first().fill('virabhadrasana');
     await page.getByRole('link', { name: /Warrior II\b/ }).first().click();
     await page.locator('h1', { hasText: 'Warrior II' }).waitFor();
@@ -225,8 +227,8 @@ describe('a new version', () => {
     const isMissing = await Promise.all(old.map(async (path) => (await fetch(`${site.address}${path}`)).status));
     expect(isMissing).toContain(404);
     expect(await other.evaluate((paths) => Promise.all(paths.map((path) => fetch(path).then(({ status }) => status))), old)).toEqual(old.map(() => 200));
-    await other.getByRole('link', { name: 'Library', exact: true }).click();
-    await heading('Library', other);
+    await other.getByRole('link', { name: 'Asanas', exact: true }).click();
+    await heading('Asanas', other);
 
     // When the last page of the old version is gone, so are its files.
     await other.close();
@@ -326,7 +328,7 @@ describe('a new version', () => {
     await limitStorage(page, 1e9);
     await notice().getByRole('button', { name: 'Retry' }).click();
     await page.waitForFunction(() => !('isSamePage' in window));
-    await heading('Library');
+    await heading('My work');
     expect((await (await openStoreIn(page)).list()).objects.map(({ name }) => name)).toEqual(['Never lost']);
   });
 
@@ -344,8 +346,8 @@ describe('a new version', () => {
     await page.locator('summary', { hasText: 'Text' }).click();
     await page.getByLabel('YAML text').fill('asanakit: 4\n');
     await page.getByText('Not valid yet').waitFor();
-    await page.goto(`${site.address}/#/library`);
-    await heading('Library');
+    await page.goto(`${site.address}/#/asanas`);
+    await heading('Asanas');
     site.deploy(second);
     await comeBackTo(page);
     await button('Reload').click();
@@ -356,7 +358,7 @@ describe('a new version', () => {
       expect([...await findWithAxe(page), ...await findNoRoom(page)]).toEqual([]);
     }
     await button(way).click();
-    await page.waitForFunction((hash) => location.hash !== hash, '#/library');
+    await page.waitForFunction((hash) => location.hash !== hash, '#/asanas');
     await openPrecise();
     expect(await page.getByLabel('YAML text').inputValue()).toBe('asanakit: 4\n');
     await button('Back to the asana as it is').click();
@@ -392,7 +394,7 @@ describe('nobody is stuck', () => {
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
     expect(await notice().count()).toBe(0);
     await page.reload();
-    await heading('Library');
+    await heading('My work');
     expect(await wordmark()).toBe('asanakit');
     site.spoil(undefined);
     await expect.poll(async () => {
@@ -406,7 +408,7 @@ describe('nobody is stuck', () => {
     expect(await tab.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active ?? null)).toBeNull();
     site.spoil(undefined);
     await tab.getByRole('button', { name: 'Retry' }).click();
-    await heading('Library', tab);
+    await heading('My work', tab);
     await isKept(tab);
     await tab.context().close();
   });
@@ -424,10 +426,10 @@ describe('nobody is stuck', () => {
   it('on a wrong font that the device has kept: the site is asked, and its answer is kept instead', async () => {
     await page.evaluate(async (path) => (await caches.open('studio-app')).put(path, new Response('Log in first.')), await regular());
     await page.reload();
-    await heading('Library');
+    await heading('My work');
     await site.goAway();
     await page.reload();
-    await heading('Library');
+    await heading('My work');
   });
 
   it.each([
@@ -442,7 +444,7 @@ describe('nobody is stuck', () => {
     await expect.poll(() => site.asked.filter((path) => path === '/').length, SOON).toBeGreaterThan(before);
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
     await page.reload();
-    await heading('Library');
+    await heading('My work');
     expect(await wordmark()).toBe('asanakit');
     site.spoil(undefined);
     await expect.poll(async () => {

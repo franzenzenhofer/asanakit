@@ -68,7 +68,7 @@ const OWN_STYLE = 'asanakit: 4\nkind: sheet\nid: solid\nname: Solid\nprint: { st
 
 describe('the figure style', () => {
   it('is hand-drawn on a fresh device, on every screen, and nothing is stored', async () => {
-    for (const address of ['#/library', '#/asana/virabhadrasana-b', '#/sheet/hatha-beginner']) {
+    for (const address of ['#/asanas', '#/asana/virabhadrasana-b', '#/sheet/hatha-beginner']) {
       await go(address);
       await expect.poll(styles, { message: address }).toEqual(['stick']);
     }
@@ -88,7 +88,7 @@ describe('the figure style', () => {
 
   it('Ruled redraws the Library, survives a reload, reaches the files of an asana, and a new sheet prints ruled', async () => {
     await choose('Ruled');
-    await go('#/library');
+    await go('#/asanas');
     await page.getByRole('searchbox').fill('savasana');
     await expect.poll(styles).toEqual(['blueprint']);
     await page.reload();
@@ -98,7 +98,7 @@ describe('the figure style', () => {
     const [download] = await Promise.all([page.waitForEvent('download'), button('Save SVG').click()]);
     expect(await readFile(await download.path(), 'utf8')).toContain('data-style="blueprint"');
 
-    await go('#/my-work');
+    await go('#/home');
     await button('New sheet').click();
     await page.waitForURL(/sheet\/new-sheet-.*\/edit/);
     store = await openStoreIn(page);
@@ -152,7 +152,7 @@ describe('settings that this Studio cannot use', () => {
   beforeEach(() => refuse(BROKEN));
 
   it('leave the figures outside a sheet undrawn on every page, and say why', async () => {
-    for (const address of ['#/library', '#/asana/virabhadrasana-b']) {
+    for (const address of ['#/asanas', '#/asana/virabhadrasana-b']) {
       await go(address);
       await trouble().getByText("this Studio has no figure style 'ink'").waitFor();
       await isUndrawn();
@@ -164,7 +164,7 @@ describe('settings that this Studio cannot use', () => {
   });
 
   it('make no new sheet, and an asana still goes into one that is there', async () => {
-    await go('#/my-work');
+    await go('#/home');
     await button('New sheet').first().click();
     await page.locator('.my-work .message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
     expect(await store.refs()).toEqual([]);
@@ -190,7 +190,7 @@ describe('settings that this Studio cannot use', () => {
   });
 
   it('are whole again with one tap when only the style was wrong, and everything is drawn', async () => {
-    await go('#/library');
+    await go('#/asanas');
     await isUndrawn();
     await button('Open Settings').click();
     await expect.poll(checked).toEqual(['Letter', 'Left']);
@@ -198,7 +198,7 @@ describe('settings that this Studio cannot use', () => {
     await expect.poll(stored).toEqual({ ...BROKEN, style: 'blueprint' });
     await expect.poll(() => page.locator('.message-error').count()).toBe(0);
     expect(await checked()).toEqual(['Ruled', 'Letter', 'Left']);
-    await go('#/library');
+    await go('#/asanas');
     await expect.poll(styles).toEqual(['blueprint']);
   });
 
@@ -231,7 +231,7 @@ describe('a store that does not answer', () => {
 
   it('at the start leaves the figures undrawn, offers no choice over what it could not read, and Retry brings everything', async () => {
     await inDatabase('close it to this Studio');
-    await go('#/library');
+    await go('#/asanas');
     await page.reload();
     await trouble().getByText('Studio could not read your settings.').waitFor();
     await isUndrawn();
@@ -245,7 +245,7 @@ describe('a store that does not answer', () => {
     await trouble().getByRole('button', { name: 'Retry' }).click();
     await expect.poll(() => trouble().count()).toBe(0);
     await expect.poll(checked).toEqual(['Hand-drawn', 'A4', 'Right']);
-    await go('#/library');
+    await go('#/asanas');
     await expect.poll(styles).toEqual(['stick']);
   });
 
@@ -256,14 +256,14 @@ describe('a store that does not answer', () => {
     await page.evaluate(() => { const channel = new BroadcastChannel('asanakit-studio'); channel.postMessage('changed'); channel.close(); });
     await page.locator('.message-error').first().waitFor();
     expect(await trouble().count()).toBe(0);
-    await go('#/library');
+    await go('#/asanas');
     await expect.poll(styles).toEqual(['blueprint']);
   });
 });
 
 describe('Settings', () => {
   it('has the paper and the side for new sheets, and Back leads to My work', async () => {
-    await go('#/my-work');
+    await go('#/home');
     await page.getByRole('link', { name: 'Settings' }).click();
     await page.getByRole('radiogroup', { name: 'Paper size' }).getByText('Letter').click();
     await page.getByRole('radiogroup', { name: 'Start side' }).getByText('Left').click();
@@ -318,7 +318,7 @@ describe('Settings', () => {
 
 describe('the settings in a backup', () => {
   const backUp = async (): Promise<string> => {
-    await go('#/my-work');
+    await go('#/home');
     const [download] = await Promise.all([page.waitForEvent('download'), button('Back up now').click()]);
     return readFile(await download.path(), 'utf8');
   };

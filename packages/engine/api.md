@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-170 values, 191 types
+170 values, 192 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -2373,6 +2373,10 @@ type VariationSpec = {
     updated?: string | null | undefined;
     by?: string | null | undefined;
 };
+type Vec2 = readonly [
+    number,
+    number
+];
 type Vec3 = readonly [
     number,
     number,

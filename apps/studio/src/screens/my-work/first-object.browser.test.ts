@@ -41,9 +41,15 @@ const invitation = (): Locator => page.getByRole('dialog', { name: 'Add Studio t
 const line = (): Locator => page.locator('.backup-line');
 const inBuilder = (): Promise<void> => page.waitForURL(/#\/sheet\/[^/]+\/edit$/);
 const newSheet = async (): Promise<void> => {
-  await go('#/my-work');
+  await go('#/home');
   await button('New sheet').click();
   await inBuilder();
+};
+const importTwo = async (): Promise<void> => {
+  await go('#/import');
+  const file = ['tree', 'palm'].map((id) => poseText(id, id)).join('---\n');
+  await page.locator('input[type="file"]').setInputFiles({ name: 'a.yaml', mimeType: 'text/plain', buffer: Buffer.from(file) });
+  await button('Import').click();
 };
 const count = async (): Promise<number> => (await (await openStoreIn(page)).refs()).length;
 const asked = (): Promise<number> => page.evaluate(() => Number(sessionStorage.getItem('asked')));
@@ -63,19 +69,28 @@ describe('in a tab on an iPhone', () => {
     expect(await invitation().getByRole('listitem').count()).toBe(2);
     await button('Not now').click();
     await invitation().waitFor({ state: 'detached' });
-    await go('#/my-work');
+    await go('#/home');
     await button('New sheet').click();
     await inBuilder();
-    await go('#/my-work');
+    await go('#/home');
     await button('New sheet').waitFor();
     expect(await count()).toBe(2);
+    expect(await invitation().count()).toBe(0);
+  });
+
+  it('the logo leads Home and takes the question away', async () => {
+    await start({ standalone: false });
+    await importTwo();
+    await invitation().waitFor();
+    await invitation().getByRole('link', { name: 'asanakit' }).click();
+    await line().waitFor();
     expect(await invitation().count()).toBe(0);
   });
 
   it('My work warns until there is a backup, whatever its age is then', async () => {
     await start({ standalone: false });
     await newSheet();
-    await go('#/my-work');
+    await go('#/home');
     await invitation().waitFor();
     await page.keyboard.press('Escape');
     await line().getByText('Safari deletes this work after 7 days').waitFor();
@@ -89,10 +104,7 @@ describe('in a tab on an iPhone', () => {
 
   it('a file is brought in first, because what it brings does not move along either', async () => {
     await start({ standalone: false });
-    await go('#/import');
-    const file = ['tree', 'palm'].map((id) => poseText(id, id)).join('---\n');
-    await page.locator('input[type="file"]').setInputFiles({ name: 'a.yaml', mimeType: 'text/plain', buffer: Buffer.from(file) });
-    await button('Import').click();
+    await importTwo();
     await invitation().waitFor();
     expect(await count()).toBe(2);
     await button('Not now').click();
@@ -102,7 +114,7 @@ describe('in a tab on an iPhone', () => {
   it('it fits the phone and a finger, and a screen reader begins at its title', async () => {
     await start({ standalone: false });
     await newSheet();
-    await go('#/my-work');
+    await go('#/home');
     await invitation().waitFor();
     await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Add Studio to your home screen, so your work stays');
     expect((await button('Not now').boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -112,23 +124,23 @@ describe('in a tab on an iPhone', () => {
 
 it.each([['on the home screen', true], ['in any other browser', undefined]])('%s nobody is asked, and nothing warns', async (_, standalone) => {
   await start({ standalone });
-  await go('#/my-work');
+  await go('#/home');
   await button('New sheet').click();
   await inBuilder();
   expect(await invitation().count()).toBe(0);
-  await go('#/my-work');
+  await go('#/home');
   await line().getByText('No backup yet', { exact: true }).waitFor();
 });
 
 it('the browser is asked to keep the storage with the first object, not before, and once', async () => {
   await start();
-  await go('#/my-work');
+  await go('#/home');
   await button('New sheet').waitFor();
-  await go('#/library');
+  await go('#/asanas');
   await page.getByRole('searchbox').waitFor();
   expect(await asked()).toBe(0);
   for (const total of [1, 2]) {
-    await go('#/my-work');
+    await go('#/home');
     await button('New sheet').click();
     await inBuilder();
     expect(await count()).toBe(total);

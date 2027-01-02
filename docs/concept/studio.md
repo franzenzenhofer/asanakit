@@ -290,7 +290,7 @@ My work ---------+                  +--> Swap / Insert from a sheet
    +--> Share, Import, Backup       Origin (from any copy)
 ```
 
-Navigation: two places at the bottom of a phone (left side on a laptop), **Library** and **My work**. Everything else is opened from an object. Rejected: today's "Editor" and "Sheets" tabs, because a tab for a single open document hides which document it is and lets a second one replace it.
+Navigation: two places, **Home** and **Asanas**, at the bottom of a phone on these two screens alone, and in the top bar on a laptop. The logo on every screen leads Home, and the icon at the top right to the settings. Home shows My work, and Asanas the Library. Everything else is opened from an object. Rejected: today's "Editor" and "Sheets" tabs, because a tab for a single open document hides which document it is and lets a second one replace it.
 
 Shared rules: text at least 16px, touch targets at least 44px, light background only, no hover effects, one primary button per screen, the browser's back button always works. Laptop layout starts at 900px width.
 

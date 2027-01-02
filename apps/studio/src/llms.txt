@@ -5,8 +5,8 @@
 
 ## What a person can do here
 
-- [Library](https://asanakit.franzai.com/#/library): find an asana by its English or Sanskrit name, or a ready sheet
-- [My work](https://asanakit.franzai.com/#/my-work): their own sheets, asanas and collections, kept on their device
+- [Asanas](https://asanakit.franzai.com/#/asanas): find an asana by its English or Sanskrit name, or a ready sheet
+- [Home](https://asanakit.franzai.com/#/home): their own sheets, asanas and collections, kept on their device
 - "Edit" on any sheet, asana or collection opens it at once; the first change to one that is not their own
   makes a copy that says where it came from, and the original stays
 - Change an asana by choosing a variation or a prop, by pulling a part of the body, or with exact numbers

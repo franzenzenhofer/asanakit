@@ -65,8 +65,8 @@ it('a visitor of the app before gets the Studio by coming back, with nothing lef
   const work = await stored(page);
 
   site.deploy(now);
-  const seen = await comeBackUntil(page, 'Library - asanakit Studio');
-  expect(seen.at(-1)).toBe('Library - asanakit Studio');
+  const seen = await comeBackUntil(page, 'Home - asanakit Studio');
+  expect(seen.at(-1)).toBe('Home - asanakit Studio');
   // The worker of before answers until the new one has everything. That is one visit, or two in a row.
   expect(seen.length).toBeLessThanOrEqual(3);
   expect(seen.slice(0, -1).filter((title) => title !== BEFORE)).toEqual([]);
@@ -76,7 +76,7 @@ it('a visitor of the app before gets the Studio by coming back, with nothing lef
 
   await site.goAway();
   await page.reload();
-  await page.getByRole('heading', { level: 1, name: 'Library' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'My work' }).waitFor();
   await page.goto(`${site.address}/#/sheet/hatha-beginner`);
   await page.getByRole('heading', { level: 1, name: 'Hatha Beginner Flow' }).waitFor();
   await site.comeBack();
@@ -84,6 +84,6 @@ it('a visitor of the app before gets the Studio by coming back, with nothing lef
   // An address of before that the Studio does not have says so, and the way on is there.
   await page.goto(`${site.address}/#/editor`);
   await page.getByRole('heading', { level: 1, name: 'Page not found' }).waitFor();
-  await page.getByRole('link', { name: 'Library', exact: true }).first().click();
-  await page.getByRole('heading', { level: 1, name: 'Library' }).waitFor();
+  await page.getByRole('link', { name: 'Asanas', exact: true }).first().click();
+  await page.getByRole('heading', { level: 1, name: 'Asanas' }).waitFor();
 }, 90_000);

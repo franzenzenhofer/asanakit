@@ -35,7 +35,7 @@ const HandOn = ({ id }: { readonly id: string }): JSX.Element => (
 /** In the toolbar of a laptop, and below the arrow on a phone. */
 export const AsanaHead = ({ id, isWide, title, asana }: HeadProps): JSX.Element => {
   const lead = <><h1 tabIndex={-1}>{title}</h1>{asana && <Facts id={id} asana={asana} />}</>;
-  const back = (): void => goBack({ page: asana === undefined || asana.origin === 'library' ? 'library' : 'my-work' });
+  const back = (): void => goBack({ page: asana === undefined || asana.origin === 'library' ? 'asanas' : 'home' });
   return (
     <header class="asana-head">
       <Toolbar onBack={back} {...(isWide ? { lead } : {})}>{asana && <HandOn id={id} />}</Toolbar>

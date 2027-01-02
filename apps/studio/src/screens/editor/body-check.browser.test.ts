@@ -39,7 +39,7 @@ describe('the body check', () => {
     await button('Let it float').click();
     await line().filter({ hasText: 'The left hand does not reach' }).waitFor({ state: 'detached' });
     await expect.poll(() => storedText('lifted')).toContain('contact:');
-    await open('#/my-work');
+    await open('#/home');
     await open('#/asana/lifted/edit');
     await page.waitForTimeout(1000);
     expect(await page.getByText('The left hand does not reach the floor.').count()).toBe(0);

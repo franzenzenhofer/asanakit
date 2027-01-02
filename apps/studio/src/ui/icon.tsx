@@ -15,6 +15,7 @@ const STROKES = {
   /** As on the button of Safari, and in its menu. */
   share: 'M10 13V2M6 5.5 10 2l4 3.5M7 8H4v10h12V8h-3',
   'add-home': 'M3 3h14v14H3zM10 6.5v7M6.5 10h7',
+  settings: 'M8.3 3.9 8.6 1.5h2.8l.3 2.4 1.4.6L15 3l2 2-1.5 1.900.6 1.400 2.400.300v2.800l-2.400.300-.6 1.400L17 15l-2 2-1.900-1.500-1.400.600-.3 2.400H8.600l-.3-2.400-1.400-.6L5 17l-2-2 1.500-1.900-.6-1.400-2.400-.3V8.600l2.400-.3.6-1.400L3 5l2-2 1.900 1.500zM10 7.300a2.700 2.700 0 1 0 0 5.400a2.700 2.700 0 0 0 0-5.400',
   /** Strokes without length: their round caps are six dots. */
   grip: 'M7 4h0M7 10h0M7 16h0M13 4h0M13 10h0M13 16h0',
 } as const;

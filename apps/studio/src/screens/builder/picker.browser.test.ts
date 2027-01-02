@@ -48,7 +48,7 @@ describe('the picker on a phone', () => {
 
   it('lists the asanas in the order of the Library', async () => {
     const listed = await page.locator('.pick-name').allTextContents();
-    await open('#/library');
+    await open('#/asanas');
     await page.locator('.index-card').first().waitFor();
     expect(listed.length).toBeGreaterThan(100);
     expect(listed).toEqual(await page.locator('.index-card .index-name').allTextContents());

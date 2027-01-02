@@ -15,11 +15,11 @@ describe('nothing is lost', () => {
     await add(bareSheet('new', 'New sheet'));
     await open('#/sheet/new/edit');
     await field('Name of this sheet').fill('Quick');
-    await page.evaluate(() => { location.hash = '#/my-work'; });
+    await page.evaluate(() => { location.hash = '#/home'; });
     await page.getByRole('link', { name: 'Quick' }).waitFor();
     await page.evaluate(() => { location.hash = '#/sheet/new/edit'; });
     await field('Name of this sheet').fill('Quicker');
-    await page.evaluate(() => { location.hash = '#/my-work'; setTimeout(() => { location.hash = '#/sheet/new/edit'; }, 20); });
+    await page.evaluate(() => { location.hash = '#/home'; setTimeout(() => { location.hash = '#/sheet/new/edit'; }, 20); });
     await page.waitForTimeout(500);
     await title('Quicker').waitFor();
     expect((await storedWith('new', /Quicker/)).name).toBe('Quicker');
@@ -44,7 +44,7 @@ describe('nothing is lost', () => {
     const question = page.waitForEvent('dialog');
     await page.close({ runBeforeUnload: true });
     await (await question).dismiss();
-    await page.evaluate(() => { location.hash = '#/my-work'; });
+    await page.evaluate(() => { location.hash = '#/home'; });
     release();
     await storedWith('old', 'pose: vrksasana');
   });
@@ -78,7 +78,7 @@ describe('nothing is lost', () => {
     await fillDevice();
     await page.evaluate(() => { location.hash = '#/sheet/new/edit'; });
     await field('Name of this sheet').fill('A longer name than before '.repeat(40));
-    await page.evaluate(() => { location.hash = '#/my-work'; });
+    await page.evaluate(() => { location.hash = '#/home'; });
     await said('Your last changes are only on this page, not in My work. This device has no room left for Studio.');
     await page.waitForFunction(() => location.hash === '#/sheet/new/edit');
     await button('Preview').click();

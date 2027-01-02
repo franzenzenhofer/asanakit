@@ -16,7 +16,7 @@ const TWELVE = {
 
 describe('a sheet made from nothing', () => {
   it('on a phone gets its name, three sections and twelve steps, and is the same after a reload', async () => {
-    await open('#/my-work');
+    await open('#/home');
     await button('New sheet').first().click();
     await field('Name of this sheet').fill('Tuesday beginners');
     await page.keyboard.press('Enter');
@@ -52,8 +52,8 @@ describe('a sheet made from nothing', () => {
     await add(bareSheet('new', 'New sheet'));
     await open('#/sheet/new/edit');
     await button('Add asanas').waitFor();
-    const [toolbar, bar] = await Promise.all(['.toolbar', '.builder-bar'].map((part) => page.locator(part).boundingBox()));
-    expect(toolbar?.y).toBeLessThan(40);
+    const [top, toolbar, bar] = await Promise.all(['.top-bar', '.toolbar', '.builder-bar'].map((part) => page.locator(part).boundingBox()));
+    expect((toolbar?.y ?? Infinity) - (top?.height ?? 0)).toBeLessThan(40);
     expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBe(PHONE.height);
   });
 

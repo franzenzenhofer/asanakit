@@ -9,7 +9,7 @@ import { faultWords, kindWord, unreadableWords } from '../words.js';
 export const NotHere = ({ kind }: { readonly kind: DocumentKind }): JSX.Element => (
   <>
     <p>This {kindWord(kind)} is not on this device.</p>
-    <p><a class="page-link" href={formatRoute({ page: 'library' })}>Open the Library</a></p>
+    <p><a class="page-link" href={formatRoute({ page: 'asanas' })}>Open Asanas</a></p>
     <p><a class="page-link" href={formatRoute({ page: 'import' })}>Import a file or a link</a></p>
     <p><a class="page-link" href={formatRoute({ page: 'deleted' })}>Look in Recently deleted</a></p>
   </>
@@ -20,7 +20,7 @@ export const NotOpened = ({ fault, onRetry }: { readonly fault: StoreFault; read
   return (
     <>
       <MessagePlace message={{ text: unreadableWords(fault.object), tone: 'error', actions: [] }} />
-      <p><a class="page-link" href={formatRoute({ page: 'my-work' })}>Open My work</a></p>
+      <p><a class="page-link" href={formatRoute({ page: 'home' })}>Go to Home</a></p>
     </>
   );
 };

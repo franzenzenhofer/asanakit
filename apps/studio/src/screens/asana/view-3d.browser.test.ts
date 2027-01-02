@@ -65,7 +65,13 @@ const seenFrom = async (): Promise<string> => String(await turner().getAttribute
 /** What is on the canvas, once the frame after a change is drawn. */
 const pictureIn3d = async (): Promise<string> => {
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  return (await canvas().screenshot()).toString('base64');
+  // An angle that was tapped can have moved the page.
+  await canvas().evaluate((one) => one.scrollIntoView({ block: 'center' }));
+  const { x = 0, y = 0, width = 0, height = 0 } = await canvas().boundingBox() ?? {};
+  // The canvas is a little wider than a phone, and a picture of more than the window shows another part of the page.
+  const left = Math.max(0, x);
+  const clip = { x: left, y, width: Math.min(x + width, page.viewportSize()?.width ?? 0) - left, height };
+  return (await page.screenshot({ clip })).toString('base64');
 };
 
 const middleOfFigure = async (): Promise<{ x: number; y: number }> => {
@@ -279,7 +285,7 @@ describe('the place of the figure', () => {
       copy?.drawImage(picture, 0, 0);
       return [...copy?.getImageData(0, 0, 1, 1).data ?? []];
     }, await pictureIn3d());
-    expect(corner).toEqual([0xfc, 0xfb, 0xf7, 0xff]);
+    expect(corner).toEqual([0xff, 0xff, 0xff, 0xff]);
   });
 
   it('shows what another tab makes of the asana, from the same angle', async () => {
@@ -312,7 +318,7 @@ describe('the graphics of the device', () => {
     await expect.poll(isFreeAfterSwitch).toBe(true);
     await show3d();
     const isFreeAfterLeaving = await watchMemory();
-    await page.getByRole('link', { name: 'My work' }).click();
+    await page.getByRole('link', { name: 'asanakit' }).click();
     await page.getByRole('heading', { level: 1, name: 'My work' }).waitFor();
     await expect.poll(isFreeAfterLeaving).toBe(true);
   });

@@ -1,7 +1,7 @@
 /**
  * The mark of asanakit: somebody who sits, seen from the front, on the ground. Every stroke is laid down by the pen of the engine.
  *
- *   npm run studio:mark     draw it and write apps/studio/src/ui/mark-path.ts
+ *   npm run studio:pictures     draw it and write apps/studio/src/ui/mark-path.ts
  *
  * This command is the only thing that writes that file; tests/scripts/studio-mark.test.ts draws the mark again and compares.
  */
@@ -62,7 +62,7 @@ const GROUND: readonly Point[] = [[5, 93], [35, 92], [65, 93.5], [95, 92.5]];
 export const markPath = (): string =>
   [stroke(HEAD), ...[SHOULDERS, SHIN, OTHER_SHIN].map((points) => stroke(smooth(points))), stroke(smooth(GROUND), GROUND_PEN)].join('');
 
-export const markSource = (): string => `// Written by \`npm run studio:mark\` with the pen of the engine. Do not edit.
+export const markSource = (): string => `// Written by \`npm run studio:pictures\` with the pen of the engine. Do not edit.
 
 /** The mark of asanakit, to be filled, in a square of ${MARK_BOX} units. */
 export const MARK_PATH = '${markPath()}';

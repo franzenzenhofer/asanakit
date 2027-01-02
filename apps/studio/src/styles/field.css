@@ -115,8 +115,9 @@
 
 .select > .control {
   grid-area: 1 / 1;
-  padding-right: calc(var(--icon) + var(--s3) * 2);
+  padding-right: calc(var(--icon) + var(--s1));
   appearance: none;
+  font: var(--label);
   text-overflow: ellipsis;
 }
 
@@ -127,7 +128,6 @@
 .select > .icon {
   grid-area: 1 / 1;
   justify-self: end;
-  margin-right: var(--s3);
   pointer-events: none;
 }
 
@@ -154,6 +154,7 @@
 }
 
 .stepper > .icon-button[aria-disabled='true'] {
+  border-color: var(--soft);
   background: var(--wash);
 }
 

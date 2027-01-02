@@ -76,6 +76,7 @@
   --dock: 56px;
   --safe: env(safe-area-inset-bottom, 0px);
   --icon: 24px;
+  --gear: 28px;
   --well: 26px;
   --thumb: 64px;
   --sample: 96px;
@@ -130,6 +131,7 @@
 @media (max-width: var(--bp-small)) {
   :root {
     --side: 16px;
+    --sanskrit: italic var(--regular) calc(var(--base) * 1.25)/1.3 var(--book);
     --title: var(--regular) calc(var(--base) * 2.125)/1.08 var(--book);
   }
 }

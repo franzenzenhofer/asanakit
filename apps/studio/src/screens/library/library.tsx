@@ -52,7 +52,7 @@ const Search = (): JSX.Element => {
 /** Every bundled asana and sheet, to find one in seconds. */
 export const Library = (): JSX.Element => (
   <>
-    <h1 tabIndex={-1}>{pageOf({ page: 'library' }).title}</h1>
+    <h1 tabIndex={-1}>{pageOf({ page: 'asanas' }).title}</h1>
     <div class="library">
       <Search />
       <Tabs label="What the Library has" tabs={TABS} chosen={shownTab.value} onChoose={openTab}>

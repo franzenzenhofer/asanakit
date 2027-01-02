@@ -3,7 +3,7 @@ import { useRef } from 'preact/hooks';
 import type { DocumentKind } from '../../engine/documents.js';
 import { listWork } from '../../engine/listed-work.js';
 import { newSheet } from '../../remix/new-sheet.js';
-import { formatRoute, goTo, pageOf, type WorkTab } from '../../router.js';
+import { formatRoute, goTo, type WorkTab } from '../../router.js';
 import { lastBackup } from '../../store/backup.js';
 import { backupState, type BackupState } from '../../store/backup-age.js';
 import type { ObjectStore } from '../../store/objects.js';
@@ -95,10 +95,7 @@ export const MyWork = ({ tab }: { readonly tab: WorkTab | undefined }): JSX.Elem
   const make = (): void => changes.run(makeSheet);
   return (
     <>
-      <header class="title-row">
-        <h1 tabIndex={-1}>{pageOf({ page: 'my-work' }).title}</h1>
-        <a href={formatRoute({ page: 'settings' })}>Settings</a>
-      </header>
+      <h1 tabIndex={-1}>My work</h1>
       <div class="my-work">
         <Button kind="primary" onClick={make}>New sheet</Button>
         <Button onClick={() => goTo({ page: 'import' })}>Import</Button>
