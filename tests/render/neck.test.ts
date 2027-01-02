@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { between, isDeepIn, isNear, lengthOf, type OutlinePicture, outlinePicture, segmentsOf } from './contour-lines.js';
 import { pathContours, type Point, windingAt } from './path-points.js';
@@ -90,7 +91,7 @@ const openEnds = (picture: OutlinePicture, within: number): Point[] => {
 };
 
 describe('where a shoulder lies before the face', () => {
-  const poses = [...bundledLibrary().poses.values()];
+  const poses = asanasFor(import.meta.url);
   const CAMERAS: readonly CameraInput[] = ['left', 'right', 'three-quarter'];
   const VIEWS = [
     ['its own camera', (pose: PoseSpec) => pose.camera] as const,
@@ -104,5 +105,5 @@ describe('where a shoulder lies before the face', () => {
       await breathe();
     }
     expect(found).toEqual([]);
-  }, 120_000);
+  });
 });
