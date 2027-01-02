@@ -91,7 +91,8 @@ const MISSPELLED: readonly (readonly [string, string])[] = [
   ['chatarunga', 'Caturaṅga Daṇḍāsana'],
   ['paschimotasana', 'Paścimottānāsana'],
   ['parsvkonasna', 'Utthita Pārśvakoṇāsana'],
-  ['trikonsna', 'Utthita Trikoṇāsana'],
+  // The Extended Triangle too, by the short name everybody gives it.
+  ['trikonsna', 'Trikoṇāsana'],
   ['savsna', 'Śavāsana'],
   ['hed stand', 'Headstand'],
   ['downwrd dgo', 'Downdog'],

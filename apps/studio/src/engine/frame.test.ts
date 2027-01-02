@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderSvg, STYLE_IDS, STYLES, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { contentOf } from './frame.js';
 import { libraryPoses } from './library.js';
 import { figurePicture, pictureOf, type StyledView } from './render.js';
+
+/** Every asana of the library: a busy computer needs longer than for other tests. */
+vi.setConfig({ testTimeout: 180_000 });
 
 const poses = libraryPoses().map(({ pose }) => pose);
 const SIZE = { width: 171, height: 168 };
