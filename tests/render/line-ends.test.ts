@@ -14,12 +14,13 @@ const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => 
 
 /**
  * Looked at, and right. In the first two the trunk ends at the line of the arm, in the corner of the armpit. In the others a far line
- * comes out from behind a near one little by little, or goes under a hand or into the trunk just there.
+ * comes out from behind a near one little by little, or goes under a hand or into the trunk just there, or ends in
+ * the crotch while the near one runs on to the seat.
  */
 const KNOWN: readonly string[] = [
   'prasarita-padottanasana-c: torso has a hook', 'triang-mukha-eka-pada-paschimottanasana: torso has a hook', 'padmasana: footL stops', 'purvottanasana: thighL stops',
   'urdhva-prasarita-padasana: handL stops', 'parsva-sukhasana: thighL stops', 'supta-virasana: thighL stops', 'salabhasana-b: handL stops', 'bhekasana: thighL stops',
-  'virabhadrasana-b: shinL stops',
+  'virabhadrasana-b: shinL stops', 'urdhva-mukha-paschimottanasana: thighL stops',
 ];
 
 /** The place of a fault moves with every change of a joint. */
