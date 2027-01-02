@@ -81,7 +81,8 @@ Two tickets of other epics change their place by this review:
   were opened failed in `npm run coverage` (2) and `npm run test:browser` (2); why was not read.
 - Files: `.github/workflows/ci.yml`, `apps/studio/CLAUDE.md`.
 - Steps: first read the logs of the last ten red runs and write the cause of each into this ticket: a real fault, a time limit, or a
-  flaky test in the browser. Repair or file each flaky one. Then: jobs side by side for `check`, for the browser tests and for the
+  flaky test in the browser. Known already: run 53248354226 (5f1ffd18) was red by the 60 seconds of Vitest 3 alone, repaired with
+  Vitest 5. Repair or file each flaky one. Then: jobs side by side for `check`, for the browser tests and for the
   builds; the sweep as a matrix of eight parts by asana; the store of E16-03 kept between runs with the cache of GitHub. The workflow
   also runs for a pull request, as it does now.
 - Proof: ten runs in a row are green without a repeat. The longest job is under 15 minutes. A part of the sweep names the asana of a
@@ -362,12 +363,12 @@ Two tickets of other epics change their place by this review:
 
 ### E16-25 One week of care each year
 - Goal: the tools are renewed once a year by a written list, and never in between without a reason.
-- Why: Vitest, Vite and TypeScript are each one major version behind, and that is fine. What is not fine is to find it out when
+- Why: Vite and TypeScript are each one major version behind, and that is fine. What is not fine is to find it out when
   something ends. One native module, `@resvg/resvg-js`, had its last stable version in 2024.
 - Files: `docs/maintenance.md` (new), every `package.json`, `package-lock.json`, `CLAUDE.md`.
 - Steps: the page lists what to look at each January: the Node versions that are cared for, every direct dependency with its current
   version and whether its project is alive, the actions, the browsers the Studio is tested in, the advisories. First read the pages of
-  Rapier and resvg for their state; the review could not confirm it. Then the first week by that list: Vitest 4, Vite 8, TypeScript 7,
+  Rapier and resvg for their state; the review could not confirm it. Then the first week by that list: Vite 8, TypeScript 7 (Vitest 5 was done on 2027-01-02),
   each in a commit of its own, each with the goldens unchanged.
 - Proof: `npm run check` and the sweep pass after each step; the page has the date of the week and what was left and why.
 - Depends on: E16-04, E16-12. Size: L (split by tool).
