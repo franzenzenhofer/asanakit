@@ -2,6 +2,7 @@
 import { describe, expect, it, test } from 'vitest';
 import {
   completeSheet,
+  drawnLandmarks,
   layoutSheet,
   ORIENTATIONS,
   PAPER_IDS,
@@ -70,6 +71,14 @@ const seenShare = (placed: PlacedPose, side: 'L' | 'R'): number => {
   return Math.sqrt(Math.max(1 - (depth / length) ** 2, 0));
 };
 
+/** How long the line of a thigh is for the thigh itself: where the hip points at the camera it begins at the spine. */
+const lineShare = ({ step, skeleton }: PlacedPose, side: 'L' | 'R'): number => {
+  const options = { skeleton, style: 'blueprint' } as const;
+  const [is, line] = [projectLandmarks(step.pose, options), drawnLandmarks(step.pose, options)].map((at) =>
+    Math.hypot(at[`knee${side}`].x - at[`hipJoint${side}`].x, at[`knee${side}`].y - at[`hipJoint${side}`].y)) as [number, number];
+  return line / is;
+};
+
 interface Thigh {
   readonly pose: string;
   readonly millimetres: number;
@@ -88,7 +97,7 @@ const thighsOf = (layout: SheetLayout): Thigh[] => {
   return placedOn(layout).map((placed, i) => {
     const both = (['L', 'R'] as const).filter((side) => seenShare(placed, side) > ENOUGH_SEEN).map((side) => {
       const { length, pen } = printedBone(cells[i] ?? '', `thigh${side}`);
-      return { pose: placed.step.pose.id, millimetres: length / seenShare(placed, side) / drawnLength(placed, side), pen };
+      return { pose: placed.step.pose.id, millimetres: length / seenShare(placed, side) / drawnLength(placed, side) / lineShare(placed, side), pen };
     });
     return both.reduce((longer, other) => (other.millimetres > longer.millimetres ? other : longer));
   });

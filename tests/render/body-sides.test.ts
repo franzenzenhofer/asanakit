@@ -63,16 +63,17 @@ const limbTones = (svg: string, limbs: readonly (readonly BoneId[])[]): (string 
   return limbs.map((limb) => limb.map((bone) => tones.get(bone)));
 };
 
-/** The collarbones and the hips are marks of their own in a line figure only. */
-const drawnIn = (style: StyleId, limbs: readonly (readonly BoneId[])[]): readonly (readonly BoneId[])[] =>
-  STYLES[style].figure.body === 'line' ? limbs : limbs.map((limb) => limb.slice(1));
+/** The collarbones and the hips are marks of their own in a line figure only, and there not when they point at the camera: then the limb begins at the spine. */
+const drawnIn = (style: StyleId, limbs: readonly (readonly BoneId[])[], tones: ReadonlyMap<string, string>): readonly (readonly BoneId[])[] =>
+  limbs.map((limb) => (STYLES[style].figure.body === 'line' && tones.has(limb[0] as BoneId) ? limb : limb.slice(1)));
 
 const allIn = (tone: string, limbs: readonly (readonly BoneId[])[]): string[][] => limbs.map((limb) => limb.map(() => tone));
 
 const expectTwoSides = (pose: PoseSpec, style: StyleId, camera: CameraPresetId): void => {
   const { stroke, strokeLeft } = STYLES[style].figure;
   const svg = renderSvg(pose, { style, camera });
-  const [left, right] = [drawnIn(style, LEFT_LIMBS), drawnIn(style, RIGHT_LIMBS)];
+  const tones = tonesOf(svg);
+  const [left, right] = [drawnIn(style, LEFT_LIMBS, tones), drawnIn(style, RIGHT_LIMBS, tones)];
   expect(limbTones(svg, left), `left limbs, camera ${camera}`).toEqual(allIn(strokeLeft, left));
   expect(limbTones(svg, right), `right limbs, camera ${camera}`).toEqual(allIn(stroke, right));
   // A mark that lets the paper through would print paler than the tone that was tested against the paper.

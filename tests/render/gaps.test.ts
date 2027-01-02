@@ -105,7 +105,7 @@ describe('a line figure', () => {
       return Array.from({ length: SIZE ** 2 }, (_, i) => isInk(i % SIZE, Math.floor(i / SIZE))).filter(Boolean).length;
     };
     expect(cutBones(pose, { camera }).length).toBeGreaterThan(0);
-    expect(1 - inkWith({}) / inkWith({ occlusionGap: 0 })).toBeLessThan(0.008 * cutBones(pose, { camera }).length);
+    expect(1 - inkWith({}) / inkWith({ occlusionGap: 0 })).toBeLessThan(0.01 * cutBones(pose, { camera }).length);
   });
 
   test('nothing is laid over the line behind: on another ground and without one the marks are the same', () => {

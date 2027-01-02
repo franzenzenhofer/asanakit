@@ -24,6 +24,16 @@ const LIMBS: readonly Limb[] = [
 /** In widths of a line: a shorter one is a knob beside the spine and no line. */
 const KNOB = 2;
 
+/** In widths of a line: lifted by less, a body still lies on the line of the floor. */
+const LIFTED = 0.9;
+
+/** In degrees: a camera that is turned by less sees the floor as a line. */
+const LEVEL = 1;
+
+/** Whether the short line goes down to the floor, seen at the level of the floor: without it the shoulder or the hip on which the body lies would hang in the air. */
+const isPropped = (girdle: BoneId, { bones, source, camera }: ViewSkeleton, width: number): boolean =>
+  Math.max(Math.abs(camera.elevation), Math.abs(camera.roll)) < LEVEL && source.bones[girdle].end[1] < width * source.scale && bones[girdle].start[1] - bones[girdle].end[1] > LIFTED * width;
+
 /** A limb whose line begins at the spine, and where its elbow or its knee is then. */
 export interface MovedLimb extends Limb {
   readonly begins: Vec2;
@@ -52,12 +62,12 @@ const moved = (limb: Limb, { bones }: ViewSkeleton): MovedLimb => {
 /**
  * A collarbone or a hip that points at the camera is not drawn, and the arm or the leg begins at the spine. Its elbow or its knee goes along
  * by as much as it is away from the hand or the foot, which stays where it is: so a straight limb stays straight. That of a bent limb
- * stays where it is, on the floor or on the other leg. Dots on the joints show where they are, so with them the figure keeps its lines.
+ * stays where it is, on the floor or on the other leg. A shoulder that carries the body on the floor keeps its line. Dots on the joints show where they are, so with them the figure keeps its lines.
  */
 export const movedLimbs = (skeleton: ViewSkeleton, { figure, hand, id }: Style): readonly MovedLimb[] => {
   if (figure.body !== 'line' || figure.joints === 'dots') return [];
-  const shortest = KNOB * inkWidth({ hand, width: STYLES[id].figure.strokeWidth });
-  const isKnob = ({ girdle }: Limb): boolean => dist(skeleton.bones[girdle].start, skeleton.bones[girdle].end) < shortest;
+  const width = inkWidth({ hand, width: STYLES[id].figure.strokeWidth });
+  const isKnob = ({ girdle }: Limb): boolean => dist(skeleton.bones[girdle].start, skeleton.bones[girdle].end) < KNOB * width && !isPropped(girdle, skeleton, width);
   return LIMBS.filter(isKnob).map((limb) => moved(limb, skeleton));
 };
 

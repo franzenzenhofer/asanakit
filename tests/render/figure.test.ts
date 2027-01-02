@@ -46,11 +46,12 @@ const drawWhole = (id: string, options: RenderOptions): string => draw(id, { ...
 
 /**
  * The same figure as lines under a ruler, in the place where the style has it: there each bone is its two bare ends, so this
- * says where the joints are.
+ * says where the joints are. A body has each joint in its own place, as lines with dots on their joints have.
  */
 const drawRuled = (id: string, options: RenderOptions & { readonly style: StyleId }): string => {
   const skeleton = drawnSkeleton(poseOf(id), options.style);
-  return renderSvg(asItLies(poseOf(id)), { ...options, width: SIZE, height: SIZE, skeleton, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
+  const joints = STYLES[options.style].figure.body === 'line' ? {} : { joints: 'dots', jointRadius: 0 } as const;
+  return renderSvg(asItLies(poseOf(id)), { ...options, width: SIZE, height: SIZE, skeleton, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0, ...joints } } });
 };
 
 const pathOf = (paths: ReadonlyMap<string, Contours>, bone: string): Contours => {
@@ -102,6 +103,14 @@ const TRUNK: readonly BoneId[] = ['pelvis', 'spine', 'thorax', 'neck', 'clavicle
 const isDrawnAlone = (style: StyleId, bone: BoneId): boolean => STYLES[style].figure.body === 'line' || !TRUNK.includes(bone);
 const JOINTS = CHAINS.flatMap((chain) => chain.slice(1).map((bone, i) => [chain[i] as BoneId, bone] as const));
 
+/** What an arm or a leg grows out of where its collarbone or its hip points at the camera and is not drawn. */
+const SPINE_AT: Partial<Record<BoneId, BoneId>> = { clavicleL: 'thorax', clavicleR: 'thorax', hipL: 'pelvis', hipR: 'pelvis' };
+/** The bone that is drawn above a joint, and the end of it that is there: the legs are at the beginning of the pelvis. */
+const aboveIn = (drawn: ReadonlyMap<string, Contours>, upper: BoneId): { readonly bone: BoneId; readonly end: 0 | 1 } => {
+  const spine = SPINE_AT[upper];
+  return drawn.has(upper) || spine === undefined ? { bone: upper, end: 1 } : { bone: spine, end: spine === 'pelvis' ? 0 : 1 };
+};
+
 /** Straight, folded, sharply bent, twisted, arched. */
 const POSES = ['tadasana', 'balasana', 'bakasana', 'marichyasana-c', 'urdhva-dhanurasana', 'padmasana'];
 const CAMERAS: readonly CameraInput[] = ['front', 'side', 'back', 'top', { azimuth: 40, elevation: 25 }];
@@ -138,8 +147,9 @@ describe.each(INKED)('the limbs in style %s', (style) => {
       const radius = widthOf(style, ruledSvg) * OVERLAP;
       const apart = joints.filter(([upper, lower]) => {
         const joint = lineOf(ruled, lower)[0];
-        if (!isPen) return String(lineOf(drawn, upper)[1]) !== String(lineOf(drawn, lower)[0]);
-        const outlines = [pathOf(drawn, upper), pathOf(drawn, lower)];
+        const above = aboveIn(drawn, upper);
+        if (!isPen) return String(lineOf(drawn, above.bone)[above.end]) !== String(lineOf(drawn, lower)[0]);
+        const outlines = [pathOf(drawn, above.bone), pathOf(drawn, lower)];
         return !outlines.every((outline) => [joint, ...around(joint, radius)].every((p) => isInked(outline, p)));
       });
       expect(apart.map((bones) => bones.join('-')), `${id} from ${JSON.stringify(camera)}`).toEqual([]);
@@ -151,7 +161,7 @@ describe.each(INKED)('the limbs in style %s', (style) => {
       const drawn = bonePaths(drawWhole(id, { style, camera }));
       const ruledSvg = drawRuled(id, { style, camera });
       const ruled = bonePaths(ruledSvg);
-      for (const bone of CHAINS.flat().filter((id) => isDrawnAlone(style, id))) {
+      for (const bone of CHAINS.flat().filter((id) => isDrawnAlone(style, id) && (drawn.has(id) || SPINE_AT[id] === undefined))) {
         const line = lineOf(ruled, bone);
         const furthest = Math.max(...pathOf(drawn, bone).flat().map((point) => distanceToLine(point, line)));
         // A filled thigh has its side of the arch under the trunk too.

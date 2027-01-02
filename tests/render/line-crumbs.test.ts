@@ -19,6 +19,8 @@ interface Picture {
   readonly pose: PoseSpec;
   readonly svg: string;
   readonly width: number;
+  /** Whether the camera stands at the level of the floor. */
+  readonly isLevel: boolean;
   /** The places where the pen goes down and up on each bone, from its beginning to its end. */
   readonly lines: ReadonlyMap<string, readonly Point[]>;
   readonly places: ReturnType<typeof projectLandmarks>;
@@ -30,8 +32,9 @@ const pictureOf = (written: PoseSpec, view: (typeof VIEWS)[number]): Picture => 
   const options = { style: 'blueprint', camera, width: SIZE, height: SIZE } as const;
   const svg = renderSvg(pose, options);
   const marks = [...svg.matchAll(/<path data-bone="(\w+)"[^>]* d="([^"]+)"[^>]*stroke-width="([\d.]+)"/g)];
+  const isLevel = typeof camera === 'string' ? camera !== 'top' && camera !== 'three-quarter' : (camera?.elevation ?? 0) === 0;
   return {
-    pose, svg, width: Number(marks[0]?.[3]), places: projectLandmarks(pose, options),
+    pose, svg, isLevel, width: Number(marks[0]?.[3]), places: projectLandmarks(pose, options),
     lines: new Map(marks.map(([, bone = '', d = '']) => [bone, [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]): Point => [Number(x), Number(y)])])),
   };
 };
@@ -50,10 +53,14 @@ const GIRDLE: readonly (readonly [bone: string, limb: string, from: LandmarkId, 
   ['hipL', 'thighL', 'hipCenter', 'hipJointL'], ['hipR', 'thighR', 'hipCenter', 'hipJointR'],
 ];
 
-const knobsIn = ({ lines, places, width }: Picture): string[] => GIRDLE.flatMap(([bone, limb, from, to]) => {
+/** In widths of a line. A short line that goes down by more, to the lowest place of the body, carries it on the floor and is no knob. */
+const CARRIES = 0.9;
+
+const knobsIn = ({ lines, places, width, isLevel }: Picture): string[] => GIRDLE.flatMap(([bone, limb, from, to]) => {
   const [spine, joint] = [places[from], places[to]].map(({ x, y }): Point => [x, y]) as [Point, Point];
   const isKnob = far(spine, joint) < 1.99 * width;
-  if (isKnob && lines.has(bone)) return [`${bone} is a knob of ${(far(spine, joint) / width).toFixed(1)}`];
+  const isCarrying = isLevel && joint[1] - spine[1] > CARRIES * width && joint[1] > Math.max(...Object.values(places).map(({ y }) => y)) - width;
+  if (isKnob && lines.has(bone) && !isCarrying) return [`${bone} is a knob of ${(far(spine, joint) / width).toFixed(1)}`];
   const first = lines.get(limb)?.[0];
   const begins = first === undefined ? Infinity : Math.min(far(first, lines.has(bone) ? joint : spine));
   // A gap may be at the very beginning. Its end is a few widths away.
