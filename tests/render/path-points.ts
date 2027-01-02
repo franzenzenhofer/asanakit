@@ -71,7 +71,9 @@ export const nearbyIn = <Item>(items: readonly Item[], placeOf: (item: Item) => 
   for (const item of items) {
     const [x, y] = placeOf(item);
     const key = `${squareOf(x)} ${squareOf(y)}`;
-    squares.set(key, [...(squares.get(key) ?? []), item]);
+    const square = squares.get(key);
+    if (square === undefined) squares.set(key, [item]);
+    else square.push(item);
   }
   return ([x, y]) =>
     [-1, 0, 1].flatMap((right) => [-1, 0, 1].flatMap((down) => squares.get(`${squareOf(x) + right} ${squareOf(y) + down}`) ?? []))
@@ -84,10 +86,23 @@ export const nearbyIn = <Item>(items: readonly Item[], placeOf: (item: Item) => 
 /** The parts of a path, each as its points: a hand is several outlines that overlap. */
 export const pathContours = (d: string): Point[][] => d.split(/(?=M)/).map(contourPoints);
 
+/** How often one outline winds round a point. Asked for millions of points, so it is a loop that makes nothing new. */
+export const turnsRound = (points: readonly Point[], [x, y]: Point): number => {
+  let turns = 0;
+  let [ax, ay] = points.at(-1) ?? [0, 0];
+  for (const to of points) {
+    const bx = to[0];
+    const by = to[1];
+    if (ay <= y !== by <= y && ax + ((y - ay) / (by - ay)) * (bx - ax) > x) turns += by > ay ? 1 : -1;
+    ax = bx;
+    ay = by;
+  }
+  return turns;
+};
+
 /** How often the outlines of a path wind round a point: SVG fills where this is not 0. */
-export const windingAt = (contours: readonly (readonly Point[])[], [x, y]: Point): number =>
-  contours.reduce((sum, points) => sum + points.reduce((turns, [ax, ay], i) => {
-    const [bx, by] = points[(i + 1) % points.length] as Point;
-    if (ay <= y === by <= y || ax + ((y - ay) / (by - ay)) * (bx - ax) <= x) return turns;
-    return turns + (by > ay ? 1 : -1);
-  }, 0), 0);
+export const windingAt = (contours: readonly (readonly Point[])[], place: Point): number => {
+  let turns = 0;
+  for (const points of contours) turns += turnsRound(points, place);
+  return turns;
+};
