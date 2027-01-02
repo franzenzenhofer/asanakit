@@ -22,11 +22,12 @@ const LONGEST_AT_A_JOINT = 6.5;
 const JOINED: Readonly<Record<string, string>> = { thigh: 'shin', shin: 'foot', upperArm: 'forearm', forearm: 'hand' };
 const areJoined = (a: Stroke, b: Stroke): boolean => JOINED[a.part.slice(0, -1)] === b.part.slice(0, -1) || JOINED[b.part.slice(0, -1)] === a.part.slice(0, -1);
 
-/** Looked at, and right: the forearm lies on the thigh, and the lines of both begin at the hip; the arm holds the lifted leg. */
+/** Looked at, and right: the forearm lies on the thigh, and the lines of both begin at the hip; the arm holds the lifted leg. In Niralamba Sarvangasana II the hands lie at the thighs. */
 const KNOWN: readonly string[] = [
   'eka-pada-rajakapotasana: thighR beside forearmR for 5.1 at 513,691', 'supta-padangusthasana: shinR beside forearmR for 4.4 at 253,344',
   'ashva-sanchalanasana: thighL beside forearmL for 4.1 at 369,658', 'tadasana: torso beside upperArmR for 4.6 at 550,383',
   'baddha-utthita-parsvakonasana: upperArmR beside forearmR for 7.1 at 333,417', 'utthan-pristhasana: thighR beside torso for 5.6 at 630,418',
+  'niralamba-sarvangasana-ii: thighR beside handR for 4.7 at 526,509',
 ];
 
 /** How far a place is from a line beside it that runs the same way, or nothing if none is there. */
