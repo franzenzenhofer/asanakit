@@ -78,14 +78,30 @@ describe('on a first visit', () => {
     }
   });
 
-  it('a laptop has the painting beside the card, and the button in the middle of the right column', async () => {
+  it('a laptop has the painting beside the card, and the button beside the settings', async () => {
     await page.setViewportSize(LAPTOP);
     await open('#/home');
     await first().waitFor();
     const [painting, card, main] = [await boxOf(page.locator('.painting')), await boxOf(first()), await boxOf(button('New sheet'))];
     expect(painting.x + painting.width).toBeLessThan(card.x);
-    expect(Math.abs(main.x + main.width / 2 - (card.x + card.width / 2))).toBeLessThan(2);
-    expect(main.y + main.height).toBeLessThan(LAPTOP.height);
+    const settings = await boxOf(page.getByRole('link', { name: 'Settings', exact: true }));
+    expect(main.x + main.width).toBeLessThanOrEqual(settings.x);
+    expect(main.y + main.height).toBeLessThan(card.y);
+  });
+});
+
+describe('the main button of a laptop', () => {
+  it.each(['#/home', '#/asanas'])('stays where it is while %s scrolls, and lies on nothing of it', async (address) => {
+    await page.setViewportSize(LAPTOP);
+    await open(address);
+    await button('New sheet').waitFor();
+    await page.locator('.card').first().waitFor();
+    const before = await boxOf(button('New sheet'));
+    await page.evaluate(() => { scrollTo(0, 300); });
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    const [after, header] = [await boxOf(button('New sheet')), await boxOf(page.locator('.shell > header'))];
+    expect(after).toEqual(before);
+    expect(after.y + after.height).toBeLessThanOrEqual(header.y + header.height);
   });
 });
 

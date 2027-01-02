@@ -6,9 +6,7 @@ import type { BackupState } from '../../store/backup-age.js';
 import { isInTab } from '../../store/first-object.js';
 import { MessagePlace } from '../../ui/message.js';
 import { Section } from '../../ui/section.js';
-import { useWide } from '../../ui/use-wide.js';
 import { BackupLine } from '../my-work/backup-line.js';
-import { NewSheet } from '../my-work/new-sheet.js';
 import { Unreadable } from '../my-work/unreadable.js';
 import { useChanges } from '../my-work/use-changes.js';
 import { useStored } from '../use-stored.js';
@@ -61,7 +59,6 @@ interface StartProps extends BelowProps {
 }
 
 const Start = ({ isKnown, notices, ...below }: StartProps): JSX.Element => {
-  const isWide = useWide();
   return (
     <div class="home">
       <h1 class="visually-hidden" tabIndex={-1}>{pageOf({ page: 'home' }).title}</h1>
@@ -72,7 +69,6 @@ const Start = ({ isKnown, notices, ...below }: StartProps): JSX.Element => {
       <div class="home-below">
         {notices}
         {isKnown && <Below {...below} />}
-        {isWide && <NewSheet />}
       </div>
     </div>
   );

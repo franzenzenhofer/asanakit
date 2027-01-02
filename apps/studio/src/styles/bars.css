@@ -162,3 +162,51 @@ html:has(.dock) {
   z-index: 1;
   bottom: calc(var(--tab-bar) + var(--s8));
 }
+
+/* On a laptop the first line of the two places stays, so the main button in it can always be reached and covers nothing. */
+@media (min-width: var(--bp-laptop)) {
+  .shell > header[data-stays='true'] {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--paper);
+  }
+
+  html:has(header[data-stays='true']) {
+    scroll-padding-top: calc(var(--top) + var(--s2));
+  }
+
+  .top-bar > .new-sheet {
+    position: relative;
+    margin-left: auto;
+  }
+
+  .top-bar > .new-sheet + .settings-link {
+    margin-left: 0;
+  }
+
+  .top-bar > .new-sheet > .message-place {
+    position: absolute;
+    top: calc(100% + var(--s2));
+    right: 0;
+    width: max-content;
+    max-width: var(--tools);
+  }
+
+  .top-bar .main-button {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+
+  .top-bar .main-button > .round-disc {
+    width: var(--hit);
+    height: var(--hit);
+    box-shadow: none;
+  }
+
+  .top-bar .main-button .icon {
+    width: var(--icon);
+    height: var(--icon);
+  }
+}

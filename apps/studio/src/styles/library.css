@@ -194,22 +194,6 @@ main:has(> .asanas) {
 }
 
 @media (min-width: var(--bp-laptop)) {
-  main:has(> .asanas) {
-    padding-bottom: 0;
-  }
-
-  /* The main button stands at the lower edge, however little is found. */
-  .asanas {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100dvh - var(--top) - var(--s2));
-    padding-bottom: 0;
-  }
-
-  .asanas > .new-sheet {
-    margin-top: auto;
-  }
-
   .asanas > .search {
     width: var(--column);
     max-width: 100%;

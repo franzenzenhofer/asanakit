@@ -12,7 +12,7 @@ interface ShellProps {
   readonly route: Route;
   /** The place of the navigation that is marked. */
   readonly place: Place | undefined;
-  /** The round button between the two places on a phone. */
+  /** What can be begun from the two places: between them on a phone, and in the first line on a laptop. */
   readonly newSheet: ComponentChildren;
   /** The screen of the route. Its `h1` takes the focus when the route changes, so it carries `tabIndex={-1}`. */
   readonly children: ComponentChildren;
@@ -34,12 +34,13 @@ export const Shell = ({ route, place, newSheet, children }: ShellProps): JSX.Ele
     nameWindow(pageOf(route).title);
   }, [route]);
 
+  const hasTabs = HAS_TABS.has(route.page);
   return (
     <ShownRoute.Provider value={shown}>
       <div class="shell">
-        <header><TopBar /></header>
+        <header data-stays={hasTabs}><TopBar>{isWide && hasTabs && newSheet}</TopBar></header>
         <main ref={main}>{children}</main>
-        {!isWide && HAS_TABS.has(route.page) && <TabBar route={route} marked={place}>{newSheet}</TabBar>}
+        {!isWide && hasTabs && <TabBar route={route} marked={place}>{newSheet}</TabBar>}
       </div>
     </ShownRoute.Provider>
   );

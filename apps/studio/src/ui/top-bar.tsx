@@ -1,4 +1,4 @@
-import { createContext, type JSX } from 'preact';
+import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { useContext } from 'preact/hooks';
 import { formatRoute, goBack, type KnownRoute, type Place, type Route } from '../router.js';
 import { BrandMark } from './brand-mark.js';
@@ -22,7 +22,7 @@ const parentOf = ({ route: { page } }: Shown): KnownRoute | undefined =>
   (['asana', 'asana-save', 'asana-share', 'asana-export'].includes(page) ? { page: 'asanas' } : undefined);
 
 /** The first line of every screen. The logo leads Home, the icon at the right to the settings, and a laptop has the two places between them. */
-export const TopBar = (): JSX.Element => {
+export const TopBar = ({ children }: { readonly children?: ComponentChildren }): JSX.Element => {
   const shown = useContext(ShownRoute);
   const isWide = useWide();
   const parent = shown && parentOf(shown);
@@ -34,6 +34,7 @@ export const TopBar = (): JSX.Element => {
         <span class="wordmark">asanakit</span>
       </a>
       {isWide && shown !== undefined && <Navigation route={shown.route} marked={shown.place} />}
+      {children}
       <a class="settings-link" href={formatRoute({ page: 'settings' })} aria-label="Settings" aria-current={shown?.route.page === 'settings' ? 'page' : undefined}>
         <Icon name="settings" />
       </a>

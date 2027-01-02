@@ -7,8 +7,6 @@ import { Chips } from '../../ui/chips.js';
 import { createQuery } from '../../ui/late-query.js';
 import { MessagePlace } from '../../ui/message.js';
 import { SearchField } from '../../ui/search-field.js';
-import { useWide } from '../../ui/use-wide.js';
-import { NewSheet } from '../my-work/new-sheet.js';
 import { useChanges } from '../my-work/use-changes.js';
 import { countWords } from '../words.js';
 import { useSelecting } from '../work/use-selecting.js';
@@ -44,13 +42,11 @@ const OwnTrouble = ({ damaged, isClosed, retry }: Pick<ReturnType<typeof useOwnA
 );
 
 const Page = ({ children }: { readonly children: ComponentChildren }): JSX.Element => {
-  const isWide = useWide();
   return (
     <div class="asanas">
       <h1 class="visually-hidden" tabIndex={-1}>{pageOf({ page: 'asanas' }).title}</h1>
       <Search />
       {children}
-      {isWide && <NewSheet />}
     </div>
   );
 };
