@@ -11,7 +11,9 @@ import type { BoneId } from '../core/types.js';
 import { interruptedPaths } from './body/interrupted.js';
 import { limbShape } from './body/limbs.js';
 import { musclePatches } from './body/muscle-regions.js';
+import type { PartId } from './body/parts.js';
 import type { Pile } from './body/pile.js';
+import { wholeCaps } from './body/root-cap.js';
 import { trunkShape } from './body/trunk.js';
 import { boneLines } from './bone-lines.js';
 import type { ViewBone, ViewSkeleton } from './camera.js';
@@ -87,9 +89,9 @@ const lineMarks = (ctx: RenderContext, crossings: readonly HeadCrossing[]): Bone
  */
 export const shapeMarks = (ctx: RenderContext, pile: Pile): BoneMark[] => {
   const { skeleton, style } = ctx;
-  const paths = style.figure.occlusionGap > 0 ? interruptedPaths(pile, ctx) : new Map<never, string>();
+  const { paths, caps } = style.figure.occlusionGap > 0 ? interruptedPaths(pile, ctx) : { paths: new Map<PartId, string>(), caps: wholeCaps(pile.parts, ctx) };
   const limbs = Object.values(skeleton.bones).flatMap((bone) => {
-    const shape = limbShape(bone, toneOf(bone, style.figure), ctx, paths.get(bone.id));
+    const shape = limbShape(bone, toneOf(bone, style.figure), ctx, { withGaps: paths.get(bone.id), cap: caps.get(bone.id) });
     return shape === null ? [] : [{ ...markOf(bone, shape, ctx), depth: pile.parts.indexOf(bone.id), isGone: paths.get(bone.id) === '' }];
   });
   const trunk: BoneMark = {

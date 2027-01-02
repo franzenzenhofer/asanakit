@@ -68,8 +68,8 @@ export const taperPath = (taper: Taper): string => {
   ].join('');
 };
 
-/** Degrees from corner to corner in an outline of corners. With larger steps the end of a thigh that points at the camera has edges. */
-const CORNER_STEP = 11.25;
+/** Degrees from corner to corner in an outline of corners. With twice as much the end of a thigh has edges at the size of a printed page. */
+const CORNER_STEP = 5.625;
 
 /** The way round a disc from one direction to another, clockwise, as corners: half a circle at most. */
 const cornersRound = (disc: Disc, from: Vec2, to: Vec2): Vec2[] => {

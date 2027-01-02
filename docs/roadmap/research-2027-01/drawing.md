@@ -552,7 +552,6 @@ Written with the repairs of January 2027. Every fault that is not named here is 
 | bakasana, front, Solid: step at the thigh (group 2) | The crumbs are gone. The step is the knee that looks out beside the upper arm, and it is there in Outline too. |
 | marichyasana-b and virasana, default, Solid: a slit in the far leg (group 2) | The leg is folded, and the slit is the gap between thigh and shin. It ends at the knee, where the two are one. |
 | supta-padangusthasana, back, Solid: horn beside the neck (group 2, tiny) | It is the shoulder between the head and the lifted arm, and both keep their gap from it. |
-| virabhadrasana-b, side, Solid: small step at the front hip (group 2, tiny) | It is the hip of the front leg, which points at the camera. |
 | marichyasana-c outline back (4) | The bound hand: thumb and fingers are on the far side of the wrist, and what is seen of them ends where the trunk begins. A hand is never cut by the rule for loose ends, because every finger would be a hook for it. |
 | gomukhasana outline default and three-quarter (4) | The stub at the armpit is gone. The forearm goes on behind the head and comes out at the neck: two pieces of one arm. At the knee in the three-quarter view the toes of the upper foot look out behind it, as in Solid. |
 | svarga-dvijasana outline default (4) | The triangle is the hole between the bound arm, the hand and the thigh: there is background in it. |
@@ -573,6 +572,5 @@ Written with the repairs of January 2027. Every fault that is not named here is 
 | upavistha-konasana outline default (3) | The blots at the armpits are gone. The thigh ends where it comes within two lines of the arm, so the wedge of air between them has no tip. |
 | padmasana outline default (3) | The wedges are gone. At the left the waist lies within two lines of the arm all the way and has no line of its own, at the right it does not. |
 | anjaneyasana and utkatasana outline default (11, tiny) | The nib behind the arm is the front of the neck, seen between the arm and the head. |
-| virabhadrasana-b side, Solid: a small white crescent in the shoulder (new) | It came with E13-13 and is not repaired. The arm points at the camera, and the gap round its near end is broken where the trunk stays whole. Before, the gap was one ring, and the far arm was missing. |
 | utthita-trikonasana side, Solid (1) | The hand that ends as a spike is the lower arm seen along the leg. The front foot is there now. |
 | marichyasana-c back, Solid (1) | The hand is there now. The slits beside it are the gap between the fingers, the thumb and the back. |

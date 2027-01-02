@@ -18,7 +18,9 @@ import type { PartId } from './parts.js';
 import type { Pile } from './pile.js';
 import { type Island, wholeIslands } from './remainder.js';
 import { withRims } from './rims.js';
-import { isSmall, isSplinter, type Piece, statureOf, withoutScraps } from './scraps.js';
+import { rootCap } from './root-cap.js';
+import { capOf, isAllCap } from './root-cut.js';
+import { isSliver, isSmall, isSplinter, type Piece, statureOf, withoutScraps } from './scraps.js';
 import { goingOn, shapeAround } from './uncovered.js';
 
 const pathOf = (outlines: readonly Corners[]): string => outlines.map((corners) => polyline(corners) + CLOSE).join('');
@@ -27,7 +29,7 @@ const pathOf = (outlines: readonly Corners[]): string => outlines.map((corners) 
 type Remains = ReadonlyMap<PartId, readonly Island[]>;
 
 /** The place of a scrap with what the gap round it takes away. */
-const groundOf = ({ shore }: Island, behind: Figure): Outline => outlineOf(shapeAround(shore, (1 + NARROWEST) * behind.gap)([0])[0] ?? []);
+const groundOf = ({ shore }: Island, behind: Figure): Outline => outlineOf(shapeAround(shore, (2 + NARROWEST) * behind.gap)([0])[0] ?? []);
 
 /** What is drawn of every part, as pieces that know the part they grow out of. The head has none, because nothing is cut off it. */
 const piecesOf = (figures: readonly Figure[], left: Remains): Piece[] => {
@@ -39,11 +41,15 @@ const piecesOf = (figures: readonly Figure[], left: Remains): Piece[] => {
 /** What is left of each part behind the ones that were in front of it, so that nothing is worked out twice for one picture. */
 type Known = Map<PartId, { readonly fronts: readonly Figure[]; readonly islands: readonly Island[] | null; readonly splinters: readonly Island[] }>;
 
+/** A limb begins at a straight cut (`root-cut.ts`). What is left of it in a corner there hangs on the trunk, and it has the other tone: a grey speck. */
+const isCrumbOfRoot = (part: PartId, island: Island, all: readonly Island[], ctx: RenderContext): boolean =>
+  all.length > 1 && capOf(part, ctx) !== null && isSmall([island], statureOf(ctx));
+
 const islandsWithout = (figure: Figure, fronts: readonly Figure[], known: Known, ctx: RenderContext): readonly Island[] | null => {
   const before = known.get(figure.part);
   if (before?.fronts.length === fronts.length && before.fronts.every((front, i) => front === fronts[i])) return before.islands;
   const all = figure.part === 'head' ? null : islandsOf(figure, fronts, ctx);
-  const splinters = all?.filter((island) => isSplinter(island, statureOf(ctx))) ?? [];
+  const splinters = all?.filter((island) => isSplinter(island, statureOf(ctx)) || isSliver(island, all, figure.gap) || isCrumbOfRoot(figure.part, island, all, ctx)) ?? [];
   const islands = all?.filter((island) => !splinters.includes(island)) ?? null;
   known.set(figure.part, { fronts: [...fronts], islands, splinters });
   return islands;
@@ -109,14 +115,35 @@ const withoutHoles = ({ figures, isOver }: Stack, left: Remains, known: Known, c
   return all;
 };
 
-/**
- * The paths of the parts of a filled body that have a gap, because another part lies over them. The head stays whole. A part that nothing hides keeps its own smooth path.
- */
-export const interruptedPaths = ({ parts, isOver }: Pile, ctx: RenderContext): ReadonlyMap<PartId, string> => {
+/** What is drawn of a filled body with gaps. */
+export interface Interrupted {
+  /** The paths of the parts that have a gap, because another part lies over them. The head stays whole. A part that nothing hides keeps its own smooth path. */
+  readonly paths: ReadonlyMap<PartId, string>;
+  /** What of the trunk lies over the beginning of a limb (`root-cap.ts`). */
+  readonly caps: ReadonlyMap<PartId, string>;
+}
+
+/** The caps of the limbs of which something is drawn. As everywhere, scraps hide nothing. */
+const capsOf = ({ figures, isOver }: Stack, left: Remains, known: Known, ctx: RenderContext): ReadonlyMap<PartId, string> => {
+  const drawn = figures.filter(({ part }) => left.get(part)?.length !== 0);
+  const trunk = figures.find(({ part }) => part === 'torso');
+  return trunk === undefined ? new Map() : new Map(drawn.flatMap(({ part }) => {
+    const fronts = drawn.filter((front) => front !== trunk && isOver(front.part, part))
+      .flatMap((front) => (scrapsOf(front, left, known).length > 0 ? whereDrawn(front, trunk, left.get(front.part) ?? []) : [front]));
+    const beside = [trunk, ...figures.filter((figure) => figure.part === part)].flatMap((figure) => left.get(figure.part) ?? wholeIslands(figure.outlines));
+    const cap = rootCap(part, { trunk, fronts, beside }, ctx);
+    return cap === null ? [] : [[part, cap] as const];
+  }));
+};
+
+export const interruptedPaths = ({ parts, isOver }: Pile, ctx: RenderContext): Interrupted => {
   const all: Stack = { figures: figuresOf(parts, ctx), isOver };
   const stack = withoutLostArches(all);
   const known: Known = new Map();
   const remains = withRims(stack, withoutHoles(stack, readableRemainsOf(stack, ctx, known), known, ctx), ctx);
-  const changed = stack.figures.filter((figure, i) => figure !== all.figures[i] && !remains.has(figure.part));
-  return new Map([...remains, ...changed.map(({ part, outlines }) => [part, wholeIslands(outlines)] as const)].map(([part, islands]) => [part, pathOf(islands.flatMap(({ outlines }) => outlines))]));
+  const caps = capsOf(stack, remains, known, ctx);
+  const changed = stack.figures.filter((figure, i) => (figure !== all.figures[i] || caps.has(figure.part)) && !remains.has(figure.part));
+  const drawn = [...remains, ...changed.map(({ part, outlines }) => [part, wholeIslands(outlines)] as const)];
+  const paths = new Map(drawn.map(([part, islands]) => [part, isAllCap(part, ctx) ? '' : pathOf(islands.flatMap(({ outlines }) => outlines))]));
+  return { paths, caps };
 };

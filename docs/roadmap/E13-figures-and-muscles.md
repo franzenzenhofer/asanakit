@@ -130,7 +130,8 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Goal: hip and shoulder in Solid keep their tone when the view changes (15), and so does the shade of the head (2).
 - Files: `packages/engine/src/render/body/`.
 - Open: salabhasana-a in Solid from the front has a white notch under the left arm. The piece of the left thigh that looks out behind the waist is
-  left out as a scrap, and the black trunk keeps no gap to it, so the paper shows. To draw the piece is no repair: it is a loose grey chip.
+  left out as a scrap, and the black trunk keeps no gap to it, so the paper shows. To draw the piece is no repair: it is a loose grey chip. To draw the black beginning of
+  the thigh there is none either: it covers the thumb and does not fill the notch.
 - Depends on: E13-13. Size: S. Proof: as E13-02.
 
 ### E13-19 Hands and feet as long as in people

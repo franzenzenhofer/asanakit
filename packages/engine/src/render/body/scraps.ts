@@ -45,6 +45,25 @@ const SMALLEST = 0.00012;
 /** A far arm that looks out beside the near one by a hair is a splinter, although it hangs on its shoulder. */
 export const isSplinter = (island: Island, stature: number): boolean => coreOf(island, stature) <= 0;
 
+/** How wide a long island is. */
+const widthOf = ({ area, length }: Island): number => (2 * area) / length;
+
+/** In gaps: how wide and how long round a strip may be that says nothing, if more of its part is seen elsewhere. */
+const BESIDE_MORE = { width: 2.5, length: 60 };
+
+/** In gaps: the same where it is all that is seen of its part. A long strip is a far leg beside the near one. */
+const ALONE = { width: 1, length: 40 };
+
+/**
+ * A strip between two gaps, as of a knee that looks out on the far side of an arm. The gaps are as wide as it is, and they look like one
+ * line drawn twice.
+ */
+export const isSliver = (island: Island, all: readonly Island[], gap: number): boolean => {
+  const isMoreSeen = all.some((other) => other.area > island.area && widthOf(other) >= BESIDE_MORE.width * gap);
+  const { width, length } = isMoreSeen ? BESIDE_MORE : ALONE;
+  return widthOf(island) < width * gap && island.length < length * gap;
+};
+
 /** Whether these are too small to stand alone, in a picture with this many units for one stature. */
 export const isSmall = (islands: Iterable<Island>, stature: number): boolean =>
   [...islands].reduce((sum, island) => sum + coreOf(island, stature), 0) < SMALLEST * stature ** 2;

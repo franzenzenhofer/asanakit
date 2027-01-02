@@ -12,7 +12,7 @@ const SPREAD = poseWith('{ joints: { upperArmL: { abduct: 80 }, upperArmR: { abd
 
 /** The parts that have a gap when they go down in this order, seen from the front. */
 const cutParts = (pose: PoseSpec, parts: readonly PartId[]): PartId[] =>
-  [...interruptedPaths({ parts, isOver: (front, behind) => parts.indexOf(front) > parts.indexOf(behind) }, sceneOf(pose, { style: 'solid', camera: 'front' }).ctx).keys()];
+  [...interruptedPaths({ parts, isOver: (front, behind) => parts.indexOf(front) > parts.indexOf(behind) }, sceneOf(pose, { style: 'solid', camera: 'front' }).ctx).paths.keys()];
 
 describe('the parts that are interrupted', () => {
   test('an arm across the chest takes its gap out of the trunk, and a trunk in front takes one out of the arm', () => {
@@ -39,7 +39,7 @@ describe('two parts of two tones', () => {
   /** How wide the left shin looks out behind the right one. */
   const widthWith = (figure: { strokeLeft?: string }): number => {
     const { ctx } = sceneOf(FORWARD, { style: 'solid', camera: 'left', styleOverride: { figure } });
-    const path = interruptedPaths({ parts: AS_LAID, isOver: (front, behind) => front === 'shinR' && behind === 'shinL' }, ctx).get('shinL') ?? '';
+    const path = interruptedPaths({ parts: AS_LAID, isOver: (front, behind) => front === 'shinR' && behind === 'shinL' }, ctx).paths.get('shinL') ?? '';
     const xs = [...path.matchAll(/(-?[\d.]+),/g)].map(([, x]) => Number(x));
     return Math.max(...xs) - Math.min(...xs);
   };

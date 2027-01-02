@@ -9,6 +9,7 @@ import { limbTaper, reversed } from './limbs.js';
 import { type Body, bodyOf, discOf, hullAt, type OutlinesAt, type PartId } from './parts.js';
 import type { IsOver } from './pile.js';
 import { type Cover, type Island, remainderOf, wholeIslands } from './remainder.js';
+import { beyondCap } from './root-cut.js';
 import { type Disc, type Taper, taperBeyond, taperOutline } from './taper.js';
 
 /**
@@ -84,11 +85,17 @@ export interface Stack {
   readonly isOver: IsOver;
 }
 
+/**
+ * Whether an upper arm or a thigh points at the camera, so that it does not come out of its own joint. It has no gap then and is one with the
+ * trunk. What grows out of it keeps clear of both all round: with no gap in the joint it would have two loose arcs, above and below.
+ */
+const isLostInTrunk = (limb: Figure, ctx: RenderContext): boolean => limb.parent === 'torso' && openingFrom(limb, 'start', ctx) === null;
+
 /** The covers of one part in front of another one, without those that are nowhere near it. */
 const coversOver = (behind: Figure, front: Figure, ctx: RenderContext): readonly Cover[] => {
   const isNear = ({ narrow }: Cover): boolean => behind.outlines.some((own) => !areApart(own.box, narrow.box));
   // Two that meet in a joint are one shape there. Of two tones they are not, and a gap in the one in front would show the other.
-  if (behind.tone === front.tone && front.part !== 'head' && front.parent === behind.part) return coverFromJoint(front, 'start', ctx);
+  if (behind.tone === front.tone && front.part !== 'head' && front.parent === behind.part && !isLostInTrunk(behind, ctx)) return coverFromJoint(front, 'start', ctx);
   if (behind.tone === front.tone && behind.parent === front.part) return coverFromJoint(front, 'end', ctx);
   return front.coversFor(behind).filter(isNear);
 };
@@ -131,7 +138,7 @@ export const figuresOf = (parts: readonly PartId[], ctx: RenderContext): Figure[
     const own = (i: number): number => (place * OUTLINES_OF_A_PART + i) * OWN_MARGIN * gap;
     const figure: Omit<Figure, 'coversFor'> = {
       part, parent: parentOf(part, ctx), tone: toneOf(part, ctx), ...body, gap: gap + own(0),
-      outlines: body.pieces.map(({ at }, i) => outlineOf(at([own(i)])[0] as Corners)),
+      outlines: beyondCap(part, body.pieces.map(({ at }, i) => outlineOf(at([own(i)])[0] as Corners)), ctx),
     };
     const apart = (at: OutlinesAt, i: number): OutlinesAt => (margins) => at(margins.map((margin) => margin + own(i)));
     return withCovers(figure, { clear: body.cover.map(apart), close: (body.pieces.length > 0 ? body.pieces.map(({ at }) => at) : body.cover).map(apart) });

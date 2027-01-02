@@ -12,6 +12,7 @@ import type { BoneId } from '../../core/types.js';
 import type { RenderContext } from '../context.js';
 import { el, group, type SvgNode } from '../svg.js';
 import { ovalOf } from './ellipsoid.js';
+import { halfwayOvals } from './finer.js';
 import { hullPath, type Oval } from './hull.js';
 import { musclePatches } from './muscle-regions.js';
 
@@ -19,6 +20,13 @@ const curveOf = (ctx: RenderContext): Oval[] => trunkSections(ctx.skeleton.sourc
 
 /** The ball in which an arm or a leg begins. */
 const ballIn = (ctx: RenderContext) => (limb: BoneId): Oval => ovalOf(rootBall(ctx.skeleton.source, limb), ctx);
+
+/** A piece from section to section as two that meet in the section between. The girdles have none. */
+const inHalves = (part: TrunkPart<Oval>, middle: Oval | undefined): TrunkPart<Oval>[] => {
+  const [from, to] = part.rounds;
+  if (middle === undefined || from === undefined || to === undefined) return [part];
+  return [{ ...part, rounds: [from, middle] }, { ...part, rounds: [middle, to] }];
+};
 
 /** The trunk behind other parts and in front of them. */
 export interface TrunkBody {
@@ -39,8 +47,9 @@ export const trunkBody = (ctx: RenderContext): TrunkBody => {
   if (known !== undefined) return known;
   const curve = curveOf(ctx);
   const bones = Array.from({ length: (curve.length - 1) / STATIONS_PER_BONE }, (_, i) => i * STATIONS_PER_BONE);
-  const cover = [...bones.map((from) => curve.slice(from, from + STATIONS_PER_BONE + 1)), ...girdles(curve, ballIn(ctx)).map(({ rounds }) => rounds)];
-  const body = { pieces: trunkParts(curve, ballIn(ctx)), cover };
+  const halfway = halfwayOvals(curve);
+  const cover = [...bones.map((from) => [...curve.slice(from, from + STATIONS_PER_BONE + 1), ...halfway.slice(from, from + STATIONS_PER_BONE)]), ...girdles(curve, ballIn(ctx)).map(({ rounds }) => rounds)];
+  const body = { pieces: trunkParts(curve, ballIn(ctx)).flatMap((part, i) => inHalves(part, halfway[i])), cover };
   knownBodies.set(ctx, body);
   return body;
 };

@@ -119,8 +119,8 @@ export const hullPath = (ovals: readonly Oval[]): string => {
   return moveTo(pointOf(at(0), 0)) + touches.map((from, i) => wayTo(ovals, from, at(i + 1))).join('') + CLOSE;
 };
 
-/** Directions of the outline as corners. On a figure 40 cm high they are at most a fifth of a millimetre off the curve. */
-const CORNERS = 24;
+/** Directions of the outline as corners. With 24 a back and a head are visibly made of straight pieces at the size of a printed page. */
+const CORNERS = 48;
 
 const CORNER_DIRECTIONS: readonly Vec2[] = Array.from({ length: CORNERS }, (_, i) => directionAt((i + 0.5) / CORNERS));
 

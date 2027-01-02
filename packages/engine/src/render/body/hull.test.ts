@@ -88,3 +88,15 @@ test('a margin moves the whole outline by the same distance', () => {
     expect(extent(corners, 1)[1]).toBeCloseTo(140 + (margins[i] as number), 0);
   });
 });
+
+/** On a page printed at 2400 points the head has a radius of 100 of them: of less than a third of one nobody sees that a curve is made of corners. */
+const SMOOTH = 0.003;
+
+test('as corners a ball is so round that it is smooth at the size of a printed page', () => {
+  const corners = hullOutlines([ball(0, 0, 1)], [0])[0] as Vec2[];
+  const middles = corners.map(([x, y], i): number => {
+    const [nextX, nextY] = corners[(i + 1) % corners.length] as Vec2;
+    return Math.hypot((x + nextX) / 2, (y + nextY) / 2);
+  });
+  expect(1 - Math.min(...middles)).toBeLessThan(SMOOTH);
+});

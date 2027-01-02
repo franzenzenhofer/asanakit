@@ -86,3 +86,12 @@ describe('a taper as corners', () => {
     expect(taperBeyond(limb, 95)).toBeNull();
   });
 });
+
+/** On a page printed at 2400 points the head has a radius of 100 of them: of less than a third of one nobody sees that a curve is made of corners. */
+const SMOOTH = 0.003;
+
+test('as corners the end of a limb is smooth at the size of a printed page', () => {
+  const corners = taperOutline({ from: { centre: [0, 0], radius: 1 }, to: { centre: [0.1, 0], radius: 0.5 } }, 0);
+  const middles = corners.map((corner, i) => len(scale(add(corner, corners[(i + 1) % corners.length] as Vec2), 0.5)));
+  expect(1 - Math.min(...middles)).toBeLessThan(SMOOTH);
+});

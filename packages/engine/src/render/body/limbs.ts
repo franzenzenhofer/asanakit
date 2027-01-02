@@ -59,14 +59,18 @@ export const reversed = ({ from, to }: Taper): Taper => ({ from: to, to: from })
 const filled = (bone: ViewBone, d: string, tone: string): SvgNode =>
   el('path', { 'data-bone': bone.id, 'data-side': bone.side, d, fill: tone });
 
+/** Its name tells of which limb it is the beginning: a body may have several. */
+const capShape = (limb: BoneId, d: string | undefined, { style }: RenderContext): SvgNode[] =>
+  (d === undefined || d === '' ? [] : [el('path', { 'data-part': `${limb}Cap`, d, fill: style.figure.stroke })]);
+
 /**
  * A filled segment of an arm or a leg, or null for a bone that is none. One that is interrupted has the path `withGaps`
- * instead of its own.
+ * instead of its own. The ball in which it is joined to the trunk has the tone of the trunk: `cap`.
  */
-export const limbShape = (bone: ViewBone, tone: string, ctx: RenderContext, withGaps?: string): SvgNode | null => {
+export const limbShape = (bone: ViewBone, tone: string, ctx: RenderContext, { withGaps, cap }: { readonly withGaps?: string | undefined; readonly cap?: string | undefined } = {}): SvgNode | null => {
   if (isHandOrFoot(bone.id)) return filled(bone, withGaps ?? handOrFootPath(bone.id, ctx), tone);
   const taper = limbTaper(bone.id, ctx);
   if (taper === null) return null;
   const whole = (): string => taperPath(taper) + archOf(bone.id, ctx).map((corners) => polyline(corners) + CLOSE).join('');
-  return group({}, [filled(bone, withGaps ?? whole(), tone), ...musclePatches(bone.id, ctx)]);
+  return group({}, [filled(bone, withGaps ?? whole(), tone), ...capShape(bone.id, cap, ctx), ...musclePatches(bone.id, ctx)]);
 };

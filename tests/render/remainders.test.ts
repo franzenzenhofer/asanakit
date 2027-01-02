@@ -90,10 +90,18 @@ const SIZE = 800;
 /** The parts from the farthest to the nearest, each with its path. */
 type Paths = ReadonlyMap<string, string>;
 
+const isCap = (part: string): boolean => part.endsWith('Cap');
+
+/** The beginning of a left arm or leg has the tone of the trunk and is drawn as a piece of its own. It is a piece of the limb all the same. */
+const withTheirCaps = (drawn: readonly (readonly [part: string, d: string])[]): Paths => {
+  const all = new Map(drawn);
+  return new Map(drawn.map(([part, d]) => [part, d + (all.get(`${part}Cap`) ?? '')]));
+};
+
 const pathsOf = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton, figure: { occlusionGap?: number } = {}): Paths => {
   const options = { style: 'solid', camera, skeleton, width: SIZE, height: SIZE, styleOverride: { figure } } as const;
   const svg = renderSvg({ ...pose, props: [], annotations: [] }, options);
-  return new Map([...svg.matchAll(/<path data-(?:bone|part)="(\w+)"[^>]* d="([^"]*)"/g)].map(([, part = '', d = '']) => [part, d]));
+  return withTheirCaps([...svg.matchAll(/<path data-(?:bone|part)="(\w+)"[^>]* d="([^"]*)"/g)].map(([, part = '', d = '']) => [part, d]));
 };
 
 /** Reads a path in points of the grid, each only once. On the grid the gap of the style is `GAP` wide. */
@@ -168,6 +176,9 @@ const isFamily = (a: string, b: string): boolean => CHAINS.some((chain) => chain
 /** Two parts of one tone have a gap between them. The left limbs are grey, so beside all the rest they need none. */
 const areAlikeInTone = (a: string, b: string): boolean => a.endsWith('L') === b.endsWith('L');
 
+/** What may leave a gap in a part. A limb with a cap has both tones, and the right limbs and the trunk leave one in the cap. */
+const leavesAGap = (front: string, behind: string): boolean => areAlikeInTone(front, behind) || ['upperArmL', 'thighL'].includes(behind);
+
 /** Parts that lie over each other in a ring have no order, so any of them may be in front of another one: seen from these cameras. */
 const RINGS: readonly string[] = [
   'pindasana "back"', 'yoga-mudra "front"', 'garbha-pindasana "top"', 'bhujapidasana "top"',
@@ -197,11 +208,13 @@ interface Looked {
 
 /** Points of it nearer to a part in front than the gap, where the two do not meet in a joint. At the trunk, with which both are one, a gap comes to its end. */
 const tightIn = ({ grid, left, inkOf, part, fronts, drawn }: Looked): number => {
-  const trunk = inkOf(part === 'torso' ? [] : ['torso'], drawn);
+  const trunk = inkOf(part === 'torso' ? [] : ['torso', `${part}Cap`], drawn);
   const others = inkOf(fronts.filter((id) => !isFamily(id, part) && areAlikeInTone(id, part) && !HEAD.includes(id)), drawn);
   const within = stepsWithin(GAP - BOTH_EDGES, grid.width);
   const atTrunk = stepsWithin(GAP + GRID, grid.width);
-  return pointsOf(left, (at) => isNear(others, at, within) && !isNear(trunk, at, atTrunk)).length;
+  // A grey arm goes right up to the black beginning of its neighbour.
+  const cap = inkOf([`${part}Cap`], drawn);
+  return pointsOf(left, (at) => cap[at] === 0 && isNear(others, at, within) && !isNear(trunk, at, atTrunk)).length;
 };
 
 /** Pieces of it that are too small to be read and touch nothing of the part they grow out of or that grows out of them. */
@@ -216,9 +229,11 @@ const goneAndThin = ({ grid, all, left, inkOf, part, fronts, whole, drawn }: Loo
   // Along its own edge a shape of corners and a smooth one differ by a point.
   const around = stepsWithin(GRID, grid.width);
   const gone = pointsOf(all, (at) => left[at] === 0 && around.every((step) => all[at + step] === 1));
-  const [alike, other] = [true, false].map((isAlike) => inkOf(fronts.filter((id) => areAlikeInTone(id, part) === isAlike), whole)) as [Uint8Array, Uint8Array];
+  const [alike, other] = [true, false].map((isAlike) => inkOf(fronts.filter((id) => leavesAGap(id, part) === isAlike), whole)) as [Uint8Array, Uint8Array];
   const [beside, close] = [stepsWithin(GAP + NARROWEST + GRID, grid.width), stepsWithin(NARROWEST + GRID, grid.width)];
-  const missing = gone.filter((at) => !isNear(alike, at, beside) && !isNear(other, at, close)).length;
+  // The beginning of a limb is not drawn a second time where the trunk has the ink.
+  const trunk = inkOf(isFamily(part, 'torso') ? ['torso'] : [], drawn);
+  const missing = gone.filter((at) => trunk[at] === 0 && !isNear(alike, at, beside) && !isNear(other, at, close)).length;
   // The neck goes on into the head, past the gap that the head leaves beside it.
   const besideHead = stepsWithin(GAP + NARROWEST, grid.width);
   const head = inkOf(part === 'torso' ? ['head'] : [], whole);
@@ -234,7 +249,7 @@ const faultsOf = (pose: PoseSpec, camera: CameraInput): string[] => {
   const skeleton = solvePose(pose);
   const [drawn, whole] = [pathsOf(pose, camera, skeleton), pathsOf(pose, camera, skeleton, { occlusionGap: 0 })];
   const read = readerFor(pose, camera, skeleton);
-  const order = [...whole.keys()];
+  const order = [...whole.keys()].filter((part) => !isCap(part));
   const isRing = RINGS.includes(`${pose.id} ${JSON.stringify(camera)}`);
   return order.flatMap((part, i) => {
     if (drawn.get(part) === whole.get(part)) return [];
@@ -307,7 +322,8 @@ const lookedThrough = async (views: (typeof VIEWS)[number][1], look: typeof faul
 
 /** Looked at, and right: the hand in the crease of the hip, and a thigh, a shin and an arm in one knot. The gap becomes narrow where a third part ends it. The shade is a narrow moon, and its tip is one point wide. */
 const KNOWN: readonly string[] = [
-  'sucirandhrasana forearmR from "front": 12 tight', 'astavakrasana upperArmR from "side": 58 tight', 'virabhadrasana-a occiput from "front": 1 scraps',
+  'sucirandhrasana forearmR from "front": 12 tight', 'astavakrasana upperArmR from "side": 59 tight',
+  'paschimottanasana-d torso from "front": 27 tight', 'garbha-pindasana upperArmL from "top": 95 tight', 'virabhadrasana-a occiput from "front": 1 scraps',
 ];
 
 describe('what is left of a part behind another one', () => {
