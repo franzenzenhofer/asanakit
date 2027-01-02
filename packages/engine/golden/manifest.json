@@ -1771,7 +1771,7 @@
  "vasisthasana/top/stick": {"sha256":"283be2837374e4f71fcdaa6d425592a5d365f7c376abe5023b7dc2e9b4fd5ae5","bytes":23910},
  "vatayanasana/back/stick": {"sha256":"6be8ce2a2c53b0de3b7c1e928a09cfeecd1f027179cbd28329fb56cfda827a29","bytes":23988},
  "vatayanasana/front/stick": {"sha256":"d5445d5b0a1e85a6036f1f078ae5f3666de37307c07786e686c6933d63378f72","bytes":23977},
- "vatayanasana/own/anatomy": {"sha256":"bcc67da4314665ef683443dc4cfa4d2036e2d2bff2a4d85aa120572f0dc0221c","bytes":46119},
+ "vatayanasana/own/anatomy": {"sha256":"1b215770e6cbab413db1a87f78e9bef49de388607000bb9697378e38a95cfa2b","bytes":46093},
  "vatayanasana/own/blueprint": {"sha256":"036b6a7b0851c793c23b5d84a5e2f09ccb534215fe59d39046113dae8a49130c","bytes":5128},
  "vatayanasana/own/outline": {"sha256":"83433d35ad8d641c82ce321b9976f0bac139e27cc6c838048c7cdb17a14d1c4c","bytes":32379},
  "vatayanasana/own/solid": {"sha256":"93f439fb837c82236a6030e81f942c1d7481402ca9057ec9df4774b888e29476","bytes":47108},

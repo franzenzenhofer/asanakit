@@ -46,7 +46,7 @@ figure:
     thighL: { azimuth: -8, elevation: 27 }
     shinL: { azimuth: 136, elevation: -78 }
     footL: { azimuth: 18, elevation: 14 }
-    thighR: { azimuth: 21, elevation: -21 }
+    thighR: { azimuth: 21, elevation: -21, twist: 140 }
     shinR: { azimuth: 164, elevation: 49 }
     footR: { azimuth: 57, elevation: 30 }
 props:
