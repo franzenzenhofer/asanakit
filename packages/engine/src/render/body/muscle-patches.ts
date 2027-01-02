@@ -118,7 +118,7 @@ const layOut = ({ use, part, on }: Pick<Laid, 'use' | 'part' | 'on'>, stretches:
     const least = MUSCLES[muscleAndSide(use.id).muscle].isDeep ? LEAST_LEFT_OF_DEEP : LEAST_LEFT;
     return [{ part, on, use, drawnUnder: patchesUnder(skins, whole, { line: scene.line, gap: muscles.gap * ctx.proj.s, least }) }];
   }
-  const look = { least: isOnPatch(use) ? 0.8 : 1.2, breadth, stripe: muscles.stripe * skeleton.scale * (isOnPatch(use) ? 1.3 : 1), unit: ctx.proj.s, gap: muscles.gap * ctx.proj.s };
+  const look = { least: isOnPatch(use) ? 0.8 : 1.2, breadth, stripe: muscles.stripe * skeleton.scale * (isOnPatch(use) ? 1.3 : 1), unit: ctx.proj.s, gap: muscles.gap * ctx.proj.s, line: scene.line };
   return [{ part, on, use, drawnUnder: stripesOf(stretches, look) }];
 };
 

@@ -7,7 +7,7 @@ import type { Vec3 } from '../../core/vec3.js';
 import { areNear, boxOf, inRings } from './cover.js';
 import { areaOf, type Band, stripesOn } from './muscle-regions.js';
 import type { Net } from './patch-net.js';
-import { doCross, ringsOf, roundOf, type Skin, skinsOf, type Stretch, wholeOf } from './strip-net.js';
+import { doCross, ringsOf, roundOf, sizeOf as measuresOf, type Skin, skinsOf, type Stretch, wholeOf } from './strip-net.js';
 
 /** Rows of a stripe: its two edges and its middle. */
 const STRIPE_ROWS = 2;
@@ -18,6 +18,12 @@ const GROUND_ROWS = 14;
 /** So many times as long as it is thick a stripe should be. Across a narrow muscle the stripes are thinner for it, down to this share. */
 const GOOD_STRIPE = 1.6;
 export const THINNEST = 0.84;
+
+/** The least thickness of the stripe in the middle, in line widths. Where the skin turns away from the camera a stripe is a hairline, and nobody reads it. */
+const LEAST_THICK = 0.4;
+
+/** So many times as thick the stripes may become there, tried one after the other. */
+const THICKER = [1, 1.5, 2, 3] as const;
 
 /** The least that is seen of a stripe, as a share of what would be seen of it if nothing lay over it. */
 const LEAST_OF_ONE = 0.2;
@@ -44,6 +50,8 @@ interface Look {
   readonly unit: number;
   /** The ground round whatever is laid over the muscle. */
   readonly gap: number;
+  /** The width of the line round the body. */
+  readonly line: number;
 }
 
 /** A stripe as the body leaves it. */
@@ -124,6 +132,20 @@ const bareOf = (stretches: Stretches, { stripe, unit, least }: Look): Bare[] => 
   });
 };
 
+const isThick = (stripes: readonly Bare[], line: number): boolean => {
+  const widths = stripes.flatMap(({ rings }) => rings.map((ring) => measuresOf(ring).width)).sort((a, b) => a - b);
+  return (widths[Math.floor(widths.length / 2)] ?? 0) >= LEAST_THICK * line;
+};
+
+/** Fewer and thicker stripes where the usual ones would be hairlines, and none where those would be too. */
+const readableOf = (stretches: Stretches, look: Look): Bare[] => {
+  for (const times of THICKER) {
+    const stripes = bareOf(stretches, { ...look, stripe: times * look.stripe });
+    if (isThick(stripes, look.line)) return stripes;
+  }
+  return [];
+};
+
 const leftOf = ({ band, skins, rings: bare, whole }: Bare, isHidden: ((point: Vec3) => boolean) | null): Left => {
   if (bare.length === 0) return { band, rings: [], share: 0, bare: 0 };
   const rings = (isHidden === null ? bare : ringsOf(skins, isHidden)).filter((ring) => areaOf(ring) >= LEAST_OF_ONE * whole);
@@ -136,7 +158,7 @@ export type DrawnUnder = (over: readonly (readonly Vec2[])[]) => Drawn;
 /** The stripes that are seen of a stretched muscle, whatever lies over it. Where it has none, it takes up no skin. */
 export const stripesOf = (stretches: Stretches, look: Look): DrawnUnder => {
   const stripe = Math.min(Math.max(look.breadth / look.unit / GOOD_STRIPE, THINNEST * look.stripe), look.stripe);
-  const bare = bareOf(stretches, { ...look, stripe });
+  const bare = readableOf(stretches, { ...look, stripe });
   const groundOf = groundsOf(stretches);
   return (over) => {
     const boxed = over.map((ring) => ({ ring, box: boxOf(ring) }));

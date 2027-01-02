@@ -4,7 +4,7 @@ import { completePose } from '../../format/index.js';
 import { solvePose } from '../../solve.js';
 import { areaOf, stripsFor } from './muscle-regions.js';
 import { type Drawn, stripesOf } from './muscle-stripes.js';
-import type { Sight } from './strip-net.js';
+import { type Sight, sizeOf } from './strip-net.js';
 
 const UNIT = 100;
 const pose = completePose({ asanakit: 4, kind: 'pose', id: 'test', name: 'Test', figure: {} });
@@ -13,7 +13,8 @@ if (strip === undefined) throw new Error('The hamstrings have no strip.');
 
 /** From behind, where nothing of the body lies over the back of the thigh. */
 const sight: Sight = { toCamera: [0, 0, -1], inPicture: ([x, y, z]) => [-x * UNIT, -y * UNIT, -z * UNIT], margin: 0.01, unit: UNIT, scale: 1, band: 0.0135, across: [0, 1], apart: null, isSeen: () => true };
-const drawnUnder = (over: readonly Vec2[][]): Drawn => stripesOf([{ strip, sight }], { least: 1.2, breadth: 5, stripe: 0.012, unit: UNIT, gap: 0.4 })(over);
+const LOOK = { least: 1.2, breadth: 5, stripe: 0.012, unit: UNIT, gap: 0.4, line: 2 } as const;
+const drawnUnder = (over: readonly Vec2[][]): Drawn => stripesOf([{ strip, sight }], LOOK)(over);
 
 const all = drawnUnder([]);
 const corners = all.rings.flat();
@@ -24,6 +25,23 @@ const edge = (axis: 0 | 1, share: number): number => {
 /** What lies over the muscle, in shares of its width and its height. */
 const box = ([left, right]: Vec2, [top, bottom]: Vec2): Vec2[] =>
   [[edge(0, left), edge(1, top)], [edge(0, right), edge(1, top)], [edge(0, right), edge(1, bottom)], [edge(0, left), edge(1, bottom)]];
+
+describe('the stripes of a stretched muscle that is turned away from the camera', () => {
+  /** The muscle as it looks when its length is foreshortened to a share. */
+  const seenAt = (share: number): readonly Vec2[][] =>
+    stripesOf([{ strip, sight: { ...sight, inPicture: ([x, y, z]) => [-x * UNIT, -y * UNIT * share, -z * UNIT] } }], LOOK)([]).rings;
+
+  test('are fewer and thicker where the usual ones would be hairlines', () => {
+    const rings = seenAt(0.4);
+    expect(rings.length).toBeGreaterThan(1);
+    expect(rings.length).toBeLessThan(all.rings.length);
+    for (const ring of rings) expect(sizeOf(ring).width).toBeGreaterThan(0.4 * LOOK.line * 0.9);
+  });
+
+  test('are not drawn where thicker ones would be hairlines too', () => {
+    expect(seenAt(0.1)).toEqual([]);
+  });
+});
 
 describe('the stripes of a stretched muscle under another one', () => {
   test('with nothing over them all are there', () => {
