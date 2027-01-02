@@ -1,7 +1,7 @@
 import { contentHash, expandSheet, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
+import { cardFigures } from './card-figures.js';
 import { checkedDocument } from './documents.js';
 import { drawableSheet } from './drawable-sheet.js';
-import { evenly, MOST_FIGURES } from './evenly.js';
 import type { StyledView } from './render.js';
 import type { Source } from './work.js';
 
@@ -39,10 +39,10 @@ export const sheetCover = ({ text, bases = [] }: Source): Promise<SheetCover> =>
   return figureOf(withOnly(sheet, stepsOf(sheet)[0]), bases);
 };
 
-/** Different figures from all over a sheet. What this device cannot draw is not among them. */
+/** Different figures from all over a sheet, the ones that read best small. What this device cannot draw is not among them. */
 export const sheetSample = async ({ text, bases = [] }: Source): Promise<readonly StyledView[]> => {
   const sheet = readSheet(text);
   const different = [...new Map(stepsOf(sheet).toReversed().map((step) => [step.pose, step])).values()].toReversed();
-  const figures = await Promise.all(evenly(different, MOST_FIGURES).map((step) => figureOf(withOnly(sheet, step), bases)));
-  return figures.filter((figure): figure is StyledView => typeof figure !== 'string');
+  const figures = await Promise.all(different.map((step) => figureOf(withOnly(sheet, step), bases)));
+  return cardFigures(figures.filter((figure): figure is StyledView => typeof figure !== 'string'));
 };

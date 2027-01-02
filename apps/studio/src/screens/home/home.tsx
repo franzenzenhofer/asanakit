@@ -26,11 +26,11 @@ const Reminder = ({ state }: { readonly state: BackupState }): JSX.Element | nul
   return isShown.current ? <BackupLine state={state} /> : null;
 };
 
-/** What was touched last, or the easiest series. It is the button of this screen, so there is no other one in it. */
+/** What was touched last, or the series to begin with. It is the button of this screen, so there is no other one in it. */
 const First = ({ first }: { readonly first: FirstCard | undefined }): JSX.Element | null => {
   if (first !== undefined) return 'work' in first ? <OwnSheet work={first.work} look="start" /> : <DraftCard draft={first.draft} look="start" />;
-  const [easiest] = allSeries();
-  return easiest === undefined ? null : <SeriesCard series={easiest} look="start" />;
+  const [begin] = allSeries();
+  return begin === undefined ? null : <SeriesCard series={begin} look="start" />;
 };
 
 /** All own sheets, the one in the first card as well. */

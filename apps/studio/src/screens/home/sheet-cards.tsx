@@ -66,7 +66,7 @@ export const SeriesCard = ({ series: { id, name, sample, steps }, look = 'plain'
   <SheetCard look={look} figures={sample} name={<CardName href={formatRoute({ page: 'sheet', id })}>{name}</CardName>} facts={factsOf(steps)} end={look === 'start' && OPEN} />
 );
 
-/** Every series that comes with the Studio, the easiest first. */
+/** Every series that comes with the Studio, in the order of `allSeries`. */
 export const SeriesCards = ({ without }: { readonly without: Series | undefined }): JSX.Element => (
   <ul class="cards">{allSeries().filter((series) => series !== without).map((series) => <li key={series.id}><SeriesCard series={series} /></li>)}</ul>
 );

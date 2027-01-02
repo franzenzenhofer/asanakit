@@ -41,15 +41,15 @@ const openWithFive = async (): Promise<void> => {
 };
 
 describe('on a first visit', () => {
-  it('the card offers the easiest series, and every other one stands below', async () => {
+  it('the card offers the series to begin with, and every other one stands below', async () => {
     await open('#/');
     await first().waitFor();
-    const [easiest = '', ...others] = allSeries().map(({ name }) => name);
-    expect(await firstName()).toBe(easiest);
+    const [begin = '', ...others] = allSeries().map(({ name }) => name);
+    expect(await firstName()).toBe(begin);
     expect(await namesIn('Series')).toEqual(others);
     expect([await heading('Your sheets').count(), await heading('Not finished').count()]).toEqual([0, 0]);
     await first().click({ position: { x: 8, y: 8 } });
-    await title(easiest).waitFor();
+    await title(begin).waitFor();
   });
 
   it('a new sheet is one tap away', async () => {
@@ -159,6 +159,16 @@ describe('sheets are selected', () => {
     await button('Undo').click();
     await said('2 restored');
     expect((await store.list()).objects).toHaveLength(5);
+  });
+
+  it('two sheets stand together below the bar, without a hole between them', async () => {
+    for (const n of [1, 2]) await add(bareSheet(`class-${n}`, `Class ${n}`));
+    await page.setViewportSize(PHONE);
+    await open('#/home');
+    await button('Select').click();
+    const [bar, one, other] = [await boxOf(page.locator('.task-bar')), await boxOf(page.locator('.object-card').first()), await boxOf(page.locator('.object-card').nth(1))];
+    expect(one.y - bar.y - bar.height).toBeLessThan(24);
+    expect(other.y - one.y - one.height).toBeLessThan(24);
   });
 
   it('Close and Escape lead back, and nothing was changed', async () => {

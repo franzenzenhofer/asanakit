@@ -59,12 +59,12 @@ const listDraft = (objects: readonly StoredObject[]) => (draft: AsanaDraft): Lis
 export const loadHome = async (store: ObjectStore): Promise<HomeWork> => {
   const [work, times] = await Promise.all([store.work(), openedTimes()]);
   const { objects, unreadable, drafts } = work;
-  const { last, sheets, drafts: waiting } = touched(objects.filter(({ kind }) => kind === 'sheet'), drafts.drafts, times);
+  const { last, sheets, drafts: waiting } = touched(objects.filter(({ kind }) => kind === 'sheet').map(listWork), drafts.drafts, times);
   const listed = listDraft(objects);
   return {
-    first: last && (last.kind === 'sheet' ? { work: listWork(last.sheet) } : { draft: listed(last.draft) }),
+    first: last && (last.kind === 'sheet' ? { work: last.sheet } : { draft: listed(last.draft) }),
     drafts: waiting.map(listed),
-    sheets: sheets.map((sheet) => listWork(sheet)),
+    sheets,
     unreadable,
     backup: await backupOf(work),
   };
