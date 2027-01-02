@@ -76,6 +76,7 @@ const openPage = async (key: string, id: string): Promise<OpenDraft | undefined>
   // What it was made from can be gone, such as an asana that came by a link, and so can the step where it was begun. The draft has all of it.
   const draft = await (await objectStore()).draft(id);
   if (draft === undefined) return undefined;
+  // A draft begins as an asana of the teacher: as the own one that it was made from, or as a variation with an id of its own.
   const isAlone = await findWork('pose', draft.source.id) === undefined;
   return { ...await opened(key, { source: draft.source, original: draft.start, origin: 'made-here' }), isAlone };
 };
