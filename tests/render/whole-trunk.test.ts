@@ -5,12 +5,13 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, projectLandmarks, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import type { Point } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
 import { boxOf, isFilled, type Paths, pathsIn } from './shapes.js';
 
 const VIEWS = ['default', 'front', 'back', 'side', 'three-quarter'] as const;
-const poses = [...bundledLibrary().poses.values()];
+const poses = asanasFor(import.meta.url);
 const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => (view === 'default' ? pose.camera : view);
 
 /** Places across a head, and a smaller share of it is a patch and not the back of a head. */
@@ -56,7 +57,7 @@ describe('the shade of a filled head', () => {
       return small.length === 0 ? [] : [`${pose.id} ${small.join()} of ${head}`];
     });
     expect(patches).toEqual([]);
-  }, 60_000);
+  });
 });
 
 /** In statures: how far below the middle of the hips is looked, and how far the places are apart. */

@@ -1,18 +1,16 @@
 /** A muscle that a pose lists is in the picture wherever somebody at the camera would see it, also where it lies at the edge of the body. */
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
   type CameraInput, MUSCLE_IDS, type MuscleEntry, type MuscleId, muscleAndSide, muscleSheets, parsePose, type PoseSpec, renderSvg, setInPicture, type Skeleton, solvePose, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor, casesOf } from '../sample.js';
 import { breathe } from './breathe.js';
 import { bodyRounds, openPart, wayToCamera } from './open-skin.js';
 import { pathContours } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
 
-/** Every asana from every side: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
+const { poses: library } = bundledLibrary();
 const STYLE = STYLES.anatomy;
 
 /** The camera of the pose itself is undefined. */
@@ -74,6 +72,27 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'paschima-namaskarasana front forearmFlexors': 'the forearms are behind the back, and only their ends at the elbows come out',
 };
 
+/** Poses whose own camera sees nothing of what they stretch, with the side it is on. */
+const TURNED_AWAY: Readonly<Record<string, string>> = {
+  agnistambhasana: 'gluteus: under the body, seen from the front',
+  'ardha-salabhasana': 'hip and shin: on the floor',
+  'ashva-sanchalanasana': 'hip flexors: of the far leg',
+  garudasana: 'rotator cuff: on the back, seen from the front',
+  kukkutasana: 'gluteus and back: seen from the front, and the shins cover the thighs',
+  makarasana: 'abdominals: on the floor, seen from above',
+  padmasana: 'gluteus: under the body, and the shins cover the thighs',
+  'parsva-bakasana': 'gluteus: on the far side',
+  'salabhasana-a': 'hip flexors: on the floor, and the arm lies beside them',
+  sukhasana: 'gluteus: under the body, seen from the front',
+  'supta-gomukhasana': 'gluteus: on the floor',
+  'urdhva-hastasana': 'latissimus: on the back, seen from the front',
+  'urdhva-baddhanguliyasana': 'forearm flexors: the palms are turned up, and the inside of the forearms looks back',
+  'utthita-parsvakonasana': 'calf: on the back of the leg, seen from the front',
+  utpluthih: 'gluteus: under the body, and the shins cover the thighs',
+};
+
+const poses = asanasFor(import.meta.url, [...Object.keys(NOT_DRAWN), ...Object.keys(TURNED_AWAY)]);
+
 describe.each(['own', 'front', 'back', 'left', 'right', 'top', 'three-quarter'] as const)('from %s', (view) => {
   test('every muscle of a pose that lies open along a third of its length is drawn', async () => {
     const camera = view === 'own' ? undefined : view;
@@ -83,7 +102,7 @@ describe.each(['own', 'front', 'back', 'left', 'right', 'top', 'three-quarter'] 
       missing.push(...openMuscles(pose, camera).filter((id) => !drawn.has(muscleAndSide(id).muscle)).map((id) => `${pose.id} ${view} ${id}`));
       await breathe();
     }
-    expect(missing.sort()).toEqual(Object.keys(NOT_DRAWN).filter((key) => key.split(' ')[1] === view).sort());
+    expect(missing.sort()).toEqual(casesOf(poses, Object.keys(NOT_DRAWN)).filter((key) => key.split(' ')[1] === view).sort());
   });
 });
 
@@ -105,7 +124,7 @@ describe.each(Object.entries(TURNED_FAR))('%s', (entry, views) => {
 
   test.each(views)('is seen in %s', (view) => {
     const [id = '', camera] = view.split(' ');
-    const pose = poses.find((each) => each.id === id) as PoseSpec;
+    const pose = library.get(id) as PoseSpec;
     // Alone in the picture, so that only the side that is meant can be what is drawn.
     const listed = pose.muscles.stretched.some((each) => muscleAndSide(each).muscle === muscle) ? 'stretched' : 'engaged';
     const alone = side === 'both' ? pose : { ...pose, muscles: { engaged: [], stretched: [], [listed]: [entry as MuscleEntry] } };
@@ -114,29 +133,10 @@ describe.each(Object.entries(TURNED_FAR))('%s', (entry, views) => {
 });
 
 test.each(['dhanurasana', 'ustrasana'])('a muscle that works while it is stretched shows both: the quadriceps of %s', (id) => {
-  const svg = pictureOf(poses.find((pose) => pose.id === id) as PoseSpec, undefined);
+  const svg = pictureOf(library.get(id) as PoseSpec, undefined);
   expect([drawnIn(svg, 'engaged').has('quadriceps'), drawnIn(svg, 'stretched').has('quadriceps')]).toEqual([true, true]);
   expect(svg.lastIndexOf('data-muscle="quadriceps" data-muscle-state="stretched"')).toBeGreaterThan(svg.indexOf('data-muscle="quadriceps" data-muscle-state="engaged"'));
 });
-
-/** Poses whose own camera sees nothing of what they stretch, with the side it is on. */
-const TURNED_AWAY: Readonly<Record<string, string>> = {
-  agnistambhasana: 'gluteus: under the body, seen from the front',
-  'ardha-salabhasana': 'hip and shin: on the floor',
-  'ashva-sanchalanasana': 'hip flexors: of the far leg',
-  garudasana: 'rotator cuff: on the back, seen from the front',
-  kukkutasana: 'gluteus and back: seen from the front, and the shins cover the thighs',
-  makarasana: 'abdominals: on the floor, seen from above',
-  padmasana: 'gluteus: under the body, and the shins cover the thighs',
-  'parsva-bakasana': 'gluteus: on the far side',
-  'salabhasana-a': 'hip flexors: on the floor, and the arm lies beside them',
-  sukhasana: 'gluteus: under the body, seen from the front',
-  'supta-gomukhasana': 'gluteus: on the floor',
-  'urdhva-hastasana': 'latissimus: on the back, seen from the front',
-  'urdhva-baddhanguliyasana': 'forearm flexors: the palms are turned up, and the inside of the forearms looks back',
-  'utthita-parsvakonasana': 'calf: on the back of the leg, seen from the front',
-  utpluthih: 'gluteus: under the body, and the shins cover the thighs',
-};
 
 test('a pose that stretches something shows it from its own camera, unless that is turned away', async () => {
   const silent: string[] = [];
@@ -144,7 +144,7 @@ test('a pose that stretches something shows it from its own camera, unless that 
     if (pose.muscles.stretched.length > 0 && drawnIn(pictureOf(pose, undefined), 'stretched').size === 0) silent.push(pose.id);
     await breathe();
   }
-  expect(silent.sort()).toEqual(Object.keys(TURNED_AWAY).sort());
+  expect(silent.sort()).toEqual(casesOf(poses, Object.keys(TURNED_AWAY)).sort());
 });
 
 describe.each(['L', 'R'] as const)('standing, a muscle of the side %s alone', (side) => {

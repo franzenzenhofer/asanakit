@@ -2,20 +2,36 @@
  * Every line of an outlined body is right: in all bundled poses and from every side it is there where the body ends or one
  * part lies over another, and nowhere else.
  */
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type BoneId, type CameraInput, completePose, type PoseSpec, resolveCamera, type Skeleton, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor, casesOf } from '../sample.js';
 import { breathe } from './breathe.js';
 import { between, isDeepIn, isNear, lengthOf, outlinePicture, type OutlinePicture, type Segment, segmentsOf, type Stroke } from './contour-lines.js';
 import { type Point, windingAt } from './path-points.js';
 
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
+const { poses: library } = bundledLibrary();
 const VIEWS = ['own', 'front', 'back', 'left', 'right', 'three-quarter', 'top'] as const;
 type View = (typeof VIEWS)[number];
+type Known = Partial<Record<View, readonly string[]>>;
 
 const cameraOf = (pose: PoseSpec, view: View): CameraInput => (view === 'own' ? pose.camera : view);
+
+/** Between the arm and the thigh is a wedge of air, and its narrow end is closed: the two lines there would be one blot. */
+const KNOWN_OPEN: Known = {
+  own: ['upavistha-konasana: open at 439,457'],
+  // The side of the trunk looks out beside the left thigh by less than the width of a line, and its own line stands at that edge.
+  'three-quarter': ['tittibhasana-b: open at 470,308'],
+};
+
+/**
+ * From the top a hand goes under the thigh just where the thigh runs on into the trunk, and so has no line of its own.
+ */
+const KNOWN_ENDS: Known = {
+  top: ['prasarita-padottanasana-b: handL ends at'],
+};
+
+const poses = asanasFor(import.meta.url, [KNOWN_OPEN, KNOWN_ENDS].flatMap((known) => Object.values(known).flat()));
 
 /** What is wrong in the pictures of all poses from one side. */
 const faultsFrom = async (view: View, faultsIn: (picture: OutlinePicture, pose: PoseSpec, camera: CameraInput) => string[]): Promise<string[]> => {
@@ -54,15 +70,8 @@ describe('the outer silhouette', () => {
       .map((place) => `open at ${written(place)}`);
   };
 
-  /** Between the arm and the thigh is a wedge of air, and its narrow end is closed: the two lines there would be one blot. */
-  const KNOWN: Partial<Record<View, readonly string[]>> = {
-    own: ['upavistha-konasana: open at 439,457'],
-    // The side of the trunk looks out beside the left thigh by less than the width of a line, and its own line stands at that edge.
-    'three-quarter': ['tittibhasana-b: open at 470,308'],
-  };
-
   test.each(VIEWS)('is closed, seen from %s', async (view) => {
-    expect(await faultsFrom(view, openPlaces)).toEqual(KNOWN[view] ?? []);
+    expect(await faultsFrom(view, openPlaces)).toEqual(casesOf(poses, KNOWN_OPEN[view] ?? []));
   });
 
   test.each(VIEWS)('of a lying figure is closed, seen from %s', (view) => {
@@ -105,16 +114,9 @@ describe('the ends of the lines', () => {
   const AT_THE_CREASE = 1.2;
   const SHORTEST = 0.5;
 
-  /**
-   * From the top a hand goes under the thigh just where the thigh runs on into the trunk, and so has no line of its own.
-   */
-  const KNOWN: Partial<Record<View, readonly string[]>> = {
-    top: ['prasarita-padottanasana-b: handL ends at'],
-  };
-
   test.each(VIEWS)('lie on another line or in the crease of a joint, seen from %s', async (view) => {
     // Without the place, which moves with every change of a joint.
-    expect((await faultsFrom(view, looseEnds)).map((fault) => fault.replace(/ \d+,\d+$/, ''))).toEqual(KNOWN[view] ?? []);
+    expect((await faultsFrom(view, looseEnds)).map((fault) => fault.replace(/ \d+,\d+$/, ''))).toEqual(casesOf(poses, KNOWN_ENDS[view] ?? []));
   });
 
   test.each(VIEWS)('are not the two ends of a dot, seen from %s', async (view) => {
@@ -198,7 +200,7 @@ describe('a line that is covered', () => {
 
 describe('single pictures that were wrong', () => {
   const pictureOf = (id: string, camera?: CameraInput): OutlinePicture => {
-    const pose = poses.find((one) => one.id === id);
+    const pose = library.get(id);
     if (pose === undefined) throw new Error(`The bundled library has no pose "${id}"`);
     return outlinePicture(pose, camera ?? pose.camera, 'outline');
   };

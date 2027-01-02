@@ -1,12 +1,10 @@
 /** Where two muscles overlap, the one that is nearer to the skin lies on top, in the picture and in 3D. */
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type MuscleEntry, type MuscleId, muscleAndSide, muscleSheets, MUSCLES, type PoseSpec, renderSvg, solvePose, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { pathContours } from './path-points.js';
-
-/** Every asana from several sides: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
 
 /**
  * The upper muscle and the one under it, as the plates of Gray's Anatomy have them (Gray409, Gray1194, Gray430, Gray434). In the
@@ -24,7 +22,7 @@ const KNOWN: readonly (readonly [over: MuscleId, under: MuscleId])[] = [
   ['hamstrings', 'adductors'], ['hamstrings', 'gastrocnemius'],
 ];
 
-const poses = [...bundledLibrary().poses.values()];
+const poses = asanasFor(import.meta.url);
 
 const idsIn = ({ muscles }: PoseSpec): Set<MuscleId> => new Set([...muscles.engaged, ...muscles.stretched].map((id) => muscleAndSide(id).muscle));
 const pairsIn = (pose: PoseSpec): typeof KNOWN => KNOWN.filter((pair) => pair.every((id) => idsIn(pose).has(id)));
@@ -44,22 +42,23 @@ test('the layer of each muscle says what the plates say', () => {
   expect(KNOWN.filter(([over, under]) => MUSCLES[over].layer <= MUSCLES[under].layer)).toEqual([]);
 });
 
+test('many asanas have two muscles that overlap', () => {
+  expect([...bundledLibrary().poses.values()].flatMap(pairsIn).length).toBeGreaterThan(50);
+});
+
 test.each(['own', 'front', 'back'] as const)('in the pictures of all poses from %s, a muscle under another one takes nothing away from it', async (view) => {
   const camera = view === 'own' ? undefined : view;
   const wrong: string[] = [];
-  let compared = 0;
   for (const pose of poses) {
     const pairs = pairsIn(pose);
     const whole = pairs.length === 0 ? '' : pictureOf(pose, camera);
     for (const over of new Set(pairs.map(([upper]) => upper))) {
       const unders = pairs.filter(([upper]) => upper === over).map(([, under]) => under);
-      compared += unders.length;
       if (patchesIn(whole, over) !== patchesIn(pictureOf(without(pose, unders), camera), over)) wrong.push(`${pose.id}: ${unders.join(' or ')} over ${over}`);
       await breathe();
     }
   }
   expect(wrong).toEqual([]);
-  expect(compared).toBeGreaterThan(50);
 });
 
 /** In square units of the picture (https://en.wikipedia.org/wiki/Shoelace_formula). */

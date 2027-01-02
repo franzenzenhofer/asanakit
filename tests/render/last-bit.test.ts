@@ -2,15 +2,12 @@
  * The sine of an angle may differ in its last bit from one processor or Node version to the next. So no line may come or go
  * because of that bit: a camera turned by next to nothing stands for the other machine.
  */
-import { describe, expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { describe, expect, test } from 'vitest';
 import { type CameraInput, type PoseSpec, renderSvg, resolveCamera, STYLE_IDS, type StyleId } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 
-// Each draws every pose twice, and on a slow machine beside the other tests that takes longer than 30 seconds.
-vi.setConfig({ testTimeout: 400_000 });
-
-const poses = [...bundledLibrary().poses.values()];
+const poses = asanasFor(import.meta.url);
 
 /** In degrees: a hundred times the error of an angle that is computed in a few steps, and nothing that anybody could see. */
 const NEXT_TO_NOTHING = 1e-12;

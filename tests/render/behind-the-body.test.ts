@@ -1,14 +1,12 @@
 /** What a person lies on or sits on is behind them: the edge of a mat is seen beside a body, and never in the gaps between its parts. */
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { foundIn } from './breathe.js';
 import { pathContours, type Point, windingAt } from './path-points.js';
 
-/** Every asana of the library: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
+const poses = asanasFor(import.meta.url);
 const SIZE = { width: 800, height: 800 } as const;
 
 /** The outlines of every path of this kind by its name, without those of which nothing is drawn. */

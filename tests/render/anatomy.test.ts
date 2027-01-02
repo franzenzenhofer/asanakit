@@ -1,15 +1,15 @@
 /** What of the muscles is seen in the picture. Where they lie in space: `body/muscle-strips.test.ts` of the engine. */
 import { PNG } from 'pngjs';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type BoneId, type CameraInput, mirrorPose, MUSCLE_IDS, type MuscleEntry, parsePose, type PoseSpec, renderSvg, type RenderOptions, solvePose, STYLE_IDS, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { pathContours, type Point } from './path-points.js';
 
-// Every asana from four sides: minutes on a loaded machine with coverage.
-vi.setConfig({ testTimeout: 180_000 });
+const poses = asanasFor(import.meta.url);
 
 /** A figure that uses muscles, standing unless its joints say something else. */
 const figureWith = (muscles: { readonly engaged?: readonly MuscleEntry[]; readonly stretched?: readonly MuscleEntry[] }, figure = ''): PoseSpec => {
@@ -189,7 +189,7 @@ describe.each(['own', 'front', 'back', 'top'] as const)('the stretched muscles o
       });
     };
     const faults: string[] = [];
-    for (const pose of bundledLibrary().poses.values()) {
+    for (const pose of poses) {
       faults.push(...faultsIn(pose));
       await breathe();
     }
@@ -208,10 +208,14 @@ describe.each(['front', 'back'] as const)('a body that is its own mirror image f
     }));
   };
 
+  const isEven = (pose: PoseSpec): boolean => skewOf(pose) < 1e-6;
+
+  test('is what many asanas have', () => {
+    expect([...bundledLibrary().poses.values()].filter(isEven).length).toBeGreaterThan(50);
+  });
+
   test('has each muscle on both sides or on neither', () => {
-    const even = [...bundledLibrary().poses.values()].filter((pose) => skewOf(pose) < 1e-6);
-    expect(even.length).toBeGreaterThan(50);
-    const faults = even.flatMap((pose) => {
+    const faults = poses.filter(isEven).flatMap((pose) => {
       const svg = anatomySvg(pose, view);
       const middle = Number(/<svg[^>]* viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/.exec(svg)?.[1]) / 2;
       const sides = new Map<string, number>();

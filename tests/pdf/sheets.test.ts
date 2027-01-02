@@ -5,13 +5,13 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { sheetToPdf, svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { breathe } from '../render/breathe.js';
+import { asanasFor } from '../sample.js';
 
 // The longest one draws 89 steps in the style anatomy twice, 6.4 MB of SVG, and reads all of it back: 7 seconds alone, four times that beside the other tests.
-vi.setConfig({ testTimeout: 120_000 });
-
 const library = bundledLibrary();
+const poses = asanasFor(import.meta.url);
 const { OPS } = await getResolvedPDFJS();
 
 const printed = async (id: string, print: { style?: StyleId; paper?: PaperId } = {}): Promise<SheetSpec> => {
@@ -96,7 +96,7 @@ test('long names in Sanskrit are found whole in the text of the Primary Series',
 /** A single picture has marks that no sheet prints: titles, cues, gaze, breath, dots and annotations. */
 test.each(STYLE_IDS)('every bundled pose in the style %s with all its marks, from several sides', async (style) => {
   const svgs: string[] = [];
-  for (const pose of library.poses.values()) {
+  for (const pose of poses) {
     const camera = CAMERA_PRESET_IDS[svgs.length % CAMERA_PRESET_IDS.length] ?? 'front';
     svgs.push(renderSvg(pose, { style, title: true, caption: true, gaze: true, breath: true, camera, styleOverride: { figure: { joints: 'dots' } } }));
     await breathe();

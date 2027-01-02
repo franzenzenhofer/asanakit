@@ -34,6 +34,8 @@
     "deps": "depcruise packages/*/src packages/*/scripts packages/three/viewer-src apps scripts tests",
     "test": "vitest run",
     "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run deps && npm run test",
+    "sweep": "tsx --conditions=asanakit-source scripts/sweep.ts",
     "test:browser": "npm run -s test:browser -w apps/studio && vitest run --config vitest.browser.config.ts",
     "coverage": "vitest run --coverage",
     "api:update": "tsx --conditions=asanakit-source scripts/api-report.ts",
@@ -47,7 +49,7 @@
     "schema:update": "tsx --conditions=asanakit-source scripts/write-schemas.ts",
     "revisions:update": "tsx --conditions=asanakit-source scripts/revisions.ts",
     "golden:update": "tsx --conditions=asanakit-source scripts/golden.ts",
-    "verify": "npm run typecheck && npm run lint && npm run deps && npm run coverage && npm run build && npm run studio:build"
+    "verify": "npm run typecheck && npm run lint && npm run deps && npm run coverage && npm run sweep && npm run build && npm run studio:build"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",

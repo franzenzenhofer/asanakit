@@ -2,15 +2,12 @@
  * Where the grey of a left arm or leg begins on a filled body: at the same place of the limb in every asana and from every side. The ball of
  * the shoulder or the hip has the tone of the trunk, also when the limb lies over the trunk and when it points at the camera.
  */
-import { describe, expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { describe, expect, test } from 'vitest';
 import { type CameraInput, type LandmarkId, LIMB_RADII, type PoseSpec, projectLandmarks, renderSvg, solvePose, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { pathContours, type Point, windingAt } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
-
-/** Every asana from every side: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
 
 interface Limb {
   readonly start: number;
@@ -162,9 +159,6 @@ const trunksUnderGrey = (pose: PoseSpec, camera: CameraInput): string[] => {
   });
 };
 
-const poses = [...bundledLibrary().poses.values()];
-const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
-
 /**
  * Marichyasana C: the hair between the head and the ball of the shoulder is grey and not white, because the arm goes on under it. Niralamba
  * Sarvangasana II is an open fault: the thigh lies over most of the gap round the elbow, but beside it the elbow runs into the shoulder without one.
@@ -172,6 +166,9 @@ const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
 const KNOWN: readonly string[] = [
   'marichyasana-c shoulderL from "top": 2 grey in the joint', 'niralamba-sarvangasana-ii forearmR from "top": 18 of 24 closed',
 ];
+
+const poses = asanasFor(import.meta.url, KNOWN);
+const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
 
 const foundFrom = async (camera: (typeof CAMERAS)[number], look: typeof wrongTones): Promise<string[]> => {
   const found: string[] = [];

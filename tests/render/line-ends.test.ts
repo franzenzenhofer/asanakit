@@ -1,16 +1,10 @@
 /** Where the lines of an outlined body end, in all bundled poses: no hook in the middle of the trunk, and no far line that stops halfway beside a near one. */
-import { expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { expect, test } from 'vitest';
 import type { CameraInput, PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { between, isNear, lengthOf, outlinePicture, type OutlinePicture, type Segment, segmentsOf, type Stroke } from './contour-lines.js';
 import { type Point, windingAt } from './path-points.js';
-
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
-const VIEWS = ['own', 'front', 'back', 'right', 'three-quarter'] as const;
-const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => (view === 'own' ? pose.camera : view);
 
 /**
  * Looked at, and right. In prasarita-padottanasana-c the trunk ends at the line of the arm, in the corner of the armpit. In the others a far
@@ -21,6 +15,10 @@ const KNOWN: readonly string[] = [
   'urdhva-prasarita-padasana: handL stops at 369,733', 'parsva-sukhasana: thighL stops at 437,811', 'supta-virasana: thighL stops at 625,446',
   'salabhasana-b: handL stops at 684,634',
 ];
+
+const poses = asanasFor(import.meta.url, KNOWN);
+const VIEWS = ['own', 'front', 'back', 'right', 'three-quarter'] as const;
+const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => (view === 'own' ? pose.camera : view);
 
 const faultsFrom = async (view: (typeof VIEWS)[number], faultsIn: (picture: OutlinePicture) => string[]): Promise<string[]> => {
   const faults: string[] = [];

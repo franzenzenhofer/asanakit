@@ -2,18 +2,15 @@
  * What a filled body shows of a part behind another one: pieces of a body and no crumbs. It is measured in the paths as they
  * are printed, on a grid of points: the shape with its gaps against the same shape without any.
  */
-import { describe, expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { describe, expect, test } from 'vitest';
 import {
   type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { nudged } from './nudged.js';
 import { pathContours, type Point } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
-
-/** Every asana from every side: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
 
 /** In points of the grid. The gap of the style and what is too narrow beside it (`NARROWEST` in the engine) follow from it. */
 const GAP = 4;
@@ -302,7 +299,13 @@ const jumpsOf = (pose: PoseSpec, camera: CameraInput): string[] => {
   });
 };
 
-const poses = [...bundledLibrary().poses.values()];
+/** Looked at, and right: the hand in the crease of the hip, and a thigh, a shin and an arm in one knot. The gap becomes narrow where a third part ends it. The shade is a narrow moon, and its tip is one point wide. */
+const KNOWN: readonly string[] = [
+  'sucirandhrasana forearmR from "front": 12 tight', 'astavakrasana upperArmR from "side": 59 tight',
+  'paschimottanasana-d torso from "front": 27 tight', 'garbha-pindasana upperArmL from "top": 94 tight', 'virabhadrasana-a occiput from "front": 1 scraps',
+];
+
+const poses = asanasFor(import.meta.url, KNOWN);
 /** Those of the goldens. The own camera of a pose counts only where it is none of the named ones. */
 const NAMED: readonly CameraInput[] = ['front', 'side', 'back', 'top'];
 const VIEWS = [
@@ -319,12 +322,6 @@ const lookedThrough = async (views: (typeof VIEWS)[number][1], look: typeof faul
   }
   return found;
 };
-
-/** Looked at, and right: the hand in the crease of the hip, and a thigh, a shin and an arm in one knot. The gap becomes narrow where a third part ends it. The shade is a narrow moon, and its tip is one point wide. */
-const KNOWN: readonly string[] = [
-  'sucirandhrasana forearmR from "front": 12 tight', 'astavakrasana upperArmR from "side": 59 tight',
-  'paschimottanasana-d torso from "front": 27 tight', 'garbha-pindasana upperArmL from "top": 94 tight', 'virabhadrasana-a occiput from "front": 1 scraps',
-];
 
 describe('what is left of a part behind another one', () => {
   test.each(VIEWS)('is wide enough to be read, and nothing that wide is missing, seen from %s', async (_, views) => {

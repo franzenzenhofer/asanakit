@@ -1,15 +1,12 @@
 /** A body that is its own mirror image has the same muscles on the left and on the right, in the same shapes. */
-import { expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { expect, test } from 'vitest';
 import { isSymmetric, type PoseSpec, projectLandmarks, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { pathContours, type Point } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
 
-/** Every asana from two sides: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()].filter((pose) => isSymmetric(pose));
+const poses = asanasFor(import.meta.url).filter((pose) => isSymmetric(pose));
 
 /** A patch or a stripe, in statures, with x counted from the middle of the body. */
 interface Patch {
