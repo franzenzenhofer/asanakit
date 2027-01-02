@@ -65,6 +65,8 @@ const LIMIT_OF: Readonly<Record<RelationId, { readonly key: 'within' | 'atLeast'
   touch: { key: 'within' }, apart: { key: 'atLeast', isNeeded: true }, onFloor: { key: 'within' }, offFloor: { key: 'atLeast' },
   level: { key: 'within' }, stacked: { key: 'within' }, straight: { key: 'within', isAngle: true }, bent: { key: 'atLeast', isAngle: true },
   twist: undefined, faces: undefined,
+  forward: { key: 'within', isAngle: true }, backward: { key: 'within', isAngle: true },
+  leftward: { key: 'within', isAngle: true }, rightward: { key: 'within', isAngle: true },
 };
 
 /** No claim about one landmark twice, and none of a twist of zero. */

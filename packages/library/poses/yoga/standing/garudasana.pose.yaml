@@ -21,6 +21,8 @@ expect:
   - { touch: [ toeR, ankleL ], within: 0.14 }
   - { touch: [ elbowL, elbowR ], within: 0.07 }
   - { touch: [ handTipL, handTipR ] }
+  - { forward: [ ankleL, toeL ] }
+  - { forward: [ hipJointR, kneeR ], within: 40 }
 figure:
   joints:
     pelvis: { flex: -1, abduct: 2, twist: 2 }

@@ -21,11 +21,19 @@ export interface RelationLimit {
  */
 export const TOUCHES_FLOOR = 0.02;
 
+/** The ways a part can point, seen from above and counted from where the figure faces. */
+export const WAYS = ['forward', 'backward', 'leftward', 'rightward'] as const;
+
+export type Way = (typeof WAYS)[number];
+
 export const RELATION_IDS = [
-  'touch', 'apart', 'onFloor', 'offFloor', 'level', 'stacked', 'straight', 'bent', 'twist', 'faces',
+  'touch', 'apart', 'onFloor', 'offFloor', 'level', 'stacked', 'straight', 'bent', 'twist', 'faces', ...WAYS,
 ] as const;
 
 export type RelationId = (typeof RELATION_IDS)[number];
+
+/** In the library the leg of a balance is within 13 degrees of its way. A leg that should go sideways and goes half forward is not. */
+const POINTS: RelationLimit = { key: 'within', unit: 'degree', usual: 20 };
 
 /** Section 8 of the spec gives the same numbers and says why. `twist` carries its limit itself, `faces` has a fixed one. */
 export const RELATION_LIMITS: Readonly<Record<RelationId, RelationLimit | undefined>> = {
@@ -39,6 +47,10 @@ export const RELATION_LIMITS: Readonly<Record<RelationId, RelationLimit | undefi
   bent: { key: 'atLeast', unit: 'degree', usual: 30 },
   twist: undefined,
   faces: undefined,
+  forward: POINTS,
+  backward: POINTS,
+  leftward: POINTS,
+  rightward: POINTS,
 };
 
 /** The limits of an angle in an entry. Less than a degree is a length that was written by mistake. */

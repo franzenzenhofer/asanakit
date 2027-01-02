@@ -64,8 +64,9 @@ export interface ExpectData extends ClaimData {
   readonly relation: RelationId;
   /**
    * What the figure has instead: a distance or a height in units of its height at scale 1, or degrees for `straight`,
-   * `bent`, `twist` and `faces`. For `faces` it is the angle between the front of the trunk and the way it should look.
-   * Null for `twist` and `faces` where the figure has nothing to measure them by: the shoulders are on the line of the trunk.
+   * `bent`, `twist`, `faces` and the four ways, such as `forward`. For `faces` it is the angle between the front of the trunk and the way it should look.
+   * Null for `twist` and `faces` where the figure has nothing to measure them by: the shoulders are on the line of the trunk,
+   * and for a way where the one landmark is straight over the other.
    */
   readonly measured: number | null;
   /** The most or the least that would do, in the same unit, already multiplied by the scale of the figure. */

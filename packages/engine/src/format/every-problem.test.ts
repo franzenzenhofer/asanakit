@@ -52,6 +52,7 @@ const EXPECT = {
     { touch: ['toeL', 'toeR'], within: 1 }, { apart: ['toeL', 'toeR'], atLeast: 1 }, { onFloor: 'toeL' }, { offFloor: 'kneeL' },
     { level: ['toeL', 'toeR'] }, { stacked: ['kneeL', 'toeL'] }, { straight: 'kneeL', within: 5 }, { bent: 'kneeR', atLeast: 90 },
     { twist: 30 }, { faces: 'up' },
+    { forward: ['ankleL', 'toeL'] }, { backward: ['toeL', 'ankleL'], within: 30 }, { leftward: ['toeR', 'toeL'] }, { rightward: ['toeL', 'toeR'] },
   ],
 };
 const POSE = { ...START, ...REST, ...TAUGHT, ...EXPECT, figure: FIGURE, ...PROPS, ...ANNOTATIONS };

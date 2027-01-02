@@ -6597,8 +6597,264 @@
             "down"
           ]
         },
+        "forward": {
+          "description": "Seen from above, the way from the first landmark to the second is at most `within` degrees off the front of the figure.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "backward": {
+          "description": "Seen from above, the way from the first landmark to the second is at most `within` degrees off its back.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "leftward": {
+          "description": "Seen from above, the way from the first landmark to the second is at most `within` degrees off its left.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "rightward": {
+          "description": "Seen from above, the way from the first landmark to the second is at most `within` degrees off its right.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
         "within": {
-          "description": "The most that is allowed: statures, or degrees for `straight`.",
+          "description": "The most that is allowed: statures, or degrees for `straight` and for the four ways.",
           "type": "number",
           "minimum": 0.0001
         },
@@ -6660,6 +6916,26 @@
             {
               "required": [
                 "faces"
+              ]
+            },
+            {
+              "required": [
+                "forward"
+              ]
+            },
+            {
+              "required": [
+                "backward"
+              ]
+            },
+            {
+              "required": [
+                "leftward"
+              ]
+            },
+            {
+              "required": [
+                "rightward"
               ]
             }
           ]
@@ -6825,6 +7101,86 @@
           "then": {
             "properties": {
               "within": false,
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "forward"
+            ],
+            "properties": {
+              "forward": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "backward"
+            ],
+            "properties": {
+              "backward": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "leftward"
+            ],
+            "properties": {
+              "leftward": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "rightward"
+            ],
+            "properties": {
+              "rightward": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
               "atLeast": false
             }
           }

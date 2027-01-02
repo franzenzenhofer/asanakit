@@ -79,6 +79,20 @@ const EXAMPLES: readonly Example[] = [
   ['faces: down', STANDING, false],
   ['faces: down', leaning(46), true],
   ['faces: down', leaning(44), false],
+  ['forward: [ankleL, toeL]', STANDING, true],
+  ['forward: [toeL, ankleL]', STANDING, false],
+  ['backward: [toeL, ankleL]', STANDING, true],
+  ['leftward: [hipJointR, hipJointL]', STANDING, true],
+  ['rightward: [hipJointR, hipJointL]', STANDING, false],
+  // The way counts from where the figure faces, not from the front of the room.
+  ['forward: [ankleL, toeL]', 'root: { yaw: 90 }', true],
+  ['leftward: [hipJointR, hipJointL]', 'root: { yaw: -130 }', true],
+  ['rightward: [hipJointR, ankleR]', 'aim: { thighR: { azimuth: -71, elevation: 0 }, shinR: { azimuth: -71, elevation: 0 } }', true],
+  ['rightward: [hipJointR, ankleR]', 'aim: { thighR: { azimuth: -69, elevation: 0 }, shinR: { azimuth: -69, elevation: 0 } }', false],
+  ['rightward: [hipJointR, ankleR], within: 22', 'aim: { thighR: { azimuth: -69, elevation: 0 }, shinR: { azimuth: -69, elevation: 0 } }', true],
+  // Straight over each other: no way from the one to the other, so no claim about it holds.
+  ['forward: [hipJointL, kneeL]', STANDING, false],
+  ['backward: [hipJointL, kneeL]', STANDING, false],
 ];
 
 describe('a claim about the figure', () => {

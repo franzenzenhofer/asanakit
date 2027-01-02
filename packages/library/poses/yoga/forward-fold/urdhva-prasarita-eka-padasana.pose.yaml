@@ -21,6 +21,7 @@ expect:
   - { stacked: [ ankleR, hipJointR ], within: 0.2 }
   - { touch: [ headCenter, kneeL ], within: 0.2 }
   - { touch: [ chest, kneeL ], within: 0.09 }
+  - { forward: [ ankleL, toeL ] }
 figure:
   aim:
     pelvis: { elevation: -51, twist: -22 }

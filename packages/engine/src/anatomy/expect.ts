@@ -1,10 +1,10 @@
-import { radToDeg } from '../core/angles.js';
+import { degToRad, radToDeg } from '../core/angles.js';
 import { heightOverFloor } from '../core/floor.js';
 import type { LandmarkId, Skeleton } from '../core/types.js';
 import { cross3, dot3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import { relationOf, type Expectation } from '../format/expect.js';
 import { roundedForFile } from '../format/numbers.js';
-import { RELATION_LIMITS, type HingeLandmark, type RelationId } from '../format/relations.js';
+import { RELATION_LIMITS, WAYS, type HingeLandmark, type RelationId, type Way } from '../format/relations.js';
 import { issueOf } from './issue-message.js';
 import type { Issue } from './issue.js';
 
@@ -66,7 +66,19 @@ const frontOf = (skeleton: Skeleton): Vec3 | null => {
 
 const distanceOf = (skeleton: Skeleton, pair: readonly [LandmarkId, LandmarkId]): number => len3(between(skeleton, pair));
 
-type Measures = { readonly [Id in RelationId]: (skeleton: Skeleton, value: NonNullable<Expectation[Id]>) => number | null };
+/** In degrees toward the figure's left, like `yaw`. */
+const WAY_TURN: Readonly<Record<Way, number>> = { forward: 0, leftward: 90, backward: 180, rightward: -90 };
+
+const isWay = (relation: RelationId): relation is Way => (WAYS as readonly RelationId[]).includes(relation);
+
+/** Seen from above, how far the way from one landmark to another is off one of the four ways. Null where the one is straight over the other. */
+const offWay = (skeleton: Skeleton, pair: readonly [LandmarkId, LandmarkId], turn: number): number | null => {
+  const [x, , z] = between(skeleton, pair);
+  if (Math.hypot(x, z) <= ONE_POINT * skeleton.scale) return null;
+  return angleBetween([x, 0, z], [Math.sin(degToRad(turn)), 0, Math.cos(degToRad(turn))]);
+};
+
+type Measures = { readonly [Id in Exclude<RelationId, Way>]: (skeleton: Skeleton, value: NonNullable<Expectation[Id]>) => number | null };
 
 /** What each relation measures on the solved figure: a length in the room, or degrees. Null where the figure has nothing to measure. */
 const MEASURES: Measures = {
@@ -88,10 +100,22 @@ const MEASURES: Measures = {
   },
 };
 
-const measure = (skeleton: Skeleton, claim: Expectation, relation: RelationId): number | null => {
+/** A figure that solved, and where it faces: the `yaw` of its root, in degrees. */
+export interface Facing {
+  readonly skeleton: Skeleton;
+  readonly yaw: number;
+}
+
+const measureWay = ({ skeleton, yaw }: Facing, claim: Expectation, way: Way): number | null =>
+  offWay(skeleton, claim[way] as [LandmarkId, LandmarkId], yaw + WAY_TURN[way]);
+
+const measure = (figure: Facing, claim: Expectation, relation: RelationId): number | null => {
   // The table is typed by relation, so the function and the value always fit; the compiler cannot follow that through an index.
-  const measureOne = MEASURES[relation] as (skeleton: Skeleton, value: unknown) => number | null;
-  const measured = measureOne(skeleton, claim[relation]);
+  const measureOne = (): number | null => {
+    if (isWay(relation)) return measureWay(figure, claim, relation);
+    return (MEASURES[relation] as (skeleton: Skeleton, value: unknown) => number | null)(figure.skeleton, claim[relation]);
+  };
+  const measured = measureOne();
   return measured === null ? null : roundedForFile(measured);
 };
 
@@ -119,10 +143,10 @@ const orderIssues = (skeleton: Skeleton, claim: Expectation, index: number): Iss
   return drop < 0 ? [] : [issueOf({ code: 'expect-order', severity: 'error', index, claim, upper, lower, drop })];
 };
 
-const limitIssues = (skeleton: Skeleton, claim: Expectation, index: number): Issue[] => {
+const limitIssues = (figure: Facing, claim: Expectation, index: number): Issue[] => {
   const relation = relationOf(claim);
-  const measured = measure(skeleton, claim, relation);
-  const limit = limitOf(claim, relation, skeleton.scale);
+  const measured = measure(figure, claim, relation);
+  const limit = limitOf(claim, relation, figure.skeleton.scale);
   return holds(relation, measured, limit) ? [] : [issueOf({ code: 'expect-false', severity: 'error', index, claim, relation, measured, limit })];
 };
 
@@ -131,8 +155,8 @@ const limitIssues = (skeleton: Skeleton, claim: Expectation, index: number): Iss
  * a Lotus whose feet are not on the thighs breaks no joint. Measured values and limits are compared as a file would hold
  * them, with six decimals, so that a limb of exactly the needed length is not too short by the last bit of a number.
  */
-export const expectIssues = (skeleton: Skeleton, claims: readonly Expectation[]): Issue[] =>
+export const expectIssues = (figure: Facing, claims: readonly Expectation[]): Issue[] =>
   claims.flatMap((claim, index) => {
-    const upsideDown = orderIssues(skeleton, claim, index);
-    return upsideDown.length > 0 ? upsideDown : limitIssues(skeleton, claim, index);
+    const upsideDown = orderIssues(figure.skeleton, claim, index);
+    return upsideDown.length > 0 ? upsideDown : limitIssues(figure, claim, index);
   });

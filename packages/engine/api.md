@@ -246,7 +246,11 @@ const RELATION_IDS: readonly [
     "straight",
     "bent",
     "twist",
-    "faces"
+    "faces",
+    "forward",
+    "backward",
+    "leftward",
+    "rightward"
 ];
 const RELATION_LIMITS: Readonly<Record<RelationId, RelationLimit | undefined>>;
 const ROM: Record<BoneId, BoneRom>;
@@ -898,6 +902,10 @@ type Expectation = {
     bent?: "elbowL" | "elbowR" | "kneeL" | "kneeR" | undefined;
     twist?: number | undefined;
     faces?: "down" | "up" | undefined;
+    forward?: [LandmarkId, LandmarkId] | undefined;
+    backward?: [LandmarkId, LandmarkId] | undefined;
+    leftward?: [LandmarkId, LandmarkId] | undefined;
+    rightward?: [LandmarkId, LandmarkId] | undefined;
     within?: number | undefined;
     atLeast?: number | undefined;
 };

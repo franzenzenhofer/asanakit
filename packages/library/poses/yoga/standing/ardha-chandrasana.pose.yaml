@@ -21,6 +21,8 @@ expect:
   - { straight: kneeL }
   - { level: [ ankleL, hipJointL ], within: 0.1 }
   - { stacked: [ shoulderL, shoulderR ], within: 0.1 }
+  - { rightward: [ ankleR, toeR ] }
+  - { leftward: [ hipJointL, ankleL ] }
 figure:
   root:
     roll: 94

@@ -20,7 +20,7 @@ export const validatePose = (pose: PoseSpec, rig: Rig = DEFAULT_RIG): Issue[] =>
     ...cervicalIssues(skeleton),
     ...groundIssues(skeleton),
     ...contactIssues(skeleton, pose.contact),
-    ...expectIssues(skeleton, pose.expect),
+    ...expectIssues({ skeleton, yaw: pose.figure.root.yaw }, pose.expect),
     ...sideIssues(pose, rig),
   ];
 };

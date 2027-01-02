@@ -18,6 +18,8 @@ expect:
   - { touch: [ handTipR, toeR ], within: 0.015 }
   - { touch: [ handTipL, waist ], within: 0.13 }
   - { stacked: [ chest, hipCenter ], within: 0.08 }
+  - { forward: [ ankleL, toeL ] }
+  - { rightward: [ hipJointR, ankleR ] }
 figure:
   joints:
     pelvis: { flex: -12, abduct: 20, twist: 16 }

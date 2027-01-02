@@ -127,6 +127,7 @@ expect:
   - { bent: kneeR, atLeast: 80 }
   - { twist: -30 }                                 # chest against hips, here to its right
   - { faces: up }                                  # the front of the trunk; or down
+  - { rightward: [ hipJointR, ankleR ] }           # the leg goes to its right; or forward, backward, leftward
 contact: [ toeR, kneeL ]
 ```
 
@@ -478,11 +479,11 @@ words for a program, and `asanakit schema` the JSON Schema of a file.
 | `upperArmR` | the end of `clavicleR` | 0.165 | down |
 | `forearmR` | the end of `upperArmR` | 0.145 | down |
 | `handR` | the end of `forearmR` | 0.055 | down |
-| `hipL` | the start of `pelvis` | 0.085 | left |
+| `hipL` | the start of `pelvis` | 0.062 | left |
 | `thighL` | the end of `hipL` | 0.245 | down |
 | `shinL` | the end of `thighL` | 0.245 | down |
 | `footL` | the end of `shinL` | 0.09 | down 0.342, forward 0.94 |
-| `hipR` | the start of `pelvis` | 0.085 | right |
+| `hipR` | the start of `pelvis` | 0.062 | right |
 | `thighR` | the end of `hipR` | 0.245 | down |
 | `shinR` | the end of `thighR` | 0.245 | down |
 | `footR` | the end of `shinR` | 0.09 | down 0.342, forward 0.94 |
@@ -511,14 +512,14 @@ The places are those of the standing figure, in body heights.
 | `elbowR` | the end of `upperArmR` | -0.1 | 0.626 | 0 |
 | `wristR` | the end of `forearmR` | -0.1 | 0.481 | 0 |
 | `handTipR` | the end of `handR` | -0.1 | 0.426 | 0 |
-| `hipJointL` | the end of `hipL` | 0.085 | 0.521 | 0 |
-| `kneeL` | the end of `thighL` | 0.085 | 0.276 | 0 |
-| `ankleL` | the end of `shinL` | 0.085 | 0.031 | 0 |
-| `toeL` | the end of `footL` | 0.085 | 0 | 0.085 |
-| `hipJointR` | the end of `hipR` | -0.085 | 0.521 | 0 |
-| `kneeR` | the end of `thighR` | -0.085 | 0.276 | 0 |
-| `ankleR` | the end of `shinR` | -0.085 | 0.031 | 0 |
-| `toeR` | the end of `footR` | -0.085 | 0 | 0.085 |
+| `hipJointL` | the end of `hipL` | 0.062 | 0.521 | 0 |
+| `kneeL` | the end of `thighL` | 0.062 | 0.276 | 0 |
+| `ankleL` | the end of `shinL` | 0.062 | 0.031 | 0 |
+| `toeL` | the end of `footL` | 0.062 | 0 | 0.085 |
+| `hipJointR` | the end of `hipR` | -0.061 | 0.521 | 0 |
+| `kneeR` | the end of `thighR` | -0.061 | 0.276 | 0 |
+| `ankleR` | the end of `shinR` | -0.061 | 0.031 | 0 |
+| `toeR` | the end of `footR` | -0.061 | 0 | 0.085 |
 
 <!-- /generated:landmarks -->
 
@@ -616,6 +617,10 @@ The claims of `expect`. [Section 8](spec/format-v4.md#8-what-must-be-true-of-a-f
 | `bent` | one of `kneeL`, `kneeR`, `elbowL`, `elbowR` | `atLeast` | 30 | degrees | A knee or elbow bent by at least `atLeast` degrees. |
 | `twist` | number, -180 to 180 |  |  |  | The shoulders are turned against the hips by at least so many degrees; positive to the figure's left. |
 | `faces` | one of `up`, `down` |  |  |  | Where the front of the trunk looks: up when lying on the back, down when lying on the front. |
+| `forward` | [a landmark, a landmark] | `within` | 20 | degrees | Seen from above, the way from the first landmark to the second is at most `within` degrees off the front of the figure. |
+| `backward` | [a landmark, a landmark] | `within` | 20 | degrees | Seen from above, the way from the first landmark to the second is at most `within` degrees off its back. |
+| `leftward` | [a landmark, a landmark] | `within` | 20 | degrees | Seen from above, the way from the first landmark to the second is at most `within` degrees off its left. |
+| `rightward` | [a landmark, a landmark] | `within` | 20 | degrees | Seen from above, the way from the first landmark to the second is at most `within` degrees off its right. |
 
 <!-- /generated:relations -->
 

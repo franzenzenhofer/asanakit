@@ -24,6 +24,10 @@ const ALL = [
   { bent: 'elbowL', atLeast: 90 },
   { twist: 30 },
   { faces: 'up' },
+  { forward: ['ankleL', 'toeL'] },
+  { backward: ['hipJointL', 'kneeR'], within: 30 },
+  { leftward: ['hipJointL', 'ankleL'] },
+  { rightward: ['hipJointR', 'ankleR'], within: 15 },
 ];
 
 const MIRRORED = [
@@ -37,6 +41,10 @@ const MIRRORED = [
   { bent: 'elbowR', atLeast: 90 },
   { twist: -30 },
   { faces: 'up' },
+  { forward: ['ankleR', 'toeR'] },
+  { backward: ['hipJointR', 'kneeL'], within: 30 },
+  { rightward: ['hipJointR', 'ankleR'] },
+  { leftward: ['hipJointL', 'ankleL'], within: 15 },
 ];
 
 const poseWith = (claims: unknown): PoseSpec => parsePose(JSON.stringify({ asanakit: 4, kind: 'pose', id: 'x', name: 'X', expect: claims }));
@@ -64,7 +72,8 @@ describe('expect', () => {
 
 describe('an entry of expect that says too little, too much or nothing', () => {
   test.each([
-    ['within: 0.1', 'expect.0 (line 6): an entry needs one relation: touch, apart, onFloor, offFloor, level, stacked, straight, bent, twist, faces'],
+    ['within: 0.1', 'expect.0 (line 6): an entry needs one relation: touch, apart, onFloor, offFloor, level, stacked, straight, bent, twist, faces, forward, backward, leftward, rightward'],
+    ['forward: [toeL, ankleL], within: 0.05', 'expect.0.within (line 6): this must be a number from 1 to 180, not 0.05'],
     ['touch: [toeL, toeR], twist: 30', 'expect.0 (line 6): "touch" and "twist" are two relations; give each an entry of its own'],
     ['touch: [toeL, toeR], atLeast: 0.1', 'expect.0.atLeast (line 6): "touch" has no "atLeast"; its limit is "within"'],
     ['twist: 30, within: 5', 'expect.0.within (line 6): "twist" has no "within"; it takes no limit'],

@@ -50,8 +50,9 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - The standing leg, its lean in degrees before and after: `ardha-chandrasana` 17 and 4, `virabhadrasana-c` 12 and 5.5, `garudasana` 11.8 and 4.5,
   `utthita-hasta-padangusthasana` 11 and 5, its B 11 and 8, its C 11 and 5, `natarajasana` 10 and 3.5, `urdhva-prasarita-eka-padasana` 10 and 0.5, `vrksasana` 9 and 7,
   `svarga-dvijasana` 7.6 and 5, `ardha-baddha-padmottanasana` 5 and 2. That is as upright as the search found it with the weight over the foot, the sole flat and the foot pointing where it did.
-- No limit notices a standing foot that tips onto its edge or a lifted leg that turns from the side to the front. Both happened on the way (Tree by 28 degrees), so every bone of
-  every new figure was compared with the old one: none but the collarbone of `utthita-hasta-padangusthasana` (16) has turned by more than 14 degrees.
+- No check noticed a standing foot that tips onto its edge or a lifted leg that turns from the side to the front. Both happened on the way (Tree by 28 degrees). Now
+  `tests/library/standing-feet.test.ts` measures the soles, and the asanas on one leg claim the way of the leg and the foot with the new relations `forward`, `backward`,
+  `leftward` and `rightward`. Every bone of every new figure was compared with the old one too: none but the collarbone of `utthita-hasta-padangusthasana` (16) has turned by more than 14 degrees.
 - Proof: `tests/render/trunk.test.ts` measures the hips in the drawn body; lint, overlap, balance and the tests of the drawing over all asanas.
 - To check after it: the pieces of the muscles that are measured on the pelvis or the thigh, because the pelvis is narrower and the thighs are nearer to each other.
 

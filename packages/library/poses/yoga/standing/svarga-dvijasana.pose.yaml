@@ -21,6 +21,8 @@ expect:
   - { touch: [ handTipL, handTipR ] }
   - { touch: [ elbowR, kneeR ], within: 0.18 }
   - { stacked: [ chest, hipCenter ], within: 0.1 }
+  - { forward: [ ankleL, toeL ], within: 25 }
+  - { rightward: [ hipJointR, ankleR ] }
 figure:
   root:
     pitch: -9

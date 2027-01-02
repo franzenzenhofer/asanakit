@@ -127,6 +127,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### New
 
+- **A claim can say which way a part goes**: `forward`, `backward`, `leftward` and `rightward` in `expect`, each from one landmark to
+  another, seen from above and counted from where the figure faces. A leg that should go out to the side and goes half forward is an
+  error of `lint` now. The asanas on one leg say it of the lifted leg and of the foot they stand on.
 - **Eight more asanas**: `hasta-uttanasana`, `ashva-sanchalanasana`, `urdhva-baddhanguliyasana`, `pranamasana`, `bhekasana`, `parsva-dhanurasana`,
   `maha-mudra` and `parvatasana`.
 - **Seven asanas of the Ashtanga Intermediate series**: `salabhasana-a`, `salabhasana-b`, `laghu-vajrasana`, `kapotasana-b`,

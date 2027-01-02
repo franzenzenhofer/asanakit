@@ -17,6 +17,8 @@ expect:
   - { touch: [ handTipL, waist ], within: 0.13 }
   - { touch: [ handTipR, waist ], within: 0.13 }
   - { stacked: [ chest, hipCenter ], within: 0.05 }
+  - { forward: [ ankleL, toeL ] }
+  - { forward: [ hipJointR, ankleR ] }
 figure:
   joints:
     pelvis: -3

@@ -27,7 +27,11 @@ const relationSchema = strictMap({
   twist: z.number().min(-180).max(180).optional()
     .describe('The shoulders are turned against the hips by at least so many degrees; positive to the figure\'s left.'),
   faces: z.enum(FACINGS).optional().describe('Where the front of the trunk looks: up when lying on the back, down when lying on the front.'),
-  within: limit.optional().describe('The most that is allowed: statures, or degrees for `straight`.'),
+  forward: pair.optional().describe('Seen from above, the way from the first landmark to the second is at most `within` degrees off the front of the figure.'),
+  backward: pair.optional().describe('Seen from above, the way from the first landmark to the second is at most `within` degrees off its back.'),
+  leftward: pair.optional().describe('Seen from above, the way from the first landmark to the second is at most `within` degrees off its left.'),
+  rightward: pair.optional().describe('Seen from above, the way from the first landmark to the second is at most `within` degrees off its right.'),
+  within: limit.optional().describe('The most that is allowed: statures, or degrees for `straight` and for the four ways.'),
   atLeast: limit.optional().describe('The least that is needed: statures, or degrees for `bent`.'),
 });
 

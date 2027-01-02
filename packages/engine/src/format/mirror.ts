@@ -92,10 +92,17 @@ const mirrorPair = <Id extends LandmarkId>([first, second]: [Id, Id]): [Id, Id] 
   [mirrorId(first), mirrorId(second)];
 
 /** What was true on one side is true of the same parts on the other. A twist turns the other way; up stays up. */
-const mirrorClaim = byRules<Expectation>({
+const mirrorParts = byRules<Expectation>({
   touch: mirrorPair, apart: mirrorPair, onFloor: mirrorId, offFloor: mirrorId, level: mirrorPair, stacked: mirrorPair,
-  straight: mirrorId, bent: mirrorId, twist: reflected, faces: same, within: same, atLeast: same,
+  straight: mirrorId, bent: mirrorId, twist: reflected, faces: same,
+  forward: mirrorPair, backward: mirrorPair, leftward: mirrorPair, rightward: mirrorPair, within: same, atLeast: same,
 });
+
+/** What goes to the left goes to the right in the mirror, so these two change their names. */
+const mirrorClaim = (claim: Expectation): Expectation => {
+  const { leftward, rightward, ...rest } = mirrorParts(claim);
+  return { ...(rightward && { leftward: rightward }), ...(leftward && { rightward: leftward }), ...rest };
+};
 
 const TEXT = { label: same, color: same };
 

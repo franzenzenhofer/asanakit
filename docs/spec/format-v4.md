@@ -702,7 +702,11 @@ are different ones. A claim compares the measured value with the limit after bot
 | `bent` | `kneeL`, `kneeR`, `elbowL`, `elbowR` | - | the joint is bent by at least `atLeast` degrees; without it 30 |
 | `twist` | degrees from -180 to 180, not 0 | - | how far the shoulders are turned against the hips |
 | `faces` | `up`, `down` | - | where the front of the trunk looks |
-| `within` | number from 0.0001 | - | limit of `touch`, `onFloor`, `level` and `stacked`; limit of `straight` in degrees, from 1 to 180 |
+| `forward` | two landmarks | - | seen from above, the way from the first to the second is at most `within` degrees off the front of the figure; without it 20 |
+| `backward` | two landmarks | - | the same for the way behind the figure |
+| `leftward` | two landmarks | - | the same for the figure's left |
+| `rightward` | two landmarks | - | the same for the figure's right |
+| `within` | number from 0.0001 | - | limit of `touch`, `onFloor`, `level` and `stacked`; limit of `straight` and of the four ways in degrees, from 1 to 180 |
 | `atLeast` | number from 0.0001 | - | limit of `apart` and `offFloor`; limit of `bent` in degrees, from 1 to 180 |
 
 The turn of the shoulders: `n` is the unit vector from hipCenter to chest. `u` goes from hipJointR to hipJointL and
@@ -718,6 +722,11 @@ The front of the trunk is the direction `v0 x n`, with `v0` from shoulderR to sh
 holds when the angle between it and `[0, 1, 0]` is at most 45 degrees, `faces: down` the same with `[0, -1, 0]`. The
 limit is fixed. The shoulders decide, so a supine twist faces up although its hips lie on their side.
 
+The four ways count from where the root faces, its `yaw`, and not from a twisted hip or chest. With `d` the way from the first
+landmark to the second without its height, and `t` the turn 0 for `forward`, 90 for `leftward`, 180 for `backward` and -90 for
+`rightward`, the measured value is the angle between `d` and `[sin(yaw + t), 0, cos(yaw + t)]`. Where `d` has a length of at most
+0.000001 times `scale`, the one landmark is straight over the other and every claim of a way is false.
+
 A figure can have nothing to measure `twist` or `faces` by: hipCenter and chest are one point, or `u` or `v` has no length
 without its part along `n`. A length of at most 0.000001 times `scale` counts as none, because only rounding gives it a direction.
 Then every claim of `twist` is false; without `n` or `v` so is every claim of `faces`.
@@ -731,6 +740,8 @@ Why these numbers and these three beside the distances:
   its own limit, such as 0.1.
 - `straight` and `bent` are angles, because a distance hardly sees a bend: a leg bent by 33 degrees is still 0.47 long
   from hip to ankle, and 0.49 when straight. Between 10 and 30 degrees a limb is neither, so both can be false.
+- The four ways tell a leg held out to the side from one held out in front. Both are as high and as straight, and the hand holds the
+  foot in both. 20 degrees is more than the legs of the balances in the library are off (13), and less than a leg halfway to the front.
 - `faces` tells lying on the back from lying on the front, where every landmark has the same height.
 - An angle uses the same two limit fields as a length. A value below 1 is refused there, because it is a length written by
   mistake.

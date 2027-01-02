@@ -186,6 +186,18 @@ const EXAMPLES: readonly Example[] = [
     message: '"expect.0" is false, faces: up. In the figure the front of the trunk is 90° away from that, and at most 45° is allowed.',
   },
   {
+    code: 'expect-false',
+    body: 'expect: [{ rightward: [ankleL, toeL] }]\n',
+    data: { severity: 'error', index: 0, claim: { rightward: ['ankleL', 'toeL'] }, relation: 'rightward', measured: 90, limit: 20 },
+    message: '"expect.0" is false, rightward: [ankleL, toeL]. In the figure seen from above that way is 90° off, and at most 20° is allowed.',
+  },
+  {
+    code: 'expect-false',
+    body: 'expect: [{ forward: [hipJointL, kneeL] }]\n',
+    data: { severity: 'error', index: 0, claim: { forward: ['hipJointL', 'kneeL'] }, relation: 'forward', measured: null, limit: 20 },
+    message: '"expect.0" is false, forward: [hipJointL, kneeL]. In the figure the one is straight over the other, so it goes no way.',
+  },
+  {
     code: 'expect-order',
     body: 'expect: [{ stacked: [ankleL, kneeL] }]\n',
     data: { severity: 'error', index: 0, claim: { stacked: ['ankleL', 'kneeL'] }, upper: 'ankleL', lower: 'kneeL', drop: 0.245 },
