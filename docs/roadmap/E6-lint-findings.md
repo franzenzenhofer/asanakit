@@ -46,6 +46,7 @@ Findings that are true of the asana and stay:
   of every pose with a leg in Lotus.
 - parvatasana, thighL (E14-06). The legs of padmasana to the degree, with the arms up.
 - supta-vajrasana, thighL and thighR (E14-07). The legs of baddha-padmasana, with the trunk bent back.
+- karandavasana, thighL (E14-08). The legs of padmasana, carried on the upper arms.
 - bharadvajasana-ii, thighR (E14-07). One leg in half Lotus, for the reason given for padmasana.
 - agnistambhasana, thighL and thighR (E6-12, run b). Both thighs and both shins lie nearly level, one shin on the other, so the front of
   the thigh faces outward: 90 degrees of turn in this rig when all is level, whatever way the knees point. With 82 and 79 the upper
@@ -78,6 +79,7 @@ Findings that are true of the asana and stay:
 | gomukhasana | thighL | twist | 81 | -65 to 75 |
 | gomukhasana | thighR | twist | 78 | -65 to 75 |
 | janu-sirsasana-c | thighR | twist | 104 | -65 to 75 |
+| karandavasana | thighL | twist | 82 | -65 to 75 |
 | kukkutasana | thighL | twist | 91 | -65 to 75 |
 | kukkutasana | thighR | twist | 81 | -65 to 75 |
 | marichyasana-d | thighL | twist | 98 | -65 to 75 |

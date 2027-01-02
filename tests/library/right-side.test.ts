@@ -12,11 +12,10 @@ const asymmetric = [...poses.values()].filter((pose) => !isSymmetric(pose));
 
 type Point = (id: LandmarkId) => Vec3;
 
+const distance = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
 /** How far a bend goes: the closer the ankle is to the hip, the more the knee is bent. */
-const legLength = (at: Point, side: 'L' | 'R'): number => {
-  const [hip, ankle] = [at(`hipJoint${side}`), at(`ankle${side}`)];
-  return Math.hypot(hip[0] - ankle[0], hip[1] - ankle[1], hip[2] - ankle[2]);
-};
+const legLength = (at: Point, side: 'L' | 'R'): number => distance(at(`hipJoint${side}`), at(`ankle${side}`));
 
 /** How far a foot points out to its side and not to the front. */
 const turnedOut = (at: Point, side: 'L' | 'R'): number => Math.abs(at(`toe${side}`)[0] - at(`ankle${side}`)[0]);
@@ -54,7 +53,7 @@ const RULES: readonly Rule[] = [
       'utthita-hasta-padangusthasana', 'utthita-hasta-padangusthasana-b', 'utthita-hasta-padangusthasana-c',
       'supta-padangusthasana', 'supta-padangusthasana-b', 'natarajasana',
       'urdhva-prasarita-eka-padasana', 'dandayamana-bharmanasana', 'garudasana', 'ardha-salabhasana', 'ardha-salabhasana-b', 'svarga-dvijasana',
-      'eka-pada-sirsasana',
+      'eka-pada-sirsasana', 'eka-pada-sirsasana-b',
     ],
   },
   {
@@ -98,6 +97,16 @@ const RULES: readonly Rule[] = [
   },
   { rule: 'the right thigh is crossed over the left one, nearer to the trunk', isRight: (at) => at('kneeR')[2] < at('kneeL')[2] && at('ankleR')[0] > at('ankleL')[0], ids: ['supta-gomukhasana'] },
   { rule: 'the body lies on its right side', isRight: (at) => at('shoulderR')[1] < at('shoulderL')[1] && at('hipJointR')[1] < at('hipJointL')[1], ids: ['anantasana', 'parsva-dhanurasana'] },
+  {
+    rule: 'both shins are behind the neck, the right one further out',
+    isRight: (at) => distance(at('ankleR'), at('neckBase')) > distance(at('ankleL'), at('neckBase')),
+    ids: ['dwi-pada-sirsasana', 'dwi-pada-sirsasana-b'],
+  },
+  {
+    rule: 'the right foot was folded first, and the left one lies between it and the trunk',
+    isRight: (at) => distance(at('ankleR'), at('chest')) > distance(at('ankleL'), at('chest')),
+    ids: ['karandavasana'],
+  },
   { rule: 'the right shin is crossed over the left one', isRight: (at) => at('ankleR')[1] > at('ankleL')[1] && at('ankleR')[0] > at('ankleL')[0], ids: ['lolasana'] },
   { rule: 'the trunk leans to the right, over the right hand', isRight: (at) => at('chest')[0] < at('hipCenter')[0] && at('handTipR')[1] < at('handTipL')[1], ids: ['parsva-sukhasana'] },
   {

@@ -1,0 +1,64 @@
+asanakit: 4
+kind: pose
+id: karandavasana
+name: Himalayan Duck Pose
+sanskrit: Kāraṇḍavāsana
+family: inversion
+difficulty: 5
+description: A balance on the forearms with the legs in Lotus. From the forearm stand the folded legs come down until the knees rest on the upper arms, the back is round and the head stays off the floor.
+tags: [ balance ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Fold the Lotus while still upright on the forearms
+  - Lower the knees slowly onto the upper arms
+  - Press the forearms and the palms down and keep the head lifted
+shows: right
+contact: [ elbowL, elbowR, wristL, wristR, handTipL, handTipR ]
+expect:
+  - { onFloor: elbowL }
+  - { onFloor: elbowR }
+  - { onFloor: wristL }
+  - { onFloor: handTipL }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { touch: [ kneeL, elbowL ], within: 0.13 }
+  - { touch: [ kneeR, elbowR ], within: 0.13 }
+  - { offFloor: kneeL, atLeast: 0.03 }
+  - { offFloor: headCenter, atLeast: 0.05 }
+figure:
+  root:
+    pitch: 30
+  joints:
+    spine: { flex: 46 }
+    thorax: { flex: 25 }
+    neck: { flex: -48 }
+    head: { flex: -34 }
+    clavicleL: { flex: 20, abduct: 27 }
+    upperArmL: { flex: 80, abduct: 31, twist: 28 }
+    forearmL: { flex: 125, twist: -168 }
+    handL: { flex: 0, abduct: -8 }
+    clavicleR: { flex: 20, abduct: 27 }
+    upperArmR: { flex: 80, abduct: 31, twist: 28 }
+    forearmR: { flex: 125, twist: -168 }
+    handR: { flex: 0, abduct: -8 }
+    hipL: { flex: 13, abduct: -20 }
+    hipR: { flex: 10, abduct: -20 }
+  aim:
+    pelvis: { elevation: 58 }
+    thighL: { azimuth: 15, elevation: 0, twist: 106 }
+    shinL: { azimuth: -117, elevation: 13, twist: -180 }
+    footL: { azimuth: -101, elevation: 12, twist: -147 }
+    thighR: { azimuth: -16, elevation: 0, twist: 98 }
+    shinR: { azimuth: 125, elevation: 6, twist: -114 }
+    footR: { azimuth: 114, elevation: 11, twist: -148 }
+props:
+  - type: mat
+muscles:
+  engaged: [ serratus, deltoid, triceps, rectusAbdominis ]
+  stretched: [ gluteus, erectorSpinae ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

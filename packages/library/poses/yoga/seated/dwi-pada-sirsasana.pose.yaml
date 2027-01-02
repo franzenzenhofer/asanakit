@@ -1,0 +1,60 @@
+asanakit: 4
+kind: pose
+id: dwi-pada-sirsasana
+name: Both Feet Behind the Head
+sanskrit: Dvi Pāda Śīrṣāsana
+family: seated
+difficulty: 5
+description: Balancing on the buttocks with both legs folded up behind the shoulders and the shins crossed behind the neck. The palms meet in front of the chest and the head stays up.
+tags: [ hip-opener, balance ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Take one leg behind the head first, then hook the other over it
+  - Press the head back against the shins to lift the chest
+  - Join the palms only when the balance is steady
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR ]
+expect:
+  - { touch: [ ankleL, neckBase ], within: 0.15 }
+  - { touch: [ kneeL, shoulderL ], within: 0.14 }
+  - { touch: [ ankleR, neckBase ], within: 0.15 }
+  - { touch: [ kneeR, shoulderR ], within: 0.14 }
+  - { touch: [ ankleL, ankleR ], within: 0.1 }
+  - { touch: [ handTipL, handTipR ], within: 0.03 }
+  - { touch: [ wristL, wristR ], within: 0.05 }
+  - { onFloor: hipCenter }
+figure:
+  root:
+    pitch: -52
+  joints:
+    pelvis: { flex: -30 }
+    spine: { flex: 58 }
+    thorax: { flex: 34 }
+    neck: { flex: 15 }
+    head: { flex: -25 }
+    clavicleL: { flex: 8, abduct: 23 }
+    upperArmL: { flex: 39, abduct: 3, twist: -64 }
+    forearmL: { flex: 113, twist: -146 }
+    handL: { flex: -87, abduct: -9 }
+    clavicleR: { flex: 8, abduct: 23 }
+    upperArmR: { flex: 39, abduct: 3, twist: -64 }
+    forearmR: { flex: 113, twist: -146 }
+    handR: { flex: -87, abduct: -9 }
+    hipL: { flex: -7, abduct: -10 }
+    thighL: { flex: 145, abduct: 12, twist: 74 }
+    shinL: { flex: 96, twist: 44 }
+    footL: { flex: -21, abduct: -25 }
+    hipR: { flex: -7, abduct: -12 }
+    thighR: { flex: 145, abduct: 7, twist: 74 }
+    shinR: { flex: 82, twist: 43 }
+    footR: { flex: -60, abduct: -25 }
+props:
+  - type: mat
+muscles:
+  engaged: [ rectusAbdominis ]
+  stretched: [ gluteus, adductors, erectorSpinae ]
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

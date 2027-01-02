@@ -1,0 +1,55 @@
+asanakit: 4
+kind: pose
+id: tittibhasana-c
+name: Firefly Pose C
+sanskrit: Ṭiṭṭibhāsana C
+family: forward-fold
+difficulty: 5
+description: "From Firefly B the fold goes deeper: the feet turn out, the arms go behind the calves and round them, the hands clasp in front of the ankles and the head hangs between the shins."
+tags: [ bind ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Turn the toes out and bring the heels closer
+  - Take the elbows behind the calves
+  - Clasp the hands in front of the ankles and let the head hang
+contact: [ ankleL, ankleR, toeL, toeR ]
+expect:
+  - { onFloor: ankleL }
+  - { onFloor: toeL }
+  - { touch: [ handTipL, handTipR ], within: 0.03 }
+  - { touch: [ handTipL, ankleL ], within: 0.13 }
+  - { straight: kneeL, within: 30 }
+  - { touch: [ ankleL, ankleR ], within: 0.15 }
+figure:
+  root:
+    pitch: 134
+  joints:
+    pelvis: { flex: 8 }
+    spine: { flex: 58 }
+    thorax: { flex: 34 }
+    neck: { flex: -48 }
+    head: { flex: -6 }
+    clavicleL: { flex: -20, abduct: 28 }
+    upperArmL: { flex: 77, abduct: 114, twist: 80 }
+    forearmL: { flex: 112, twist: -125 }
+    handL: { flex: -4, abduct: -21 }
+    clavicleR: { flex: -20, abduct: 28 }
+    upperArmR: { flex: 77, abduct: 114, twist: 80 }
+    forearmR: { flex: 112, twist: -125 }
+    handR: { flex: -4, abduct: -21 }
+    thighL: { flex: 145, abduct: 2, twist: 18 }
+    shinL: { flex: 25 }
+    footL: { flex: 23, abduct: 15, twist: -14 }
+    thighR: { flex: 145, abduct: 2, twist: 18 }
+    shinR: { flex: 25 }
+    footR: { flex: 23, abduct: 15, twist: -14 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadriceps, forearmFlexors ]
+  stretched: [ hamstrings, gluteus, erectorSpinae ]
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

@@ -1,0 +1,65 @@
+asanakit: 4
+kind: pose
+id: dwi-pada-sirsasana-b
+name: Both Feet Behind the Head B
+sanskrit: Dvi Pāda Śīrṣāsana B
+family: arm-balance
+difficulty: 5
+description: Both shins stay crossed behind the neck, the palms press into the floor beside the hips and the straight arms lift the whole body.
+tags: [ hip-opener, balance ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Set the hands flat beside the hips, the fingers forward
+  - Push the floor away until the elbows are straight
+  - Keep the feet hooked and the head up
+shows: right
+contact: [ handTipL, handTipR, wristL, wristR ]
+expect:
+  - { touch: [ ankleL, neckBase ], within: 0.15 }
+  - { touch: [ kneeL, shoulderL ], within: 0.14 }
+  - { touch: [ ankleR, neckBase ], within: 0.15 }
+  - { touch: [ kneeR, shoulderR ], within: 0.14 }
+  - { touch: [ ankleL, ankleR ], within: 0.1 }
+  - { onFloor: wristL }
+  - { onFloor: wristR }
+  - { onFloor: handTipL }
+  - { onFloor: handTipR }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { offFloor: hipCenter, atLeast: 0.06 }
+figure:
+  root:
+    pitch: -56
+  joints:
+    pelvis: { flex: -30 }
+    spine: { flex: 58 }
+    thorax: { flex: 34 }
+    neck: { flex: 17 }
+    head: { flex: -23 }
+    clavicleL: { flex: 6, abduct: 0 }
+    upperArmL: { flex: 7, abduct: 2, twist: 13 }
+    forearmL: { flex: 0, twist: -168 }
+    handL: { flex: -84, abduct: 19 }
+    clavicleR: { flex: 6, abduct: 0 }
+    upperArmR: { flex: 7, abduct: 2, twist: 13 }
+    forearmR: { flex: 0, twist: -168 }
+    handR: { flex: -84, abduct: 19 }
+    hipL: { flex: 15, abduct: 12 }
+    thighL: { flex: 145, abduct: 47, twist: 74 }
+    shinL: { flex: 112, twist: 44 }
+    footL: { flex: -49, abduct: 0 }
+    hipR: { flex: 15, abduct: 12 }
+    thighR: { flex: 145, abduct: 45, twist: 74 }
+    shinR: { flex: 99, twist: 44 }
+    footR: { flex: 20, abduct: -15 }
+props:
+  - type: mat
+muscles:
+  engaged: [ triceps, deltoid, rectusAbdominis ]
+  stretched: [ gluteus, adductors, erectorSpinae ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

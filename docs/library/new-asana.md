@@ -12,7 +12,9 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
    claim of the form a source does not give may be taken out.
 3. **The figure.** Start from the nearest bundled asana, from the floor up. A form of another asana with the same limbs is a variation (`extends`);
    then add it to `tests/library/variations.test.ts`. What lies on the floor is measured at the skin and not at the joint (`core/floor.ts`): a wrist or
-   a hip joint at height 0 is too low. Muscles: what a teacher would name, with `L` or `R` when only one side does it.
+   a hip joint at height 0 is too low. A rounded back rests between two joints, where spine and thorax meet, and that place has no name: `chest` is the top of the
+   thorax. Tilt the figure until the thorax lies flat, or the lines push that place through the floor, which no test sees. Look from the front.
+   Muscles: what a teacher would name, with `L` or `R` when only one side does it.
    `drishti` only when a source gives a gaze. `review` names pages that the entry in references.md has.
 4. **Lint:** `npm run -s dev -- lint <file>`, for a variation without a file, because it needs its base.
 5. **Overlaps:** `npm run -s overlaps -- <id> ...` lists which parts are in each other and how deep, and whether the weight is outside what carries it.
@@ -24,6 +26,7 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
    - Does the face look where the source says, and does the head go on from the line of the neck, neither hanging nor broken?
    - Is every part of the back bent the way the source bends it? Compare pelvis, spine and thorax: a back that should arch must not be round.
    - Does every hand that holds something reach it? Measure it with `asanakit landmarks`, both sides, and claim it in `expect` within 0.03 or so.
+   - Does each arm of a bind go round the right side of the leg? Look from the top too: it shows at once if an arm is inside or outside.
    - Are palm and sole the right way? Does anything float, sink in or pass through? Is the weight over what carries it?
    - Is each stretched muscle on the long side? Does the description say only what the figure shows?
    - Does it differ clearly from its nearest neighbour? Correct and look again until every answer is yes, in every view.

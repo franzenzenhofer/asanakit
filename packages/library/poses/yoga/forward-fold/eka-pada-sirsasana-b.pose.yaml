@@ -1,0 +1,62 @@
+asanakit: 4
+kind: pose
+id: eka-pada-sirsasana-b
+name: Foot-Behind-the-Head Pose B
+sanskrit: Eka Pāda Śīrṣāsana B
+family: forward-fold
+difficulty: 5
+description: The fold of Foot-Behind-the-Head Pose. The right shin stays behind the neck while the trunk bends over the straight left leg, the face comes down to the shin and both hands hold the left foot.
+tags: [ hip-opener ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Keep the right shin behind the neck on the way down
+  - Reach for the foot first, then bend the elbows
+  - Press the back of the straight leg into the floor
+shows: right
+contact: [ hipCenter, hipJointL, kneeL, ankleL ]
+expect:
+  - { straight: kneeL }
+  - { onFloor: kneeL }
+  - { onFloor: ankleL }
+  - { touch: [ ankleR, neckBase ], within: 0.15 }
+  - { touch: [ kneeR, shoulderR ], within: 0.14 }
+  - { touch: [ handTipL, toeL ], within: 0.06 }
+  - { touch: [ handTipR, toeL ], within: 0.06 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
+figure:
+  root:
+    pitch: 36
+  joints:
+    pelvis: { flex: -19 }
+    spine: { flex: 58, abduct: 11 }
+    thorax: { flex: 34 }
+    neck: { flex: 2, abduct: -3 }
+    head: { flex: -32 }
+    clavicleL: { flex: -15, abduct: 28 }
+    upperArmL: { flex: 176, abduct: -2, twist: 25 }
+    forearmL: { flex: 21, twist: -129 }
+    handL: { flex: -84, abduct: 18 }
+    clavicleR: { flex: 0, abduct: 10 }
+    upperArmR: { flex: 156, abduct: 5, twist: -6 }
+    forearmR: { flex: 59, twist: -115 }
+    handR: { flex: -2, abduct: 5 }
+    thighL: { flex: 105, abduct: -4, twist: 7 }
+    shinL: { flex: 0 }
+    footL: { flex: 15 }
+    hipR: { flex: 14, abduct: 5 }
+    thighR: { flex: 145, abduct: 30, twist: 74 }
+    shinR: { flex: 104, twist: 10 }
+    footR: { flex: 16, abduct: -11 }
+props:
+  - type: mat
+muscles:
+  engaged: [ biceps ]
+  stretched: [ hamstringsL, gastrocnemiusL, gluteusR, adductorsR, erectorSpinae ]
+camera:
+  azimuth: -60
+  elevation: 30
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

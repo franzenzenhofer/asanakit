@@ -1,0 +1,56 @@
+asanakit: 4
+kind: pose
+id: tittibhasana-b
+name: Firefly Pose B
+sanskrit: Ṭiṭṭibhāsana B
+family: forward-fold
+difficulty: 5
+description: Standing on nearly straight legs with the trunk folded through between them. The shoulders are behind the knees, the arms wrap round the thighs and the hands clasp behind the back.
+tags: [ bind ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Bend the knees to bring the shoulders behind them
+  - Clasp the hands behind the back before straightening the legs
+  - Keep both feet flat
+contact: [ ankleL, ankleR, toeL, toeR ]
+expect:
+  - { onFloor: ankleL }
+  - { onFloor: toeL }
+  - { touch: [ handTipL, handTipR ], within: 0.03 }
+  - { touch: [ shoulderL, kneeL ], within: 0.12 }
+  - { straight: kneeL, within: 15 }
+  - { touch: [ handTipL, waist ], within: 0.14 }
+figure:
+  root:
+    pitch: 115
+  joints:
+    pelvis: { flex: 29 }
+    spine: { flex: 58 }
+    thorax: { flex: 31 }
+    neck: { flex: 48 }
+    head: { flex: -11 }
+    clavicleL: { flex: -1, abduct: 12 }
+    upperArmL: { flex: -5, abduct: 21, twist: -90 }
+    forearmL: { flex: 106, twist: -108 }
+    handL: { flex: 26, abduct: 0 }
+    clavicleR: { flex: -1, abduct: 12 }
+    upperArmR: { flex: -5, abduct: 21, twist: -90 }
+    forearmR: { flex: 106, twist: -108 }
+    handR: { flex: 26, abduct: 0 }
+    thighL: { flex: 145, abduct: 1, twist: -14 }
+    shinL: { flex: 12 }
+    footL: { flex: 12, abduct: 15, twist: 10 }
+    thighR: { flex: 145, abduct: 1, twist: -14 }
+    shinR: { flex: 12 }
+    footR: { flex: 12, abduct: 15, twist: 10 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadriceps, forearmFlexors ]
+  stretched: [ hamstrings, gluteus, erectorSpinae ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

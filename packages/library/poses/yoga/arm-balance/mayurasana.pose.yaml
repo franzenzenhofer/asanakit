@@ -1,0 +1,57 @@
+asanakit: 4
+kind: pose
+id: mayurasana
+name: Peacock Pose
+sanskrit: Mayūrāsana
+family: arm-balance
+difficulty: 4
+description: The whole body floats level above the floor, balanced on the two hands. The fingers point to the feet, the bent elbows press into the belly and the straight legs stay together.
+tags: [ balance ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Turn the fingers toward the feet and bring the forearms together
+  - Set the elbows into the belly below the ribs
+  - Lean forward until the legs grow light
+contact: [ handTipL, handTipR, wristL, wristR ]
+expect:
+  - { onFloor: wristL }
+  - { onFloor: handTipL }
+  - { straight: kneeL }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { level: [ ankleL, chest ], within: 0.06 }
+  - { bent: elbowL, atLeast: 70 }
+  - { touch: [ elbowL, waist ], within: 0.12 }
+  - { offFloor: hipCenter, atLeast: 0.1 }
+figure:
+  root:
+    pitch: 90
+  joints:
+    pelvis: { flex: -19 }
+    spine: { flex: 38 }
+    thorax: { flex: 0 }
+    neck: { flex: -48 }
+    head: { flex: -26 }
+    clavicleL: { flex: 20, abduct: 7 }
+    upperArmL: { flex: 19, abduct: -21, twist: 22 }
+    forearmL: { flex: 94, twist: -48 }
+    handL: { flex: -86, abduct: -28 }
+    clavicleR: { flex: 20, abduct: 7 }
+    upperArmR: { flex: 19, abduct: -21, twist: 22 }
+    forearmR: { flex: 94, twist: -48 }
+    handR: { flex: -86, abduct: -28 }
+    thighL: { flex: -20, abduct: -6 }
+    shinL: { flex: 1 }
+    footL: { flex: -60 }
+    thighR: { flex: -20, abduct: -6 }
+    shinR: { flex: 1 }
+    footR: { flex: -60 }
+props:
+  - type: mat
+muscles:
+  engaged: [ forearmFlexors, biceps, erectorSpinae, gluteus, hamstrings ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md
