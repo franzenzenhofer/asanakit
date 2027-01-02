@@ -34,7 +34,7 @@
     "deps": "depcruise packages/*/src packages/*/scripts packages/three/viewer-src apps scripts tests",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run lint && npm run deps && npm run test",
+    "check": "tsx --conditions=asanakit-source scripts/check.ts",
     "sweep": "tsx --conditions=asanakit-source scripts/sweep.ts",
     "test:browser": "npm run -s test:browser -w apps/studio && vitest run --config vitest.browser.config.ts",
     "coverage": "vitest run --coverage",

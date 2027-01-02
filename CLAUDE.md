@@ -109,8 +109,10 @@ bottom. If a golden changes and you did not mean it, the change is wrong, not th
 
 - [How to work a ticket](docs/roadmap/README.md#how-to-work-a-ticket) has the steps, the form of a commit and the house rules for all
   code and text. They hold without a ticket too.
-- `npm run deploy` puts the Studio live. It wants a clean tree equal to origin/main
-  and a green run of that commit on GitHub; `npm run deploy -- --verify` runs the gates here instead. Never call wrangler directly.
+- **Nothing runs on GitHub**, by order of the owner: it costs nothing and nobody waits for it. Add no workflow. It only keeps the code.
+  Before a commit goes to main: `npm run check`, and `npm run sweep` when asanas, sheets or the drawing changed.
+- `npm run deploy` puts the Studio live. It wants a clean tree equal to origin/main and runs `npm run check` itself, unless that state
+  has passed before. Never call wrangler directly.
 - A release: `npm run release:version -- major`, or `minor` or `patch`, raises all versions and closes the entry in `CHANGELOG.md`, whose
   beginning says which of the three is right. As long as the version begins with `0.`, only `major` leads to 1.0.0. Commit and push that.
   `npm run release` then prints the plan, and `npm run release -- --publish <version>` publishes to npm from `main` and sets the tag.

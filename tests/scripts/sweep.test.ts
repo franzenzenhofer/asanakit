@@ -1,10 +1,9 @@
 /** The sweep forgets nothing and believes nothing: what is green is known by all that it depends on, and every asana gets into a part. */
-import { appendFile, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { appendFile, cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { parse } from 'yaml';
 import { sweptFiles } from '../../scripts/sweep.js';
 import { checkHash, resultKey, sourceHash } from '../../scripts/sweep/key.js';
 import { assertProven, type Result, writeProof } from '../../scripts/sweep/proof.js';
@@ -157,28 +156,4 @@ test('a test that asks for asanas and for sheets is refused, because it would ge
   await mkdir(join(folder, 'tests'));
   await writeFile(join(folder, 'tests/both.test.ts'), ['asanas', 'sheets'].map((kind) => `${kind}For(import.meta.url);`).join('\n'));
   expect(() => sweptFiles(folder)).toThrow('tests/both.test.ts asks for asanas and for sheets');
-});
-
-describe('the sweep on GitHub', () => {
-  interface Job {
-    readonly if?: string;
-    readonly needs?: string;
-    readonly 'continue-on-error'?: boolean;
-    readonly strategy?: { readonly matrix: { readonly part: readonly number[] } };
-    readonly steps: readonly { readonly run?: string; readonly if?: string; readonly 'continue-on-error'?: boolean }[];
-  }
-  const jobs = async (): Promise<Record<string, Job>> =>
-    (parse(await readFile(join(ROOT, '.github/workflows/ci.yml'), 'utf8')) as { readonly jobs: Record<string, Job> }).jobs;
-
-  test('has as many parts as it says', async () => {
-    const { sweep } = await jobs();
-    expect(sweep?.strategy?.matrix.part).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(sweep?.steps.map(({ run }) => run)).toContain('npm run sweep -- --share ${{ matrix.part }}/8 --proof proof-${{ matrix.part }}');
-  });
-
-  test('ends with a job that always runs, asks for the whole library and can fail', async () => {
-    const { swept } = await jobs();
-    expect([swept?.needs, swept?.if, swept?.['continue-on-error']]).toEqual(['sweep', 'always()', undefined]);
-    expect(swept?.steps.at(-1)).toEqual({ run: 'npm run sweep -- --proven proofs' });
-  });
 });

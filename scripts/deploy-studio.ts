@@ -1,14 +1,14 @@
 /**
  * Puts the Studio live at https://asanakit.franzai.com/.
  *
- *   npm run deploy               only from a clean tree whose HEAD is origin/main, and only when GitHub has passed every gate for it
- *   npm run deploy -- --verify   runs the gates here, for a day on which GitHub cannot be asked
+ *   npm run deploy     only from a clean tree whose HEAD is origin/main. Runs `npm run check` first, unless this state is known to be green
  *
  * It works from the main checkout and from a worktree on any branch: the commit
  * counts, not the name of the branch.
  */
 import { fileURLToPath } from 'node:url';
-import { assertGreen, runsOf } from './green-run.js';
+import { check } from './check.js';
+import { isChecked } from './checked-tree.js';
 import { assertNothingIgnoredIn, pushedCommit } from './pushed-commit.js';
 import { reportFailure, run, type Step } from './step.js';
 
@@ -36,25 +36,16 @@ const upload = (commit: string): Step => ({
   refusal: 'Cloudflare did not take the upload: fix what wrangler reports above, then deploy again.',
 });
 
-const runGatesHere = (tree: string): void => run(tree, {
-  command: ['npm', 'run', 'verify'],
-  refusal: 'A gate failed: fix what it reports above, commit and push the fix, then deploy again.',
-});
-
-/** Who says that the commit is sound. */
-type Gates = 'on GitHub' | 'here';
-
-const deployStudio = (tree: string, gates: Gates): string => {
+const deployStudio = async (tree: string): Promise<string> => {
   const commit = deployableCommit(tree);
-  if (gates === 'here') runGatesHere(tree);
-  else assertGreen(runsOf(tree, commit), commit);
+  if (!isChecked(tree)) await check(tree);
   // Another program may touch the tree or its output meanwhile. So the build that goes up is made now, and the tree is checked after it.
   run(tree, {
     command: ['npm', 'run', BUILD_SCRIPT],
     refusal: 'The Studio build failed: fix what it reports above, commit and push the fix, then deploy again.',
   });
   if (deployableCommit(tree) !== commit) {
-    throw new Error('HEAD moved meanwhile: deploy again, so that the gates of the new commit count.');
+    throw new Error('HEAD moved meanwhile: deploy again, so that the new commit is checked.');
   }
   run(tree, upload(commit));
   return commit;
@@ -62,8 +53,7 @@ const deployStudio = (tree: string, gates: Gates): string => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    const gates = process.argv.includes('--verify') ? 'here' : 'on GitHub';
-    console.log(`Commit ${deployStudio(fileURLToPath(new URL('..', import.meta.url)), gates)} is live.`);
+    console.log(`Commit ${await deployStudio(fileURLToPath(new URL('..', import.meta.url)))} is live.`);
   } catch (error) {
     reportFailure(error);
   }
