@@ -174,7 +174,7 @@ const RINGS: readonly string[] = [
   // A hand over the trunk, the trunk over a thigh, and the thigh over the hand. This tells nothing about the white notch under the left arm, which is a fault (E13-18).
   'salabhasana-a "front"',
   // A folded leg whose shin lies over its thigh, with a hand or a foot between the two.
-  'pindasana {"azimuth":-140,"elevation":20,"roll":0}', 'bharadvajasana-ii {"azimuth":-20,"elevation":20,"roll":0}',
+  'pindasana {"azimuth":-140,"elevation":20,"roll":0}', 'bharadvajasana-ii {"azimuth":-20,"elevation":20,"roll":0}', 'karandavasana "top"',
 ];
 
 /** The head has the neck in it, and the back of the head is a tone on the head. */
