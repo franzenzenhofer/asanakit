@@ -4,7 +4,7 @@ import {
   type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type Stand, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 import { createCache } from './cache.js';
-import { contentOf, inTurnOf, reachOf, standIn, togetherOf, type Content, type PlacedContent, type Size } from './frame.js';
+import { contentOf, heightOf, inTurnOf, reachOf, standIn, standOnLine, togetherOf, type Content, type PlacedContent, type Size } from './frame.js';
 import { sideLetters, type SideLetters } from './side-letters.js';
 
 export type { Size, StyleId };
@@ -75,10 +75,8 @@ interface Seen {
 /** What a pose lies or stands on is a line, seen from eye level: the floor itself, or a mat on it. */
 const FLOORS: ReadonlySet<string> = new Set(['ground', 'mat']);
 
-/** From eye level, as the ground of the page is seen: a camera that looks down would show feet below it. */
-const onPage = (pose: PoseSpec): PoseSpec => ({
-  ...pose, props: pose.props.filter(({ type }) => !FLOORS.has(type)), camera: { ...resolveCamera(pose.camera), elevation: 0 },
-});
+/** The page draws the floor. */
+const onPage = (pose: PoseSpec): PoseSpec => ({ ...pose, props: pose.props.filter(({ type }) => !FLOORS.has(type)) });
 
 const seenAs = (view: StyledView): Seen => {
   const { style, ground } = view;
@@ -105,11 +103,14 @@ const roomFor = (seen: Seen, { beside = [], inTurnWith, room }: Company): Conten
   return inTurnOf([seen, seenAs(inTurnWith)].map(contentIn));
 };
 
+/** How high it is in the picture, in body heights from the lowest point to the highest. */
+export const riseOnPage = (view: StyledView): number => heightOf(contentIn(seenAs({ ...view, ground: 'page' })));
+
 /** What the engine is asked for: the pose as it is seen, and where and how it is drawn. For reading a picture as well as for drawing it. */
 export const pictureOf = (view: StyledView, size: Size, company: Company): { readonly pose: PoseSpec; readonly options: RenderOptions & { readonly stand: Stand } } => {
   const seen = seenAs(view);
   const { pose, options: { style } } = seen;
-  const stand = standIn(size, roomFor(seen, company));
+  const stand = (view.ground === 'page' ? standOnLine : standIn)(size, roomFor(seen, company));
   return { pose, options: { ...seen.options, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) } };
 };
 

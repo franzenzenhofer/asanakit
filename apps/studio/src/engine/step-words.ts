@@ -48,12 +48,20 @@ const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text
 
 export const sentence = (parts: readonly string[]): string => `${capital(parts.join(', '))}.`;
 
+/** How it is practised, in whole words: the sides in their order, how long on each, and the breath. */
+const practiceParts = (step: StepWords): string[] => {
+  const hold = holdWords(step).map((words) => (step.sides.length > 1 ? `${words} each` : words));
+  return [...sideWords(step.sides), ...hold, ...breathWords(step)];
+};
+
+/** For a page with room for words: "Right then left, 5 breaths each, inhale". */
+export const readWords = (step: StepWords): string => capital(practiceParts(step).join(', '));
+
 /** The whole step, for somebody who hears it. `view` says from where its figure is seen, when it has one. */
 export const spokenStep = (step: StepWords, view?: string): string => {
-  const { numbers, name, sides, note } = step;
-  const hold = holdWords(step).map((words) => (sides.length > 1 ? `${words} each` : words));
+  const { numbers, name, note } = step;
   const said = sentence([
-    `step${numbers.length === 1 ? '' : 's'} ${numbers.join(' and ')}`, name, ...(view === undefined ? [] : [view]), ...sideWords(sides), ...hold, ...breathWords(step),
+    `step${numbers.length === 1 ? '' : 's'} ${numbers.join(' and ')}`, name, ...(view === undefined ? [] : [view]), ...practiceParts(step),
   ]);
   return note === undefined ? said : `${said} ${note}`;
 };

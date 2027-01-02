@@ -60,7 +60,7 @@ const KEEP = 'Keep for Plough Pose';
 
 /** The lines of the first figure of the sheet. */
 const plough = async (): Promise<string> => {
-  const figure = page.locator('.step svg').first();
+  const figure = page.locator('.step .figure-drawing > svg').first();
   await figure.waitFor();
   return figure.innerHTML();
 };
@@ -90,20 +90,6 @@ describe('a sheet with an older drawing of the Library', () => {
     await open('#/sheet/day');
     await expect.poll(plough).not.toBe(old);
     await nothingSaid(NOTICE);
-  });
-
-  it('leaves the paper all the room below the notice on a laptop', async () => {
-    await addDay();
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await open('#/sheet/day');
-    await said(NOTICE);
-    // Both of one moment: the pages are drawn again when the paper has its size, and the notice comes by itself.
-    const room = (): Promise<{ readonly between: number; readonly end: number } | undefined> => page.evaluate((words) => {
-      const notice = [...document.querySelectorAll('.message')].find((one) => one.textContent?.includes(words))?.getBoundingClientRect();
-      const pages = document.querySelector('.sheet-pages:has(.desk)')?.getBoundingClientRect();
-      return notice && pages && { between: Math.floor(pages.top - notice.bottom), end: pages.bottom };
-    }, NOTICE);
-    await expect.poll(async () => { const now = await room(); return now && { ...now, isNear: now.between < 2 }; }).toMatchObject({ isNear: true, end: 800 });
   });
 
   it('has the old one again after Undo', async () => {

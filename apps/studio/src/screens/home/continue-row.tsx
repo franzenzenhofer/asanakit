@@ -36,7 +36,7 @@ const Mark = ({ words }: { readonly words: string }): JSX.Element => <span class
 /** One fact: whose version it is, or else how long it is. */
 const SheetFact = ({ work: { object, from, steps = 0 } }: { readonly work: Work }): JSX.Element | null => {
   if (object.origin === 'received') return <Mark words={OWNER_WORDS.received} />;
-  if (from !== undefined) return <Mark words={`Your version of ${from}`} />;
+  if (from !== undefined) return <Mark words={`Your copy of ${from}`} />;
   return steps === 0 ? null : <span>{countWords(steps, 'step')}</span>;
 };
 

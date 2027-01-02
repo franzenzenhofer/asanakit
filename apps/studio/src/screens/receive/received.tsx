@@ -9,8 +9,8 @@ import { Figure } from '../../ui/figure.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { usePageOver } from '../../ui/use-page-over.js';
-import { useWide } from '../../ui/use-wide.js';
-import { Facts, ObjectHead } from '../sheet/sheet-head.js';
+import { ObjectHead } from '../sheet/object-head.js';
+import { Facts } from '../sheet/sheet-head.js';
 import { Steps } from '../sheet/sheet-view.js';
 import { useFollowed } from '../use-stored.js';
 import { faultWords } from '../words.js';
@@ -46,14 +46,13 @@ const Refused = ({ fault, onRetry }: { readonly fault: Refusal; readonly onRetry
 
 interface BodyProps {
   readonly arrival: Arrival;
-  readonly isWide: boolean;
   readonly onRetry: () => void;
 }
 
-const Body = ({ arrival, isWide, onRetry }: BodyProps): JSX.Element => {
+const Body = ({ arrival, onRetry }: BodyProps): JSX.Element => {
   if ('refused' in arrival) return <Refused fault={arrival.refused} onRetry={onRetry} />;
   const { shown } = arrival;
-  return 'sheet' in shown ? <Steps sheet={shown.sheet} id={arrival.id} isWide={isWide} onRetry={onRetry} /> : <Asana asana={shown.asana} />;
+  return 'sheet' in shown ? <Steps sheet={shown.sheet} id={arrival.id} onRetry={onRetry} /> : <Asana asana={shown.asana} />;
 };
 
 interface ReceivedProps {
@@ -70,7 +69,6 @@ interface HeadProps {
   readonly storing: Storing;
   readonly onPrint: () => void;
   readonly title: string;
-  readonly isWide: boolean;
   readonly children: ComponentChildren;
 }
 
@@ -80,7 +78,7 @@ const messageOf = (arrived: Arrived, { fault, results: [result] = [] }: Storing)
   return result === undefined ? decisionMessage(arrived) : resultMessage(arrived, result);
 };
 
-const Head = ({ arrived, storing, onPrint, title, isWide, children }: HeadProps): JSX.Element => {
+const Head = ({ arrived, storing, onPrint, title, children }: HeadProps): JSX.Element => {
   const sheet = arrived && 'sheet' in arrived.shown ? arrived.shown.sheet : undefined;
   const facts = sheet === undefined ? arrived && <p class="sheet-fact">{WAITING}</p> : <Facts origin={sheet.origin} from={sheet.reading.from} />;
   return (
@@ -90,7 +88,6 @@ const Head = ({ arrived, storing, onPrint, title, isWide, children }: HeadProps)
       description={sheet?.reading.description}
       commands={arrived && <Commands arrived={arrived} onKeep={() => storing.store([arrived])} onPrint={onPrint} isBusy={storing.isBusy} isDone={storing.results !== undefined} />}
       message={arrived && messageOf(arrived, storing)}
-      isWide={isWide}
       parent={{ page: 'home' }}
     />
   );
@@ -116,7 +113,6 @@ const printed = (arrived: Arrived | undefined, { isOpen, close }: ReturnType<typ
 /** Something that somebody sent, shown at once. Nothing on the device changes before a command is tapped. */
 export const Received = ({ read, children }: ReceivedProps): JSX.Element => {
   const { answer, retry } = useFollowed(useMemo(() => arrivalLoader(read), [read]));
-  const isWide = useWide();
   const storing = useStoring();
   const arrival = answer && 'value' in answer ? answer.value : undefined;
   const arrived = arrivedIn(arrival);
@@ -130,10 +126,10 @@ export const Received = ({ read, children }: ReceivedProps): JSX.Element => {
   }, [storing.results]);
   return printed(arrived, printing) ?? (
     <div class="sheet-view">
-      <Head arrived={arrived} storing={storing} onPrint={printing.open} title={title} isWide={isWide}>{children}</Head>
+      <Head arrived={arrived} storing={storing} onPrint={printing.open} title={title}>{children}</Head>
       {answer && 'fault' in answer && <MessagePlace message={{ text: faultWords(answer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />}
       {arrived !== undefined && storing.results === undefined && <Decide arrived={arrived} storing={storing} />}
-      {arrival && <Body arrival={arrival} isWide={isWide} onRetry={retry} />}
+      {arrival && <Body arrival={arrival} onRetry={retry} />}
     </div>
   );
 };

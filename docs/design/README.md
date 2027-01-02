@@ -118,7 +118,7 @@ Apply this table to every component below, including controls inside rows, menus
 |---|---|
 | Index tile | Full track width, `--tile` 168px high on phone, `--tile-wide` 216px on laptop. No enclosing border. One open button for drawing and names, sibling plus command in the top end corner. Keep its hit area clear of the drawing. |
 | Step and object row | `--sample` 96px square for every step of a sheet, open or not, in the builder and in Insert from a sheet, and for a variation, a style sample or the cover beside a collection. `--thumb` 64px square for the cover of an object in My work, a collection or the sheet index. Fit width first and let words wrap. When less than eight times the base size is left beside the figure of a step, as with text of twice the size, put name and facts under it, as wide as the row. |
-| Stage | `--stage` 256px high for a phone detail, teaching step or editor. `--stage-wide` 520px for laptop. Reduce blank air first in short viewports. Place tools below or alongside. Their overlap limit is `--cover-limit` of the stage, at most 45 of every 100 units. Prefer no overlap. |
+| Stage | `--stage` 256px high for a phone detail or editor. `--step` 320px for a step of a sheet that is read. `--stage-wide` 520px for laptop. Reduce blank air first in short viewports. Place tools below or alongside. Their overlap limit is `--cover-limit` of the stage, at most 45 of every 100 units. Prefer no overlap. |
 | Printed cell | Use the physical drawing slot below. Preserve ground and contact, even for a lying pose. Use a single shared scale within each comparison or style sample set. |
 
 Give each figure a text alternative generated from its name, side and camera. Include number, count or duration, breath phase and note on steps. One spoken example is “Step 2, Warrior II, front view, left then right, five breaths each.” Avoid reading the visible caption twice. A missing drawing keeps its name, space, reason and Retry. Never substitute another pose or revision.
@@ -198,9 +198,14 @@ Laptop. Put title and origin in the toolbar, a broad stage with camera and compa
 
 [Phone](mockups/04-sheet-view-phone.webp)
 
-Phone. Open a received sheet straight into reading. Stack title, received status, origin, description if present, Edit, Keep, Print, Keep screen on and Share. Let the header scroll away. A section rule puts the section name left and rounds right. Each step takes the full width. Stage first, number and name left, strokes and written hold right, then cues and note. Wrap the hold as a unit. Empty sheets say “This sheet has no steps yet” and offer Edit for a personal sheet.
+Open a received sheet straight into reading. Stack title, received status, origin, description if present and the commands, below the arrow back. One message with its actions can stand below the commands. The head scrolls away. A sheet with more than one named section has their names as links below the head. Section name left, rounds right.
 
-Laptop. Keep the toolbar above the real pages. Keep stores an unchanged received item. Edit opens the builder. An owned sheet is changed in place, and any other becomes an independent sheet with the first change. A review line above the first section leads to review of available drawing changes. Pinned drawings stay put until accepted.
+- A step is a large figure on the ground, then its name, its Sanskrit name, how it is practised in words, cues and note. The name leads to the asana, and so do the figure and everything else of the step. No number and no key to the sides: the page of the asana and Settings explain the colours, and the words say which side is first.
+- The ground runs from edge to edge and nothing else parts two steps. A phone has one step in a line, a laptop two, which share their ground. Every figure keeps its own direction of view, also one from above, and its lowest point touches the ground.
+- The place is `--step` high for a body that stands. One that lies, sits or kneels has less, in quarters, and both in a line have the room of the higher one.
+- Empty sheets say “This sheet has no steps yet” and offer Add asanas for a personal sheet. A step without a figure says why below the ground.
+
+Keep stores an unchanged received item. Edit opens the builder. An owned sheet is changed in place, and any other becomes an independent sheet with the first change. A line above the first section leads to the review of drawings that have changed. Pinned drawings stay put until accepted.
 
 ### 05 Sheet builder
 

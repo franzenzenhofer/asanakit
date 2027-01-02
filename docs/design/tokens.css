@@ -82,6 +82,7 @@
   --sample: 96px;
   --tile: 168px;
   --tile-wide: 216px;
+  --step: 320px;
   --stage: 256px;
   --stage-wide: 520px;
   --cover-limit: 45%;

@@ -3,8 +3,7 @@ import { useEffect, useMemo } from 'preact/hooks';
 import { goTo, pageOf, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { nameWindow } from '../../ui/name-window.js';
-import { useWide } from '../../ui/use-wide.js';
-import { ObjectHead } from '../sheet/sheet-head.js';
+import { ObjectHead } from '../sheet/object-head.js';
 import { useCloseDialog } from '../use-close-dialog.js';
 import { useFollowed } from '../use-stored.js';
 import { EditButton } from '../work/edit-button.js';
@@ -35,7 +34,6 @@ export const CollectionView = ({ route }: { readonly route: CollectionRoute }): 
   const { page, id } = route;
   const { answer, retry } = useFollowed(useMemo(() => collectionLoader(id), [id]));
   const shown = answer && 'value' in answer ? answer.value : undefined;
-  const isWide = useWide();
   const title = shown?.document.name ?? pageOf({ page: 'collection', id }).title;
   useEffect(() => nameWindow(page === 'collection' ? title : `${pageOf(route).title} ${title}`), [title, page]);
   const close = useCloseDialog({ isOpen: page === 'collection-share', parent: { page: 'collection', id } });
@@ -43,7 +41,7 @@ export const CollectionView = ({ route }: { readonly route: CollectionRoute }): 
     <div class="collection">
       <ObjectHead
         title={title} facts={shown && <Facts {...shown} />} commands={shown && <Commands {...shown} />}
-        message={undefined} isWide={isWide} parent={{ page: 'home' }}
+        message={undefined} parent={{ page: 'home' }}
       />
       {answer && <Unopened kind="collection" answer={answer} onRetry={retry} />}
       {shown && (

@@ -456,6 +456,8 @@ by itself, at the second or third visit.
   `#/home` and `#/asanas`. The old addresses `#/library` and `#/my-work` are unknown. The app opens on Home.
 - **Home goes on where you stopped.** It begins with the three sheets you opened last and everything you have not saved yet, then a new sheet, then
   every series of the Library, the easiest first. "All sheets" leads to the whole list. On a first visit a new sheet and the series come first.
+- **A sheet is made to scroll through,** on a laptop too: large figures on one ground from edge to edge, two in a line on a laptop, with the
+  names and how long in words. The names of its sections lead down to them. The pages for paper are in Print.
 - **Two places.** Asanas has every asana of the Library. Home has the series and your own work: sheets, asanas and collections, each stored
   as you go, with Undo, earlier versions, and thirty days to bring back what you deleted.
 - **"Make my own"** on any sheet or asana gives you a copy to change. It says where it came from, and the original stays as it is.

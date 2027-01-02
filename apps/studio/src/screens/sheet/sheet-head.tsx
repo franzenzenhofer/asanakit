@@ -1,14 +1,13 @@
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import type { SheetReading } from '../../engine/sheet-reading.js';
-import { formatRoute, goBack, goTo, type KnownRoute } from '../../router.js';
+import { formatRoute, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
-import { Checkbox } from '../../ui/checkbox.js';
-import { MessagePlace, type Message } from '../../ui/message.js';
-import { Toolbar } from '../../ui/toolbar.js';
-import { useScreenOn } from '../../ui/use-screen-on.js';
+import type { Message } from '../../ui/message.js';
 import { EarlierLink } from '../origin/earlier-versions.js';
 import { EditButton } from '../work/edit-button.js';
 import type { OpenSheet } from './load-sheet.js';
+import { ObjectHead } from './object-head.js';
+import { hasPages, KeepScreenOn } from './sheet-commands.js';
 
 interface FactsProps extends Pick<OpenSheet, 'origin'> {
   readonly from: SheetReading['from'];
@@ -26,43 +25,6 @@ export const Facts = ({ origin, from, id }: FactsProps): JSX.Element => (
   </>
 );
 
-/** Nothing at all where the browser cannot do it. */
-const KeepScreenOn = (): JSX.Element | null => {
-  const screen = useScreenOn();
-  if (screen === undefined) return null;
-  const { isOn, refusal, toggle } = screen;
-  return (
-    <>
-      <Checkbox label="Keep screen on" checked={isOn} onToggle={toggle} />
-      <MessagePlace
-        message={refusal === undefined ? undefined : { text: `The screen may turn off by itself: the browser does not keep it on. It says: ${refusal}`, tone: 'error', actions: [] }}
-      />
-    </>
-  );
-};
-
-/** A sheet without steps, or without one of its figures, has no pages to print. */
-const hasPages = ({ reading: { sections, paper } }: OpenSheet): boolean => sections.length > 0 && paper !== undefined;
-
-interface ArrivedCommandsProps {
-  readonly sheet: OpenSheet;
-  readonly onPrint: () => void;
-  /** The command that opens it for changes. */
-  readonly edit: ComponentChildren;
-  /** The command that stores the sheet as it came. It goes when the device has the sheet. */
-  readonly keep: ComponentChildren;
-}
-
-/** For a sheet that is not stored. Share has an address with the id of a stored one. */
-export const ArrivedCommands = ({ sheet, onPrint, edit, keep }: ArrivedCommandsProps): JSX.Element => (
-  <>
-    {edit}
-    {keep}
-    {hasPages(sheet) && <Button onClick={onPrint}>Print</Button>}
-    <KeepScreenOn />
-  </>
-);
-
 interface CommandsProps {
   readonly sheet: OpenSheet;
   readonly id: string;
@@ -77,47 +39,21 @@ const Commands = ({ sheet, id }: CommandsProps): JSX.Element => (
   </>
 );
 
-interface ObjectHeadProps {
-  /** One heading for as long as the page is shown, because it has the focus. */
-  readonly title: string;
-  readonly facts: ComponentChildren;
-  readonly description?: string | undefined;
-  readonly commands: ComponentChildren;
-  readonly message: Message | undefined;
-  readonly isWide: boolean;
-  /** Where Back leads when nothing is behind this page. */
-  readonly parent: KnownRoute;
-}
-
-/** Title, source and commands of a sheet or an asana: a toolbar on a laptop, and lines that scroll away on a phone. */
-export const ObjectHead = ({ title, facts, description, commands, isWide, parent, ...messages }: ObjectHeadProps): JSX.Element => {
-  const lead = <><h1 tabIndex={-1}>{title}</h1>{facts}</>;
-  return (
-    <header class="sheet-head">
-      {isWide
-        ? <Toolbar onBack={() => goBack(parent)} lead={lead}>{commands}</Toolbar>
-        : <>{lead}{description !== undefined && <p class="sheet-description">{description}</p>}<div class="sheet-commands">{commands}</div></>}
-      {/* It comes with the sheet and after its place, because a screen reader announces only what appears in a place it knows. */}
-      <MessagePlace {...messages} />
-    </header>
-  );
-};
-
 interface SheetHeadProps {
   readonly title: string;
   readonly sheet: OpenSheet | undefined;
   readonly id: string;
-  readonly isWide: boolean;
+  /** Below the commands, with what can be done about it. */
+  readonly message?: Message | undefined;
 }
 
-export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Element => (
+export const SheetHead = ({ title, sheet, id, message }: SheetHeadProps): JSX.Element => (
   <ObjectHead
     title={title}
     facts={sheet && <><Facts origin={sheet.origin} from={sheet.reading.from} id={id} /><EarlierLink kind="sheet" source={sheet.source} /></>}
     description={sheet?.reading.description}
     commands={sheet && <Commands sheet={sheet} id={id} />}
-    message={undefined}
-    isWide={isWide}
+    message={message}
     parent={{ page: sheet?.origin === 'library' ? 'asanas' : 'home' }}
   />
 );

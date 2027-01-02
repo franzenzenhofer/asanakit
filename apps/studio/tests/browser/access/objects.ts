@@ -68,10 +68,10 @@ const ASANA_PAGES = {
 } satisfies Partial<Record<Route['page'], States>>;
 
 const SHEET: States = [
-  { name: 'of the Library', reach: async () => { await open(HATHA); await drawn(':is(.step, .paper)'); } },
-  { name: 'of my own', reach: async () => { await openFlow(); await drawn(':is(.step, .paper)'); } },
-  { name: 'that was received', reach: async () => { await addDay('received'); await open('#/sheet/day'); await drawn(':is(.step, .paper)'); } },
-  { name: 'with a newer drawing', reach: async () => { await addDay(); await open('#/sheet/day'); await button('Review').waitFor(); await drawn(':is(.step, .paper)'); } },
+  { name: 'of the Library', reach: async () => { await open(HATHA); await drawn('.step'); } },
+  { name: 'of my own', reach: async () => { await openFlow(); await drawn('.step'); } },
+  { name: 'that was received', reach: async () => { await addDay('received'); await open('#/sheet/day'); await drawn('.step'); } },
+  { name: 'with a newer drawing', reach: async () => { await addDay(); await open('#/sheet/day'); await button('Review').waitFor(); await drawn('.step'); } },
   { name: 'without steps', reach: async () => { await add(bareSheet('monday', 'Monday')); await open('#/sheet/monday'); await button('Add asanas').waitFor(); } },
   { name: 'with a step that has no figure', reach: async () => { await addGap(); await open('#/sheet/gap'); await page.locator('.no-figure').waitFor(); } },
   {

@@ -105,11 +105,9 @@ it('a section without steps is on the paper of the preview as in the sheet', asy
   const sections = '[{ name: Opening, repeat: 2, steps: [] }, { name: Practice, steps: [{ pose: tadasana }] }, { name: Close in silence, steps: [] }]';
   await add(`asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections: ${sections}\nposes: [{ id: tadasana, hash: ${await libraryHash('tadasana')} }]\n`);
   const titles = ['Opening, 2 rounds', 'Practice', 'Close in silence'];
-  for (const address of ['#/sheet/monday', '#/sheet/monday/print']) {
-    await open(address);
-    expect(await page.locator('.desk').getByRole('heading').allTextContents()).toEqual(titles);
-    expect(await page.locator('.paper-picture [data-section]').evaluateAll((all) => all.map((one) => one.getAttribute('data-section')))).toEqual(['Opening', 'Practice', 'Close in silence']);
-  }
+  await open('#/sheet/monday/print');
+  expect(await page.locator('.desk').getByRole('heading').allTextContents()).toEqual(titles);
+  expect(await page.locator('.paper-picture [data-section]').evaluateAll((all) => all.map((one) => one.getAttribute('data-section')))).toEqual(['Opening', 'Practice', 'Close in silence']);
   await page.setViewportSize(PHONE);
   await page.goto(`${secureStudio()}/#/sheet/monday`);
   await page.locator('.step').first().waitFor();
@@ -169,10 +167,9 @@ it('prints what is chosen now, also when the pages are still being laid out', as
 });
 
 describe('the printed pages', () => {
-  it('have the size of the paper with nothing of the Studio around them, from the sheet view too', async () => {
-    await open('#/sheet/hatha-beginner');
-    expect(await printedSizes()).toEqual(['210 x 297', '210 x 297', '210 x 297']);
+  it('have the size of the paper with nothing of the Studio around them', async () => {
     await open(HATHA);
+    expect(await printedSizes()).toEqual(['210 x 297', '210 x 297', '210 x 297']);
     await select('Orientation').selectOption('landscape');
     await page.locator('.paper[data-format="a4-landscape"]').first().waitFor();
     const count = await page.locator('.paper').count();
@@ -310,7 +307,7 @@ it('on a phone has the page first, then the choices, and Print in reach at the b
   expect(await top('.desk-tools')).toBeLessThan(await top('.print-tools'));
   const bar = await page.locator('.print-bar').boundingBox();
   expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBe(PHONE.height);
-  expect(await page.getByRole('navigation').isVisible()).toBe(false);
+  expect(await page.getByRole('navigation', { name: 'Main' }).isVisible()).toBe(false);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   const heights = await page.getByRole('main').locator('button, select, label.check-row').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
   expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);

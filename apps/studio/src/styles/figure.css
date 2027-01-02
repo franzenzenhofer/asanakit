@@ -38,6 +38,10 @@
   height: var(--tile);
 }
 
+.figure-step > .figure-drawing {
+  height: var(--step);
+}
+
 .figure-stage > .figure-drawing {
   height: var(--stage);
 }

@@ -203,9 +203,4 @@
   .side-by-side-tile .version-figure {
     min-height: var(--tile-wide);
   }
-
-  /* The notice of a newer drawing has a row of its own, and the paper keeps the one that grows. */
-  .sheet-view:has(> .message-place .message):has(.desk) {
-    grid-template-rows: auto auto minmax(var(--stage), 1fr);
-  }
 }

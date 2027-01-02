@@ -58,7 +58,7 @@ const addMixed = async (pin: string, origin: Origin = 'made-here'): Promise<Stor
 };
 
 describe('a bundled sheet on a phone', () => {
-  it('is a list to read: sections, large figures, numbers as on paper, sides, breaths and cues', async () => {
+  it('is a list to read: sections, large figures, names, sides, breaths and cues', async () => {
     await open(HATHA);
     await heading('Hatha Beginner Flow').waitFor();
     await titleIs(page, 'Hatha Beginner Flow');
@@ -68,11 +68,10 @@ describe('a bundled sheet on a phone', () => {
     await lunge.scrollIntoViewIfNeeded();
     await lunge.locator('svg').first().waitFor();
     const step = steps().filter({ has: lunge });
-    expect(await step.locator('.step-name').textContent()).toBe('6 + 7Low Lunge');
-    expect(await step.locator('.step-hold').textContent()).toBe('R + L, 5 breaths, inhale');
-    expect(await step.locator('.tally-stroke').count()).toBe(5);
+    expect(await step.locator('.step-name').textContent()).toBe('Low Lunge');
+    expect(await step.locator('.step-practice').textContent()).toBe('Right then left, 5 breaths each, inhale');
     expect(await step.locator('[lang="sa-Latn"]').textContent()).toBe('Añjaneyāsana');
-    expect(await page.getByRole('region', { name: 'Pages' }).count()).toBe(0);
+    expect(await step.locator('.side-key').count()).toBe(0);
   });
 
   it('draws only the figures that somebody can see, and the next ones on the way', async () => {
@@ -90,7 +89,7 @@ describe('a bundled sheet on a phone', () => {
     await open(HATHA);
     await button('Edit').waitFor();
     const main = page.getByRole('main');
-    expect(await main.getByRole('button').locator('.button-label[data-shown="true"]').allTextContents()).toEqual(['Edit', 'Print', 'Share']);
+    expect(await main.getByRole('button').locator('.button-label[data-shown="true"]').allTextContents()).toEqual(['Edit', 'Print', 'Share', 'Arriving', 'Warming the spine', 'From the knees to the feet', 'Standing', 'Floor']);
     expect(await main.getByRole('checkbox').count()).toBe(1);
     const heights = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
@@ -98,61 +97,66 @@ describe('a bundled sheet on a phone', () => {
   });
 });
 
+/** Where the pen has drawn, and not where there is room for it. */
+const inkOf = (step: Locator): Promise<{ readonly top: number; readonly bottom: number }> => step.locator('.figure-drawing > svg').evaluate((svg) => {
+  const boxes = [...svg.querySelectorAll('path, ellipse, circle')].map((one) => one.getBoundingClientRect()).filter(({ height }) => height > 0);
+  return { top: Math.min(...boxes.map(({ top }) => top)), bottom: Math.max(...boxes.map(({ bottom }) => bottom)) };
+});
+
+const stepOf = (name: string): Locator => steps().filter({ has: page.getByRole('link', { name, exact: true }) }).first();
+
+const drawnStep = async (name: string): Promise<Locator> => {
+  const step = stepOf(name);
+  await step.scrollIntoViewIfNeeded();
+  await step.locator('.figure-drawing > svg').waitFor();
+  return step;
+};
+
+describe('the ground of a sheet', () => {
+  it.each(['Easy Pose', 'Downward-Facing Dog', 'Corpse Pose'])('is touched by %s, from wherever that is seen', async (name) => {
+    await open(HATHA);
+    const step = await drawnStep(name);
+    const line = await step.locator('.ground').evaluate((ground) => { const { top, height } = ground.getBoundingClientRect(); return top + height / 2; });
+    expect(Math.abs((await inkOf(step)).bottom - line)).toBeLessThan(5);
+  });
+
+  it('goes from edge to edge, and a body that lies has less room above it than one that stands', async () => {
+    await open(HATHA);
+    const [low, high] = [await drawnStep("Child's Pose"), await drawnStep('Mountain Pose')];
+    expect(await low.locator('.ground').evaluate((ground) => ground.getBoundingClientRect().width)).toBeGreaterThanOrEqual(PHONE.width);
+    const room = (step: Locator): Promise<number> => step.locator('.step-figure').evaluate(({ clientHeight }) => clientHeight);
+    expect(await room(low)).toBeLessThan(await room(high) * 0.7);
+  });
+});
+
+describe('the sections of a sheet', () => {
+  it('can be gone to from above, and a sheet with one has no list of them', async () => {
+    await open(HATHA);
+    const sections = page.getByRole('navigation', { name: 'Sections' });
+    await sections.getByRole('button', { name: 'Floor', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Floor');
+    expect(await page.getByRole('heading', { level: 2, name: 'Floor' }).evaluate((title) => title.getBoundingClientRect().top)).toBeLessThan(PHONE.height / 2);
+    await open('#/sheet/surya-namaskara-a');
+    await heading('Surya Namaskara A').waitFor();
+    expect(await sections.count()).toBe(0);
+  });
+});
+
 describe('a bundled sheet on a laptop', () => {
   beforeEach(() => page.setViewportSize(LAPTOP));
 
-  it('is its pages, with every step in words, and all letters can be read', async () => {
+  it('is the same list with two steps in a line, and they stand on one ground', async () => {
     await open(HATHA);
-    const pages = page.getByRole('region', { name: 'Pages' });
-    await pages.getByRole('region', { name: 'Page 3 of 3' }).waitFor();
-    expect(await pages.getByRole('heading').allTextContents()).toEqual(['Arriving', 'Warming the spine, 5 rounds', 'From the knees to the feet', 'Standing', 'Floor']);
-    expect(await pages.locator('.visually-hidden p').count()).toBe(25);
-    expect(await pages.getByText('Step 7, Low Lunge, view from the left, left side, 5 breaths, inhale.').count()).toBe(1);
-    expect(await page.locator('.step').count()).toBe(0);
-    // Letters are measured where they are painted: the size of their element, times the scale it is shown in.
-    const smallest = await page.locator('.paper-picture text').evaluateAll((all) => Math.min(...all.map((one) =>
-      Number.parseFloat(getComputedStyle(one).fontSize) * ((one as SVGTextElement).getScreenCTM()?.a ?? 0))));
-    expect(smallest).toBeGreaterThan(15.9);
-  });
-
-  it('has whole lines in the window, with the rounds at their end and the same room at both sides, and scrolls with the keys', async () => {
-    // Just wide enough for the lines at the size that can be read.
-    await page.setViewportSize({ ...LAPTOP, width: 1180 });
-    await open(HATHA);
-    await page.locator('.paper-picture text').first().waitFor();
-    const desk = await page.locator('.desk').boundingBox();
-    if (desk === null) throw new Error('no desk');
-    const letters = await page.locator('.paper').first().locator('.paper-picture text').evaluateAll((all) =>
-      all.map((one) => ({ text: one.textContent, box: one.getBoundingClientRect() })).map(({ text, box: { left, right } }) => ({ text, left, right })));
-    expect(letters.map(({ text }) => text)).toContain('×\u00a05');
-    const [left, right] = [Math.min(...letters.map((one) => one.left)) - desk.x, desk.x + desk.width - Math.max(...letters.map((one) => one.right))];
-    expect(left).toBeGreaterThanOrEqual(0);
-    expect(right).toBeGreaterThanOrEqual(0);
-    expect(Math.abs(left - right)).toBeLessThan(3);
-    expect(left).toBeLessThanOrEqual(16);
-    await page.locator('.desk').focus();
-    await page.keyboard.press('PageDown');
-    await page.waitForFunction(() => (document.querySelector('.desk')?.scrollTop ?? 0) > 100);
-    expect(await heading('Hatha Beginner Flow').isVisible()).toBe(true);
-  });
-
-  it('becomes the list when the window gets narrow, and the pages again', async () => {
-    await open(HATHA);
-    await page.locator('.paper').first().waitFor();
-    await page.setViewportSize(PHONE);
-    await page.locator('.step').first().waitFor();
-    expect(await page.locator('.paper').count()).toBe(0);
-    await page.setViewportSize(LAPTOP);
-    await page.locator('.paper').first().waitFor();
-  });
-
-  it('says when it has more pages than it should', async () => {
-    const tree = await add(poseText('tree', 'Tree'));
-    await add(mixedSheetText({ pin: await libraryHash('tadasana'), base: tree.hash })
-      .replace('sections:', 'print: { columns: { pages: 1 } }\nsections:')
-      .replace('      - pose: palm\n', '      - pose: palm\n'.repeat(120)));
-    await open('#/sheet/mixed');
-    await said('This sheet should have 1 page at most, and it needs');
+    await heading('Hatha Beginner Flow').waitFor();
+    expect(await steps().count()).toBe(18);
+    const line = page.locator('.steps').nth(1).getByRole('listitem');
+    const [left, right] = [line.nth(0), line.nth(1)];
+    await left.scrollIntoViewIfNeeded();
+    await Promise.all([left, right].map((step) => step.locator('.figure-drawing > svg').waitFor()));
+    expect(Math.abs((await inkOf(left)).bottom - (await inkOf(right)).bottom)).toBeLessThan(5);
+    expect(await Promise.all([left, right].map((step) => step.locator('.ground').isVisible()))).toEqual([true, false]);
+    const tops = await Promise.all([left, right].map((step) => step.locator('.step-name').evaluate((name) => name.getBoundingClientRect().top)));
+    expect(tops[0]).toBe(tops[1]);
   });
 });
 
@@ -177,55 +181,20 @@ describe('a figure opens its asana', () => {
     expect(await figures.last().evaluate((figure) => figure === document.activeElement)).toBe(true);
   });
 
-  it('on the pages of a laptop, by mouse and by keyboard, and Back finds it there too', async () => {
+  it('by a tap on the figure itself, and by keyboard on a laptop', async () => {
     await page.setViewportSize(LAPTOP);
     await open(HATHA);
-    const links = page.locator('.paper-links a');
-    await links.first().waitFor();
-    expect(await links.count()).toBe(25);
-    await page.locator('.desk').focus();
-    await page.keyboard.press('Tab');
-    expect(await page.locator(':focus').getAttribute('aria-label')).toBe('Open Easy Pose');
-    const last = links.last();
-    const address = await last.getAttribute('href');
-    await last.scrollIntoViewIfNeeded();
-    await last.click();
+    const tree = await drawnStep('Tree Pose');
+    const spot = await tree.locator('.figure-drawing > svg').boundingBox();
+    if (spot === null) throw new Error('no figure');
+    await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height * 0.7);
     await page.locator('.asana-stage').waitFor();
-    expect(new URL(page.url()).hash).toBe(address);
+    expect(new URL(page.url()).hash).toBe('#/asana/vrksasana');
     await page.goBack();
-    await expect.poll(focused).toBe(address);
-    const [spot, desk] = [await page.locator(':focus').boundingBox(), await page.locator('.desk').boundingBox()];
-    if (spot === null || desk === null) throw new Error('nothing has the focus');
-    expect(spot.y).toBeLessThan(desk.y + desk.height);
-    expect(spot.y + spot.height).toBeGreaterThan(desk.y);
+    await expect.poll(focused).toBe('#/asana/vrksasana');
+    await expect.poll(async () => (await tree.boundingBox())?.y).toBeLessThan(LAPTOP.height);
     await page.keyboard.press('Enter');
     await page.locator('.asana-stage').waitFor();
-  });
-
-  it('and it is the one that is drawn there, also in the moment in which another tab changes the order', async () => {
-    const poses = await Promise.all(['tadasana', 'vrksasana'].map(async (id) => `{ id: ${id}, hash: ${await libraryHash(id)} }`));
-    const inOrder = (...ids: readonly string[]): string =>
-      `asanakit: 4\nkind: sheet\nid: two\nname: Two\nsections: [{ name: A, steps: [${ids.map((id) => `{ pose: ${id} }`).join(', ')}] }]\nposes: [${poses.join(', ')}]\n`;
-    const [was] = await store.change([{ do: 'add', ...mine(inOrder('tadasana', 'vrksasana')) }]);
-    await page.setViewportSize(LAPTOP);
-    await open('#/sheet/two');
-    await page.locator('.paper-links a').first().waitFor();
-    // What the page has after each of its changes: which asana is drawn first, and which one that figure opens.
-    await page.evaluate(() => {
-      const seen: string[] = [];
-      const look = (): void => {
-        const words = document.querySelector('.paper .visually-hidden p')?.textContent ?? '';
-        const [, drawn = ''] = /Step 1, ([^,.]+)/.exec(words) ?? [];
-        seen.push(`${drawn}: ${document.querySelector('.paper-links a')?.getAttribute('aria-label')}`);
-      };
-      look();
-      new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
-      Object.assign(window, { seen });
-    });
-    await store.change([{ do: 'replace', was, ...mine(inOrder('vrksasana', 'tadasana')) }]);
-    await expect.poll(() => page.locator('.paper .visually-hidden p').first().textContent()).toContain('Tree Pose');
-    const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
-    expect([...new Set(seen)]).toEqual(['Mountain Pose: Open Mountain Pose', 'Tree Pose: Open Tree Pose']);
   });
 
   it('but not one that only the sheet has', async () => {
@@ -355,11 +324,9 @@ describe('an own sheet', () => {
     await addMixed(NOBODY_HAS);
     await open('#/sheet/mixed');
     await page.locator('.no-figure').waitFor();
-    expect(await steps().locator('.step-name').allTextContents()).toEqual(['1Mountain Pose', '2Palm', '3Low tree']);
+    expect(await steps().locator('.step-name').allTextContents()).toEqual(['Mountain Pose', 'Palm', 'Low tree']);
     expect(await steps().first().textContent()).toContain('Step 1, Mountain Pose.The Library has another drawing of this asana');
-    await page.setViewportSize(LAPTOP);
-    await said('1 step of this sheet has no figure on this device, so its pages cannot be shown.');
-    expect(await steps().count()).toBe(3);
+    expect(await button('Print').count()).toBe(0);
   });
 
   it('that is damaged is named with the reason, and is not replaced by one of the library', async () => {
@@ -462,10 +429,10 @@ it('everything can be reached with the keyboard, in the order in which it is rea
   await page.setViewportSize(LAPTOP);
   await addMixed(await libraryHash('tadasana'), 'received');
   await open('#/sheet/mixed');
-  await page.locator('.paper').first().waitFor();
-  for (const name of ['asanakit', 'Home', 'Asanas', 'Settings', 'Back', 'Edit', 'Print', 'Share', 'Keep screen on', 'Pages']) {
+  await steps().first().waitFor();
+  for (const name of ['asanakit', 'Home', 'Asanas', 'Settings', 'Back', 'Edit', 'Print', 'Share', 'Keep screen on', 'Mountain Pose']) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
-    expect(await focused.and(page.getByRole('link', { name }).or(button(name)).or(page.getByRole('checkbox', { name })).or(page.getByRole('region', { name, exact: true }))).count(), name).toBe(1);
+    expect(await focused.and(page.getByRole('link', { name }).or(button(name)).or(page.getByRole('checkbox', { name }))).count(), name).toBe(1);
   }
 });

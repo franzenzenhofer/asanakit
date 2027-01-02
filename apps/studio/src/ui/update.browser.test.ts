@@ -376,10 +376,10 @@ describe('nobody is stuck', () => {
     await page.locator('.message', { hasText: 'could not be loaded' }).waitFor();
     site.spoil(undefined);
     await button('Retry').click();
-    await page.locator('.paper').first().waitFor();
+    await page.locator('.step .figure-drawing > svg').first().waitFor();
     await site.goAway();
     await page.reload();
-    await page.locator('.paper').first().waitFor();
+    await page.locator('.step .figure-drawing > svg').first().waitFor();
   });
 
   it.each([

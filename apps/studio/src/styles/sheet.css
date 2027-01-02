@@ -1,4 +1,4 @@
-/* The sheet view: a list to read on a phone, the pages on a laptop. */
+/* The sheet view: large figures on the ground of the page, one below the other on a phone, two in a line on a laptop. */
 .sheet-head {
   display: grid;
   gap: var(--s1);
@@ -50,12 +50,14 @@
   position: absolute;
 }
 
-.reading-list {
-  max-width: var(--reading);
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s6);
 }
 
 .sheet-section {
-  margin-bottom: var(--s16);
+  margin-top: var(--s16);
 }
 
 .section-line {
@@ -64,7 +66,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0 var(--s4);
-  padding-block: var(--s3);
+  margin-bottom: var(--s6);
 }
 
 .section-line > :is(h2, p) {
@@ -76,94 +78,118 @@
 }
 
 .section-line > p {
+  color: var(--soft);
   font: var(--label);
 }
 
+/* A ground is placed against the list, so the steps of one line stand on one. */
 .steps {
+  position: relative;
   display: grid;
-  gap: var(--s8);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s16) var(--s8);
   margin: var(--flat);
   padding: var(--flat);
   list-style: none;
 }
 
-/* The words for a screen reader lie in the step they are about, so that they scroll with it. */
 .step {
-  position: relative;
   min-width: 0;
 }
 
-.step p {
-  margin: var(--flat);
+/* As far above the end of the place as the engine puts the floor. */
+.step > .ground {
+  position: absolute;
+  left: 0;
+  margin-top: calc(var(--step) - var(--s6) - var(--s1));
+  pointer-events: none;
 }
 
-/* The figure is the link. Its key and its ground stay what they are. */
+/* A body that lies needs less room above its ground than one that stands. */
+.step[data-rise='1'] > .step-place > .step-figure {
+  height: calc(var(--step) * 0.4);
+}
+
+.step[data-rise='1'] > .ground {
+  margin-top: calc(var(--step) * 0.4 - var(--s6) - var(--s1));
+}
+
+.step[data-rise='2'] > .step-place > .step-figure {
+  height: calc(var(--step) * 0.6);
+}
+
+.step[data-rise='2'] > .ground {
+  margin-top: calc(var(--step) * 0.6 - var(--s6) - var(--s1));
+}
+
+.step[data-rise='3'] > .step-place > .step-figure {
+  height: calc(var(--step) * 0.8);
+}
+
+.step[data-rise='3'] > .ground {
+  margin-top: calc(var(--step) * 0.8 - var(--s6) - var(--s1));
+}
+
+/* The words for a screen reader lie in the step they are about, so that they scroll with it. */
+.step-place {
+  position: relative;
+}
+
+/* What stands above the figure is empty, and it is cut off. */
 .step-figure {
-  display: block;
-  /* The ground runs from edge to edge. The engine keeps s2 of air on both sides of a drawing. */
-  margin-inline: calc((var(--side) + var(--s2)) * -1);
-  color: var(--ink);
-  text-decoration: none;
+  display: flex;
+  align-items: end;
+  height: var(--step);
+  overflow: clip;
+}
+
+.step-figure > .figure {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-words {
+  display: grid;
+  justify-items: start;
+  gap: var(--s1);
   transition: background-color var(--state-time) var(--ease);
 }
 
-.step-figure:active {
-  background: var(--wash);
+.step-words > p {
+  margin: var(--flat);
 }
 
-.step-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 var(--s4);
-  margin-top: var(--s1);
-}
-
-.step-line > .step-name {
+.step-words > .step-name {
   font: var(--name);
 }
 
-.step-number {
-  margin-right: var(--s3);
-  font-variant-numeric: tabular-nums;
+/* The figure and the words lead to the same page as the name. */
+.step-name > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
-/* Here a space follows, so that nobody hears the number and the name as one word. One line goes below both. */
-.object-name > .step-number {
-  margin-right: var(--flat);
+.step-place:has(a:active) > .step-words {
+  background: var(--wash);
 }
 
-.step-line > .step-hold {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s2);
-  font: var(--label);
-}
-
-.step > .step-sanskrit {
-  color: var(--soft);
+.step-words > .step-sanskrit {
   font: var(--sanskrit);
 }
 
+.step-words > :is(.step-practice, .step-note) {
+  color: var(--soft);
+  font: var(--label);
+}
+
 /* What the teacher says. */
-.step > .step-cue {
+.step-words > .step-cue {
+  margin-top: var(--s2);
   font: var(--cue);
 }
 
-.step > .step-sanskrit + p,
-.step > .step-line + :not(.step-sanskrit) {
-  margin-top: var(--s2);
-}
-
-/* As high as a figure, so a list with a gap has the rhythm of the others. */
-.no-figure {
-  display: grid;
-  place-content: center;
-  min-height: var(--stage);
-}
-
-.no-figure > p {
+.step-words > .no-figure {
   color: var(--error);
   font: var(--label);
 }
@@ -216,26 +242,6 @@
   border: var(--edge);
 }
 
-/* It covers the picture. Only the places of the figures take a tap. */
-.paper-links {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: transparent;
-  pointer-events: none;
-}
-
-.paper-links a {
-  outline: none;
-  pointer-events: all;
-}
-
-.paper-links a:focus-visible {
-  stroke: var(--ink);
-  stroke-width: var(--rule);
-}
-
 .sheet-pages,
 .desk-place {
   display: grid;
@@ -256,22 +262,21 @@
     padding: var(--flat);
   }
 
-  .sheet-view:has(.desk) {
-    display: grid;
-    grid-template-rows: auto minmax(calc(var(--stage) + var(--control) * 2), 1fr);
-    height: calc(100dvh - var(--top));
-  }
-
-  .sheet-view:has(.desk) > .sheet-head,
   .sheet-pages > .message-place:has(.message) {
     padding: var(--s2) var(--side);
   }
 
-  .step-figure {
-    margin-inline: var(--flat);
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .sheet-view > .reading-list {
-    margin-top: var(--s4);
+  /* One ground for a line, and not the same one twice. */
+  .step:nth-child(2n) > .ground {
+    display: none;
+  }
+
+  .step-words,
+  .sheet-description {
+    max-width: var(--reading);
   }
 }

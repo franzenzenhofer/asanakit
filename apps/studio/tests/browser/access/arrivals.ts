@@ -12,7 +12,7 @@ const sent = async (): Promise<string> => (await addFlow()).text.replace('id: fl
 
 const openSheet = async (): Promise<void> => {
   await openLink(await sent());
-  await drawn(':is(.step, .paper)');
+  await drawn('.step');
 };
 
 const openBoth = async (): Promise<void> => {
@@ -44,6 +44,6 @@ export const ARRIVALS = {
     { name: 'a text that is no sheet', reach: async () => { await open('#/import'); await field('Or paste a link or a text').fill('hello'); await button('Open').click(); await page.locator('.message-error').waitFor(); } },
     { name: 'a file with two questions', reach: openCourse },
     { name: 'after the import', reach: async () => { await openCourse(); await button('Import').click(); await shows('2 added'); } },
-    { name: 'a file with one sheet', reach: async () => { await openFile((await addDay()).text.replace('id: day', 'id: theirs')); await drawn(':is(.step, .paper)'); } },
+    { name: 'a file with one sheet', reach: async () => { await openFile((await addDay()).text.replace('id: day', 'id: theirs')); await drawn('.step'); } },
   ],
 } satisfies Partial<Record<Route['page'], States>>;

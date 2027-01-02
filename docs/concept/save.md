@@ -9,7 +9,7 @@ No legacy: the database gets a new version and starts empty; no stored work, bac
 |---|---|
 | Sheet | An own `sheet` document, as today. Autosaves in the builder, with undo, as today: order, sections, breaths, notes, name |
 | General | An own sheet with the fixed id `general`, name "General". Made by the first Save into it. Can be renamed, emptied, printed; not deleted |
-| Your version | An own sheet whose origin is a bundled series (`derivedFrom`, as today). First name "Your copy of <series>" |
+| Your copy | An own sheet whose origin is a bundled series (`derivedFrom`, as today). First name "Your copy of <series>" |
 | Your variation | An own `pose` document. The store has its latest version. Each sheet embeds the exact version that was saved into it |
 | Draft | New store `drafts`. Unfinished change of one asana: id, source (pose id + hash, and sheet id + step place when it was opened from a step), the working document with its base, half-typed text, time. At most one draft for one source |
 
@@ -51,7 +51,7 @@ One variation in several sheets keeps one id. Two different versions in one shee
 ## 4. Name and mark
 
 - A new variation has the name of its original, no suffix. The name is a field at the top of the editor. Empty is refused.
-- One component draws the mark everywhere (outlined person, decoration for screen readers) with these words: "Your variation", "Your version of <series>", "Your sheet", "Draft",
+- One component draws the mark everywhere (outlined person, decoration for screen readers) with these words: "Your variation", "Your copy of <series>", "Your sheet", "Draft",
   "Shared with you". Link beside it: "View original". It is never lost by a rename.
 
 ## 5. Leaving, deleting

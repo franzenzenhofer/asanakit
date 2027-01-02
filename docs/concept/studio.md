@@ -339,7 +339,7 @@ Rejected: sliders first (today), because azimuth and elevation are engine words.
 
 ### 6.4 Sheet view
 - **Purpose:** read and teach from a sheet. The first thing any recipient sees.
-- **On it:** title, description, origin line, sections, steps with large figure, name, side, breaths, note. One column on a phone. On a laptop the real pages.
+- **On it:** title, description, origin line, sections, steps with large figure, name, side, breaths, note. The figures stand on a ground from edge to edge, which is the only thing that parts one step from the next: one in a line on a phone, two on a laptop. A sheet with several sections has their names above it, to go to one. The pages are in Print.
 - **Actions:** **Edit**, Print, Share, "Keep screen on".
 - **Empty state:** "This sheet has no steps yet" with Edit.
 

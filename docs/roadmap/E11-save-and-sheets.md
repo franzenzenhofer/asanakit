@@ -72,7 +72,7 @@ The word "fork" is never shown.
 ### E11-10 Whose it is, always visible
 - Goal: nobody takes a variation for the original.
 - Files: `apps/studio/src/ui/owner-mark.tsx` (new) and every place that shows a name.
-- Steps: one small mark with "Your variation", "Your version of <series>", "Your sheet", "Draft", "Shared with you"; "View original" beside it. A rename does not lose it. The suffix ", variation" goes.
+- Steps: one small mark with "Your variation", "Your copy of <series>", "Your sheet", "Draft", "Shared with you"; "View original" beside it. A rename does not lose it. The suffix ", variation" goes.
 - Proof: a test walks Home, Asanas, sheet, asana, editor, list and search, and finds the mark on each.
 - Depends on: E11-06. Size: M.
 

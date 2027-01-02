@@ -85,7 +85,7 @@ describe('on a later visit', () => {
     await add(bareSheet('monday', 'Monday'), 'received');
     await addDraft();
     await open('#/home');
-    await rowOf('Tuesday beginners').getByText('Your version of Hatha Beginner Flow').waitFor();
+    await rowOf('Tuesday beginners').getByText('Your copy of Hatha Beginner Flow').waitFor();
     await rowOf('Monday').getByText('Shared with you').waitFor();
     await rowOf('Tree Pose').getByText('Draft. Continue editing').waitFor();
     await rowOf('Tree Pose').locator('.figure svg').first().waitFor();

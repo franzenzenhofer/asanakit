@@ -10,16 +10,6 @@ export interface PaperText {
   readonly text: string;
 }
 
-/** The place of one figure with its words, in the units of the picture. */
-export interface PaperCell {
-  /** As it is printed, counted from 1 through the whole sheet. */
-  readonly number: number;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-}
-
 export interface PaperPage {
   /** Its paper and the way it lies, such as "a4-portrait": what a printer has to be told. */
   readonly format: `${PaperId}-${Orientation}`;
@@ -33,7 +23,6 @@ export interface PaperPage {
   readonly edge: number;
   /** Everything on it for somebody who cannot see it, in the order in which it is read. */
   readonly texts: readonly PaperText[];
-  readonly cells: readonly PaperCell[];
 }
 
 export interface PaperPages {
@@ -63,11 +52,6 @@ const textOf = (cell: PlacedCell, layout: SheetLayout): PaperText => {
   return { kind: 'section', text: words.join(', ') };
 };
 
-const placeOf = (cell: PlacedCell): readonly PaperCell[] =>
-  (cell.kind === 'section' ? [] : [{
-    number: cell.index, x: cell.x * PX_PER_MM, y: cell.y * PX_PER_MM, width: cell.width * PX_PER_MM, height: cell.height * PX_PER_MM,
-  }]);
-
 type TooMany = Extract<Problem, { readonly code: 'too-many-pages' }>;
 
 const tooManyIn = ({ problems }: SheetLayout): Pick<PaperPages, 'tooMany'> => {
@@ -84,7 +68,7 @@ export const layPages = (sheet: SheetSpec): PaperPages => {
   const size = { format, width: widthMm * PX_PER_MM, height: heightMm * PX_PER_MM, readableWidth: widthMm / smallestLetters(drawn), edge: layout.margin / widthMm };
   return {
     pages: layout.pages.map(({ cells }, index) => ({
-      ...size, svg: drawn[index] as string, texts: cells.map((cell) => textOf(cell, layout)), cells: cells.flatMap(placeOf),
+      ...size, svg: drawn[index] as string, texts: cells.map((cell) => textOf(cell, layout)),
     })),
     columns: layout.columns,
     ...tooManyIn(layout),

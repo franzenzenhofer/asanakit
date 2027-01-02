@@ -118,13 +118,4 @@ h2.object-name {
   .import > .button {
     justify-self: start;
   }
-
-  /* Pages take the height of the window. With a question above them the whole view scrolls instead. */
-  .sheet-view:has(> .decide):has(.desk) {
-    height: auto;
-  }
-
-  .sheet-view:has(.desk) > .decide {
-    padding-inline: var(--side);
-  }
 }

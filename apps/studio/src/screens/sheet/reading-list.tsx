@@ -1,54 +1,86 @@
 import type { JSX } from 'preact';
+import { useMemo } from 'preact/hooks';
+import { inLines, riseOf, type Rise } from '../../engine/rise.js';
 import type { ReadSection, ReadStep } from '../../engine/sheet-reading.js';
-import { practiceWords, roundsWords, spokenStep } from '../../engine/step-words.js';
+import { readWords, roundsWords, spokenStep } from '../../engine/step-words.js';
 import { Figure } from '../../ui/figure.js';
-import { Tally } from '../../ui/tally.js';
+import { Ground } from '../../ui/ground.js';
+import { useWide } from '../../ui/use-wide.js';
 import { noFigureWords } from '../words.js';
+import { SectionLinks } from './section-links.js';
 import { stepAddress } from './step-address.js';
 
-/** The figure, which opens its asana, or its empty place with the reason. Either says the whole step to somebody who cannot see it. */
-const StepFigure = ({ step: { figure, words, opens } }: { readonly step: ReadStep }): JSX.Element => {
-  if (!('missing' in figure)) {
-    const drawn = <Figure view={figure} place="stage" caption={words} sideKey />;
-    return opens === undefined ? drawn : <a class="step-figure" href={stepAddress(opens)}>{drawn}</a>;
-  }
-  return (
-    <div class="no-figure">
-      <p class="visually-hidden">{spokenStep(words)}</p>
-      <p>{noFigureWords(figure.missing)}</p>
-    </div>
-  );
-};
+/** As many as the style sheet puts into a line. */
+const COLUMNS = { phone: 1, laptop: 2 } as const;
 
-/** The figure has said number, name, hold and note aloud, so here they are only seen. */
-const Step = ({ step }: { readonly step: ReadStep }): JSX.Element => {
-  const { words, sanskrit, cues } = step;
-  const { numbers, name, hold, note } = words;
-  return (
-    <li class="step">
-      <StepFigure step={step} />
-      <div class="step-line" aria-hidden="true">
-        <p class="step-name"><span class="step-number">{numbers.join(' + ')}</span>{name}</p>
-        <p class="step-hold">{hold !== undefined && 'breaths' in hold && <Tally count={hold.breaths} />}{practiceWords(words)}</p>
-      </div>
-      {sanskrit !== undefined && <p class="step-sanskrit" lang="sa-Latn">{sanskrit}</p>}
-      {cues.map((cue) => <p key={cue} class="step-cue">{cue}</p>)}
-      {note !== undefined && <p class="step-note" aria-hidden="true">{note}</p>}
-    </li>
-  );
-};
-
-const Section = ({ section: { name, repeat, steps } }: { readonly section: ReadSection }): JSX.Element => (
-  <section class="sheet-section">
-    <div class="section-line">
-      <h2>{name}</h2>
-      <p>{roundsWords(repeat)}</p>
-    </div>
-    {steps.length > 0 && <ol class="steps">{steps.map((step) => <Step key={step.words.numbers[0]} step={step} />)}</ol>}
-  </section>
+/** Empty when there is none: the words below the ground say why. */
+const StepFigure = ({ step: { figure, words } }: { readonly step: ReadStep }): JSX.Element => (
+  <div class="step-figure">{'missing' in figure || <Figure view={{ ...figure, ground: 'page' }} place="step" caption={words} />}</div>
 );
 
-/** A sheet from top to bottom, one step after the other, each with a large figure. */
+/** For a step without a figure, whose words would say the whole step to somebody who cannot see it. */
+const NoFigure = ({ step: { figure, words } }: { readonly step: ReadStep }): JSX.Element | null => ('missing' in figure
+  ? <><p class="visually-hidden">{spokenStep(words)}</p><p class="no-figure">{noFigureWords(figure.missing)}</p></>
+  : null);
+
+/** The figure has said hold and note aloud, so here they are only seen. */
+const StepText = ({ step }: { readonly step: ReadStep }): JSX.Element => {
+  const { words, sanskrit, cues, opens } = step;
+  const practice = readWords(words);
+  return (
+    <div class="step-words">
+      <NoFigure step={step} />
+      <p class="step-name" aria-hidden={opens === undefined}>{opens === undefined ? words.name : <a href={stepAddress(opens)}>{words.name}</a>}</p>
+      {sanskrit !== undefined && <p class="step-sanskrit" lang="sa-Latn">{sanskrit}</p>}
+      {practice !== '' && <p class="step-practice" aria-hidden="true">{practice}</p>}
+      {cues.map((cue) => <p key={cue} class="step-cue">{cue}</p>)}
+      {words.note !== undefined && <p class="step-note" aria-hidden="true">{words.note}</p>}
+    </div>
+  );
+};
+
+interface StepProps {
+  readonly step: ReadStep;
+  /** Of the highest figure in its line. */
+  readonly rise: Rise;
+}
+
+/** The ground lies in the list and not in the step, so that the steps of one line stand on one. */
+const Step = ({ step, rise }: StepProps): JSX.Element => (
+  <li class="step" data-rise={rise}>
+    <Ground />
+    <div class="step-place">
+      <StepFigure step={step} />
+      <StepText step={step} />
+    </div>
+  </li>
+);
+
+/** A step without a figure has the room of a low one. */
+const risesOf = (steps: readonly ReadStep[]): readonly Rise[] => steps.map(({ figure }) => ('missing' in figure ? 1 : riseOf(figure)));
+
+const Section = ({ section: { name, repeat, steps } }: { readonly section: ReadSection }): JSX.Element => {
+  const columns = useWide() ? COLUMNS.laptop : COLUMNS.phone;
+  const rises = useMemo(() => inLines(risesOf(steps), columns), [steps, columns]);
+  return (
+    <section class="sheet-section">
+      <div class="section-line">
+        <h2 tabIndex={-1}>{name}</h2>
+        <p>{roundsWords(repeat)}</p>
+      </div>
+      {steps.length > 0 && (
+        <ol class="steps">
+          {steps.map((step, index) => <Step key={step.words.numbers[0]} step={step} rise={rises[index] as Rise} />)}
+        </ol>
+      )}
+    </section>
+  );
+};
+
+/** A sheet from top to bottom: large figures, each line of them on one ground. */
 export const ReadingList = ({ sections }: { readonly sections: readonly ReadSection[] }): JSX.Element => (
-  <div class="reading-list">{sections.map((section, index) => <Section key={index} section={section} />)}</div>
+  <div class="reading-list">
+    <SectionLinks sections={sections} />
+    {sections.map((section, index) => <Section key={index} section={section} />)}
+  </div>
 );

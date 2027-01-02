@@ -1,6 +1,6 @@
 import { expandSheet, parseSheet } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
-import { practiceWords, roundsWords, spokenStep, stepWordsOf, type StepWords } from './step-words.js';
+import { practiceWords, readWords, roundsWords, spokenStep, stepWordsOf, type StepWords } from './step-words.js';
 
 const step = (more: Partial<StepWords> = {}): StepWords => ({ numbers: [7], name: 'Warrior II', sides: [], ...more });
 
@@ -37,6 +37,16 @@ describe('the line beside the name of a step', () => {
     [1, '1 second'], [45, '45 seconds'], [60, '1 minute'], [90, '90 seconds'], [120, '2 minutes'], [300, '5 minutes'], [150, '2 minutes 30 seconds'],
   ])('says %i seconds as "%s"', (seconds, words) => {
     expect(practiceWords(step({ hold: { seconds } }))).toBe(words);
+  });
+});
+
+describe('the line below the name on a page with room for words', () => {
+  it.each<[string, Partial<StepWords>]>([
+    ['Right then left, 5 breaths each, exhale', { sides: ['right', 'left'], hold: { breaths: 5 }, breath: 'exhale' }],
+    ['Left side, 1 breath', { sides: ['left'], hold: { breaths: 1 } }],
+    ['', {}],
+  ])('is "%s"', (words, more) => {
+    expect(readWords(step(more))).toBe(words);
   });
 });
 

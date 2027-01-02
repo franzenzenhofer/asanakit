@@ -6,7 +6,7 @@ import { answerFrom } from '../../store/follow.js';
 import { Button } from '../../ui/button.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { viewOf } from '../object-route.js';
-import { ArrivedCommands } from '../sheet/sheet-head.js';
+import { ArrivedCommands } from '../sheet/sheet-commands.js';
 import { rememberArrived } from '../work/arrived.js';
 import { edit } from '../work/way.js';
 import { faultWords } from '../words.js';

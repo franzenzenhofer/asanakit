@@ -15,7 +15,7 @@ interface Place {
   readonly opened: Opened | undefined;
 }
 
-/** The pages of a sheet, the list and the picker of the builder, the figure and the panel of the editor, the choices of a print, and a dialog. */
+/** The pages of a print, the list and the picker of the builder, the figure and the panel of the editor, the choices of a print, and a dialog. */
 const PARTS = '.desk, .builder-library, .builder-scroll, .editor-stage, .editor-panel [role="tabpanel"], .print-side, .dialog[open], .dialog-body';
 
 const partsOf = (page: ParentNode): Element[] => [...page.querySelectorAll(PARTS)];
@@ -75,8 +75,7 @@ const comeBack = (main: HTMLElement, { top, parts, opened: left }: Place): (() =
     parts.forEach((to, index) => { if (to > 0) now[index]?.scrollTo(0, to); });
     const arePartsThere = parts.every((to, index) => to === 0 || (now[index]?.scrollTop ?? 0) + 1 >= to);
     const link = left && linksTo(left.address, main)[left.index];
-    // The pages of a sheet scroll in a window of their own, and there the browser brings the link into view.
-    if (document.activeElement === title) link?.focus({ preventScroll: link.closest('.desk') === null });
+    if (document.activeElement === title) link?.focus({ preventScroll: true });
     // A page can stand between two pixels.
     if (arePartsThere && window.scrollY + 1 >= top && (left === undefined || link !== undefined)) stop();
   };

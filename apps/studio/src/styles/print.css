@@ -173,7 +173,7 @@
   }
 
   /* Everything around the pages is a plain block without a height of its own: whatever scrolls or fills a screen prints one page. */
-  :is(.shell, main, .sheet-view, .sheet-pages, .print-view, .desk-place):has(.desk),
+  :is(.shell, main, .sheet-pages, .print-view, .desk-place):has(.desk),
   .shell:has(.desk) .desk {
     display: block;
     height: auto;
@@ -184,7 +184,7 @@
     overflow: visible;
   }
 
-  .shell:has(.desk) :is(header, .sheet-head, .toolbar, .message-place, .settings-trouble, .desk-tools, .print-side, .print-bar, .visually-hidden, .paper-links) {
+  .shell:has(.desk) :is(header, .sheet-head, .toolbar, .message-place, .settings-trouble, .desk-tools, .print-side, .print-bar, .visually-hidden) {
     display: none;
   }
 

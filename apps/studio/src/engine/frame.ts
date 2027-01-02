@@ -102,3 +102,18 @@ export const standIn = ({ width, height }: Size, { width: across, above, below, 
   const scale = Math.min(upright, room.width / across, room.height / (above + below), (line - AIR) / Math.max(above, LOWEST));
   return { scale, floor: Math.min(line, height - AIR - below * scale), ...(middle === undefined ? {} : { middle }) };
 };
+
+/**
+ * The same on the one line that the page draws for a whole row: whatever is lowest in the picture touches it. So a body that is
+ * seen from above lies on it too, and keeps its direction of view.
+ */
+export const standOnLine = ({ width, height }: Size, { width: across, above, below, middle }: Content & Partial<PlacedContent>): Stand => {
+  const upright = Math.max(height - 2 * AIR, 1) / (1 + 2 * FOOT_ROOM);
+  const line = height - AIR - FOOT_ROOM * upright;
+  const drop = Math.max(0, below - FOOT_ROOM);
+  const scale = Math.min(upright, Math.max(width - 2 * AIR, 1) / across, (line - AIR) / Math.max(above + drop, LOWEST));
+  return { scale, floor: line - drop * scale, ...(middle === undefined ? {} : { middle }) };
+};
+
+/** From the lowest point of a body to its highest, in body heights. */
+export const heightOf = ({ above, below }: Content): number => above + below - 2 * FOOT_ROOM;

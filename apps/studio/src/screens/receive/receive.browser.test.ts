@@ -78,12 +78,12 @@ describe('a link', () => {
     await heading('Mixed').waitFor();
     await page.getByText('Shared with you').waitFor();
     await titleIs(page, 'Mixed');
-    expect(await page.locator('.step-name').allTextContents()).toEqual(['1Mountain Pose', '2Palm', '3Low tree']);
+    expect(await page.locator('.step-name').allTextContents()).toEqual(['Mountain Pose', 'Palm', 'Low tree']);
     await page.locator('.figure-drawing > svg').first().waitFor();
     await page.reload();
     await page.locator('.step').first().waitFor();
     await page.setViewportSize(LAPTOP);
-    await page.locator('.paper').first().waitFor();
+    await page.locator('.step').first().waitFor();
     expect(await everything()).toBe(before);
     await button('Keep').click();
     await said('This sheet is in My work.');
@@ -187,7 +187,7 @@ describe('a link', () => {
     await page.goto(link.slice(0, -20));
     await said('A part of this link is missing or was changed on the way. Copy the whole link again.');
     await heading('Shared with you').waitFor();
-    expect(await page.getByRole('main').getByRole('button').count()).toBe(0);
+    expect(await page.locator('.sheet-commands').getByRole('button').count()).toBe(0);
     await page.getByRole('link', { name: 'Paste the link' }).click();
     await page.getByLabel('Or paste a link or a text').fill(` ${link}\n`);
     await button('Open').click();
@@ -307,16 +307,16 @@ describe('a sheet that was made with an older drawing', () => {
   it('says so on the page of the asana, which has the drawing of today, on a phone and on a laptop', async () => {
     await serve(OLD);
     await openLink({ text: sheetWith(OLD.hash) });
-    await page.locator('.step-figure').first().click();
+    await page.locator('.step-name a').first().click();
     await heading('Mountain Pose').waitFor();
     await said('The sheet has another drawing of this asana and keeps it. This is the one the Library has now.');
     await page.goBack();
     await page.setViewportSize(LAPTOP);
-    await page.locator('.paper-links a').first().click();
+    await page.locator('.step-name a').first().click();
     await said('The sheet has another drawing of this asana and keeps it.');
     await openLink({ text: SHEET });
     await page.setViewportSize(PHONE);
-    await page.locator('.step-figure').first().click();
+    await page.locator('.step-name a').first().click();
     await heading('Mountain Pose').waitFor();
     expect(await page.locator('.message').count()).toBe(0);
   });

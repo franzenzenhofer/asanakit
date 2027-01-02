@@ -83,7 +83,7 @@ export class Teacher {
   /** A phone shows the two places on themselves alone. Elsewhere the logo comes first, which leads Home. */
   async goTo(place: 'Home' | 'Asanas'): Promise<void> {
     await this.page.getByRole('heading', { level: 1 }).waitFor();
-    const hasPlaces = await this.page.getByRole('navigation').isVisible();
+    const hasPlaces = await this.page.getByRole('navigation', { name: 'Main' }).isVisible();
     if (!hasPlaces) await this.press('asanakit', 'link');
     if (hasPlaces || place === 'Asanas') await this.press(place, 'link');
   }
@@ -174,10 +174,10 @@ export class Teacher {
     return this.page.evaluate(() => navigator.clipboard.readText());
   }
 
-  /** What the pages of a sheet say, or its list on a phone. R and L come with the figures, so it asks until nothing is added any more. */
+  /** What a sheet says, when nothing is added to it any more. */
   async figuresOf(title: string): Promise<string> {
     await this.sees(title);
-    const figures = this.page.locator(this.isOnPhone ? '.reading-list' : '.desk');
+    const figures = this.page.locator('.reading-list');
     await figures.locator('svg').first().waitFor();
     let [before, words] = ['', ''];
     await expect.poll(async () => {
