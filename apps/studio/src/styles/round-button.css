@@ -58,6 +58,45 @@
   box-shadow: none;
 }
 
+/* Done: white with a line, and only the icon is red. */
+.done-button > .round-disc {
+  border-color: var(--edge);
+  background: var(--card);
+  box-shadow: none;
+}
+
+.main-button.done-button .icon {
+  color: var(--red);
+}
+
+.done-button:active > .round-disc {
+  border-color: var(--edge);
+  background: var(--well);
+}
+
+/* Smaller, with a word that is read and not only known. What is on is filled with ink. */
+.switch-button {
+  justify-self: stretch;
+  gap: var(--s1);
+  font: var(--facts);
+}
+
+.switch-button > .round-disc {
+  width: var(--control);
+  height: var(--control);
+}
+
+.switch-button[aria-pressed='true'] > .round-disc {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--card);
+}
+
+/* As large as the button that comes into it. */
+.round-room {
+  height: var(--main);
+}
+
 .round-button[aria-disabled='true'] {
   color: var(--off);
 }

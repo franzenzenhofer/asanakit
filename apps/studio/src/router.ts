@@ -29,7 +29,7 @@ const OBJECT_PAGES = {
   'asana-other': { path: 'asana/:id/other-drawing', title: 'Asana', place: 'asanas' },
   'asana-save': { path: 'asana/:id/save', title: 'Save to', place: 'asanas' },
   'asana-share': { path: 'asana/:id/share', title: 'Share', place: 'asanas' },
-  'asana-export': { path: 'asana/:id/export', title: 'Export', place: 'asanas' },
+  'asana-export': { path: 'asana/:id/export', title: 'Download', place: 'asanas' },
   sheet: { path: 'sheet/:id', title: 'Sheet', place: 'asanas' },
   /** The asana of a step, as the sheet shows it. */
   'sheet-step': { path: 'sheet/:id/asana/:step', title: 'Asana', place: 'asanas' },

@@ -24,7 +24,6 @@ export const BLOCKS_THAT_GO: Readonly<Record<string, { readonly ticket: string; 
   toolbar: {
     ticket: 'E17-29',
     users: [
-      'screens/asana/asana-head.tsx',
       'screens/builder/builder-head.tsx',
       'screens/collection/collection-head.tsx',
       'screens/editor/editor-head.tsx',
@@ -64,7 +63,6 @@ export const BLOCKS_THAT_GO: Readonly<Record<string, { readonly ticket: string; 
   ground: {
     ticket: 'E17-25',
     users: [
-      'screens/asana/variations.tsx',
       'screens/save/save-to.tsx',
       'screens/sheet/reading-list.tsx',
     ],

@@ -1,47 +1,148 @@
-/* The asana view: the figure with its angles, what it says about itself, and its variations. */
+/* The page of an asana: names, figure, four ways to look at it, what to say, and the dock. The rest waits below. */
+main:has(> .asana) {
+  padding-block: 0;
+}
+
+.asana {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr auto;
+  min-height: calc(100dvh - var(--top));
+}
+
 .asana-head {
   display: grid;
-  justify-items: start;
-}
-
-.asana-head > .toolbar {
-  width: 100%;
-}
-
-/* They are links in looks, and as wide as a finger needs. */
-.asana-head .toolbar-commands {
-  gap: var(--s4);
-}
-
-.asana-head .toolbar-commands > .button {
-  min-width: var(--hit);
+  justify-items: center;
+  padding-block: var(--s2) var(--s3);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .asana-sanskrit {
   margin: 0;
   color: var(--soft);
-  font: var(--label);
-}
-
-.asana-sanskrit {
   font: var(--sanskrit);
 }
 
-.asana-parts {
+.asana-marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--s4);
+}
+
+/* The ground runs nearly from edge to edge. */
+.asana-stage {
+  margin-inline: calc(var(--s2) * -1);
+}
+
+.asana-stage > .figure > .figure-drawing {
+  height: var(--asana-figure);
+}
+
+.asana-looks {
   display: grid;
-  gap: var(--s4);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: var(--s3) calc(var(--s2) * -1) 0;
+}
+
+.asana-say {
+  display: grid;
+  gap: var(--s2);
   margin-top: var(--s4);
 }
 
-.asana-parts > * {
-  min-width: 0;
+.asana-say > p {
+  max-width: none;
+  margin: 0;
+  text-align: center;
 }
 
-.asana-stage > .strip,
-.way-switch {
+.asana-hint {
+  color: var(--soft);
+  font: var(--label);
+}
+
+.asana-hint:empty,
+.asana-say > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+/* What the teacher says. */
+.asana-cue {
+  max-width: none;
+  font: var(--cue);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.muscle-key {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+}
+
+.muscle-key > p {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3);
+  max-width: none;
+  margin: 0;
+  font: var(--label);
+}
+
+/* A patch as on the body: full, or in stripes. */
+.muscle-key > p::before {
+  width: var(--s6);
+  height: var(--s4);
+  border-radius: var(--s2);
+  content: '';
+}
+
+.muscle-key > .muscle-stretched::before {
+  background: repeating-linear-gradient(var(--stripe-lean), var(--stretched) 0 var(--s1), transparent var(--s1) calc(var(--s2) - var(--hair)));
+}
+
+.muscle-key > .muscle-working::before {
+  background: var(--working);
+}
+
+.asana-below {
   margin-top: var(--s4);
 }
 
+.asana-below h2 {
+  margin: var(--s6) 0 0;
+  font: var(--section);
+  letter-spacing: var(--space-section);
+}
+
+.asana-reading > p {
+  margin: var(--s2) 0 0;
+}
+
+.asana-reading > .asana-facts {
+  max-width: none;
+  color: var(--soft);
+  font: var(--label);
+  text-align: center;
+}
+
+.asana-more > .strip,
+.style-switch {
+  margin-top: var(--s4);
+}
+
+.asana-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s6);
+}
+
+/* The switch of the editor. */
 .way-switch {
   display: flex;
   flex-wrap: wrap;
@@ -84,174 +185,37 @@
   width: 100%;
 }
 
-.muscle-key {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 var(--s4);
-  margin: var(--s2) 0 0;
-  font: var(--label);
-}
-
-.muscle-key > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-}
-
-/* Drawn with edges, as the key of the two sides: a full patch, and two stripes. */
-.muscle-key > span::before {
-  width: var(--s3);
-  height: var(--s3);
-  border-inline: var(--s1) solid var(--working);
-  content: '';
-}
-
-.muscle-key > .muscle-working::before {
-  width: 0;
-  border-width: 0 var(--s2);
-}
-
-.muscle-key > .muscle-stretched::before {
-  border-color: var(--stretched);
-}
-
-.asana-reading > h2,
-.asana-variations > h2 {
-  margin: 0;
-  font: var(--section);
-  letter-spacing: var(--space-section);
-}
-
-.asana-variations > h2 {
-  margin-top: var(--s6);
-}
-
-.asana-reading > h2:not(:first-child) {
-  margin-top: var(--s6);
-}
-
-.asana-reading > p {
-  margin: var(--s3) 0 0;
-}
-
-/* What the teacher says. The facts above it are notes. */
-.asana-reading > .asana-cue {
-  font: var(--cue);
-}
-
-/* The ground runs from edge to edge. The engine keeps s2 of air on both sides of a drawing. */
-.asana-stage > .figure {
-  margin-inline: calc((var(--side) + var(--s2)) * -1);
-}
-
-.asana-commands {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2) var(--s3);
-  margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
-  padding: var(--s3) var(--side) calc(var(--s3) + var(--safe));
-  border-top: var(--between);
-  background: var(--paper);
-}
-
-/* What has the focus stops above the commands, and not behind them. */
-:root:has(.asana-commands) {
-  scroll-padding-bottom: calc(var(--safe) + var(--control) + var(--s6));
-}
-
-.asana-commands > .message-place {
-  grid-column: 1 / -1;
-}
-
-/* "Continue editing" stays in one line on most phones. */
-.asana-commands > .button {
-  padding-inline: var(--s2);
-}
-
-/* Without a message it is out of the bar, which would give it a gap of its own. */
-.asana-commands > .message-place:not(:has(.message)) {
-  position: absolute;
-}
-
-/* The commands look like links and stay in one line, also on a narrow phone. The sentence gives way and breaks. */
-.asana-commands .message {
-  padding-block: 0 var(--s2);
-}
-
-.asana-commands .message > p {
-  flex: 1 1 calc(var(--hit) * 1.6);
-}
-
-/* The cross stands at the edge of the page, and its hit area reaches beyond. */
-.asana-commands .message > .icon-button {
-  margin-right: calc(var(--s2) * -1);
-}
-
-.asana-commands .message > .button {
-  min-width: var(--hit);
-  padding-inline: 0;
-  text-decoration: underline;
-}
-
-.asana-variations {
-  margin-top: var(--s8);
-}
-
-@media (min-width: var(--bp-laptop)) {
-  .asana-parts {
-    grid-template-columns: minmax(0, 1fr) var(--tools);
-    column-gap: var(--s6);
+/* The figure has the whole height at the left, and everything else stands at its right. */
+@media (min-width: var(--bp-laptop)), (orientation: landscape) and (max-height: var(--bp-low)) {
+  .asana {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--pane));
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: var(--s8);
   }
 
-  /* The switches stand in one line, and the figure leaves room for the styles, so all of it is seen without scrolling. */
-  .asana-stage {
-    display: flex;
-    flex-wrap: wrap;
-    align-content: start;
-    column-gap: var(--s6);
+  .asana > * {
+    grid-column: 2;
   }
 
-  .asana-stage > :not(.way-switch, .strip) {
-    flex: 1 1 100%;
-  }
-
-  /* It has the room for what 3D says about itself from the start, so the angles stay where they are. */
-  .asana-stage > .way-switch {
-    flex: 0 0 calc(var(--tools) * 0.72);
-  }
-
-  .asana-stage > .strip {
-    flex: 1;
-  }
-
-  /* A message about 3D stands below that line, and does not break it. */
-  .asana-stage > .message-place {
-    order: 1;
-  }
-
-  .asana-stage > .style-switch {
-    order: 2;
-  }
-
-  .asana-stage > .figure {
-    margin-inline: 0;
+  .asana > .asana-stage {
+    position: sticky;
+    top: 0;
+    grid-row: 1 / -1;
+    grid-column: 1;
+    align-self: start;
   }
 
   .asana-stage > .figure > .figure-drawing {
-    height: clamp(var(--stage), calc(100dvh - var(--top) - var(--control) * 5.5), calc(var(--stage-wide) - var(--thumb)));
+    height: calc(100dvh - var(--top) - var(--s6));
+  }
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .asana {
+    column-gap: var(--s16);
   }
 
-  /* They follow the words, and stay in the window where a message or long words would push them out of it. */
-  .asana-commands {
-    margin: var(--s4) 0 0;
-    padding: var(--s2) 0 var(--s3);
-    border: none;
-  }
-
-  .asana-variations {
-    grid-column: 1 / -1;
+  .asana-head {
+    padding-top: var(--s16);
   }
 }

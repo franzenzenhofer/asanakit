@@ -64,7 +64,7 @@ describe('the body check', () => {
     await button('Undo').click();
     await saysNow('The left knee bends further than a knee can.');
     await button('Save').click();
-    await page.getByText('Saved to General.').waitFor();
+    await page.getByText('Saved to General').waitFor();
   });
 
   it('shows one finding at a time, and Next leads to the other and back to the first', async () => {

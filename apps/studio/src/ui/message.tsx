@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button } from './button.js';
 import { IconButton } from './icon-button.js';
-import { Icon } from './icon.js';
+import { Icon, type IconName } from './icon.js';
 
 interface MessageAction {
   /** For a command that stays the same one while its label changes, so that it keeps the focus. */
@@ -21,6 +21,9 @@ export interface Message {
   /** What the teacher can do about it: Undo, Retry, Back up now. */
   readonly actions: readonly MessageAction[];
 }
+
+/** What kind of message it is, before a word of it is read. A question needs none. */
+const SIGNS = { done: 'check', decision: undefined, warning: 'notice', error: 'notice' } as const satisfies Readonly<Record<Message['tone'], IconName | undefined>>;
 
 interface MessagePlaceProps {
   /** One at a time: the next message takes the place of the one before. */
@@ -51,7 +54,7 @@ export const MessagePlace = ({ message, onDismiss }: MessagePlaceProps): JSX.Ele
 
   const line = message && (
     <div class={`message message-${message.tone}`}>
-      {(message.tone === 'warning' || message.tone === 'error') && <Icon name="notice" />}
+      {SIGNS[message.tone] !== undefined && <Icon name={SIGNS[message.tone]} />}
       <p>{message.text}</p>
       {message.actions.map(({ label, run, id = label, busy = false }) => (
         <Button key={id} kind="quiet" busy={busy} onClick={use(run)}>{label}</Button>

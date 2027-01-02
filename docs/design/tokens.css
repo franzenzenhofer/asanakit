@@ -94,6 +94,8 @@
 
   --bp-small: 359px;
   --bp-laptop: 900px;
+  /* A phone held sideways is lower than this. */
+  --bp-low: 480px;
   --bp-wide: 1200px;
   --bp-six: 1560px;
   --top: 56px;
@@ -133,6 +135,9 @@
   --step: 320px;
   --stage: 256px;
   --stage-wide: 520px;
+  /* The figure of an asana: what the window leaves beside the names, the views, the cue and the dock. */
+  --asana-figure: clamp(200px, calc(100dvh - 440px), 300px);
+  --pane: 440px;
   --painting-limit: min(356px, 45dvh);
   --painting-wide: 580px;
   --start-card: 150px;
@@ -156,6 +161,7 @@
   --tick-width: 1.5px;
   --tick-pitch: 7px;
   --tick-rise: -25deg;
+  --stripe-lean: 100deg;
   --tick-group: 5;
   --tick-groups: 2;
 

@@ -50,13 +50,15 @@ const open = async (address: string = WARRIOR): Promise<void> => {
 const drawing = (): Locator => page.locator('.figure-stage .figure-drawing > svg');
 const canvas = (): Locator => page.locator('.figure-stage canvas');
 const turner = (): Locator => page.getByRole('slider', { name: 'Turn the figure with the arrow keys' });
-const way = (name: '2D' | '3D'): Locator => page.getByRole('radiogroup', { name: 'Show the figure in' }).getByText(name, { exact: true });
+/** On when it was off, and off when it was on. */
+const switch3d = (): Locator => page.getByRole('button', { name: '3D', exact: true });
+const isOn = (): Promise<string | null> => switch3d().getAttribute('aria-pressed');
 const angles = (): Locator => page.getByRole('radiogroup', { name: 'Seen from' });
 const chosen = (group: string): Promise<string | null> =>
   page.getByRole('radiogroup', { name: group }).locator('label:has(:checked)').textContent();
 
 const show3d = async (): Promise<void> => {
-  await way('3D').click();
+  await switch3d().click();
   await canvas().waitFor();
 };
 
@@ -123,7 +125,7 @@ describe('three.js', () => {
         await route.continue();
       });
     });
-    await way('3D').click();
+    await switch3d().click();
     await isAsked;
     await page.getByRole('status').getByText('Loading 3D').waitFor();
     expect(await page.locator('.asana-stage').getAttribute('aria-busy')).toBe('true');
@@ -138,9 +140,9 @@ describe('three.js', () => {
   it('that does not arrive leaves the drawing, says so, and arrives with Retry', async () => {
     await open();
     await context.setOffline(true);
-    await way('3D').click();
+    await switch3d().click();
     await page.getByRole('alert').getByText('The 3D view could not be loaded. Check the connection and try again.').waitFor();
-    expect(await chosen('Show the figure in')).toBe('2D');
+    expect(await isOn()).toBe('false');
     await drawing().waitFor();
     await context.setOffline(false);
     await page.getByRole('button', { name: 'Retry' }).click();
@@ -160,9 +162,10 @@ describe('one camera', () => {
     expect(await pictureIn3d()).not.toBe(front);
     const azimuth = Number(await turner().getAttribute('aria-valuenow'));
     expect(azimuth).toBeGreaterThan(20);
+    expect(await page.getByRole('button', { name: /^Back view/ }).getAttribute('aria-disabled')).toBe('true');
     const words = await seenFrom();
 
-    await way('2D').click();
+    await switch3d().click();
     await drawing().waitFor();
     expect(await chosen('Seen from')).toBe('As turned');
     expect(words).toBe(`${await page.locator('.figure-stage').getAttribute('aria-label')} Turned ${azimuth} degrees.`);
@@ -208,10 +211,10 @@ describe('one camera', () => {
 
   it('is turned by the keys, which do not scroll the page', async () => {
     await open();
-    await page.getByRole('radio', { name: '2D' }).focus();
-    await page.keyboard.press('ArrowRight');
+    await switch3d().focus();
+    await page.keyboard.press('Enter');
     await canvas().waitFor();
-    await page.keyboard.press('Shift+Tab');
+    for (const key of times(3, 'Shift+Tab')) await page.keyboard.press(key);
     await turner().and(page.locator(':focus')).waitFor();
     for (const key of times(3, 'ArrowRight')) await page.keyboard.press(key);
     expect(await seenFrom()).toBe('View from the front left, right side. Turned 45 degrees.');
@@ -266,10 +269,10 @@ describe('the place of the figure', () => {
     await open();
     const place = page.locator('.figure-stage');
     const before = await place.boundingBox();
-    const row = await angles().boundingBox();
+    const row = await page.locator('.asana-looks').boundingBox();
     await show3d();
     expect(await place.boundingBox()).toEqual(before);
-    expect(await angles().boundingBox()).toEqual(row);
+    expect(await page.locator('.asana-looks').boundingBox()).toEqual(row);
     const sizes = await page.getByRole('main').locator('button, label, [role=slider]').evaluateAll((all) =>
       all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
@@ -285,7 +288,7 @@ describe('the place of the figure', () => {
       copy?.drawImage(picture, 0, 0);
       return [...copy?.getImageData(0, 0, 1, 1).data ?? []];
     }, await pictureIn3d());
-    expect(corner).toEqual([0xff, 0xff, 0xff, 0xff]);
+    expect(corner).toEqual([0xfa, 0xfa, 0xf9, 0xff]);
   });
 
   it('shows what another tab makes of the asana, from the same angle', async () => {
@@ -313,7 +316,7 @@ describe('the graphics of the device', () => {
     await open();
     await show3d();
     const isFreeAfterSwitch = await watchMemory();
-    await way('2D').click();
+    await switch3d().click();
     await drawing().waitFor();
     await expect.poll(isFreeAfterSwitch).toBe(true);
     await show3d();
@@ -328,7 +331,7 @@ describe('the graphics of the device', () => {
     // A browser keeps 16 of them and then takes the oldest away, with a warning.
     for (let round = 0; round < 20; round += 1) {
       await show3d();
-      await way('2D').click();
+      await switch3d().click();
       await drawing().waitFor();
     }
     await show3d();
@@ -354,9 +357,9 @@ describe('the graphics of the device', () => {
       await context.close();
       await newPage(without3d);
       await open();
-      await way('3D').click();
+      await switch3d().click();
       await page.getByRole('alert').getByText('This browser cannot show the 3D view at the moment.').waitFor();
-      expect(await chosen('Show the figure in')).toBe('2D');
+      expect(await isOn()).toBe('false');
       await drawing().waitFor();
       await angles().getByText('Top', { exact: true }).click();
       expect(await page.locator('.figure-stage').getAttribute('aria-label')).toBe('View from above, right side.');

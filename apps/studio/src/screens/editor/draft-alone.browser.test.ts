@@ -20,7 +20,7 @@ const saveFromHome = async (): Promise<void> => {
   await page.locator('.editor-head').getByText('Not finished', { exact: true }).waitFor();
   await button('Save').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
-  await said('Saved to General.');
+  await said('Saved to General');
   await title('Lower').waitFor();
 };
 

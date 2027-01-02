@@ -113,6 +113,11 @@ h1 {
   height: var(--icon);
 }
 
+/* As the one at the right. */
+.top-bar > .icon-button {
+  margin-left: calc(var(--s2) * -1);
+}
+
 .brand-mark {
   flex: none;
   width: var(--mark);
@@ -153,6 +158,10 @@ h1 {
     display: flex;
     gap: var(--s8);
     padding-inline: max(var(--side), calc((100% - var(--page)) / 2));
+  }
+
+  .top-bar > .icon-button {
+    margin-right: calc(var(--s6) * -1);
   }
 
   /* What fills the window has its first line from edge to edge, too. */

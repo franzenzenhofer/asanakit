@@ -36,14 +36,3 @@ export const StyleSwitch = ({ view }: { readonly view: FigureView }): JSX.Elemen
     </div>
   );
 };
-
-/** What the two tones on the body mean. The stripes say it without a colour too. */
-export const MuscleKey = ({ view: { pose: { muscles } } }: { readonly view: FigureView }): JSX.Element | null => {
-  if (chosenStyle.value !== 'anatomy' || muscles.engaged.length + muscles.stretched.length === 0) return null;
-  return (
-    <p class="muscle-key">
-      <span class="muscle-working">Working</span>
-      <span class="muscle-stretched">Stretching</span>
-    </p>
-  );
-};

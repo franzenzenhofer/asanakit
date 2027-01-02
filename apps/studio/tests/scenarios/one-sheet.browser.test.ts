@@ -18,7 +18,7 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   await teacher.press(/Extended Triangle/, 'link');
   await teacher.sees('Extended Triangle');
   await teacher.press('Save');
-  await teacher.reads('Saved to General.');
+  await teacher.reads('Saved to General');
   await (await teacher.find('button', /^Saved/)).waitFor();
 
   await teacher.goTo('Home');

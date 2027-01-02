@@ -47,7 +47,7 @@ it.each(SIZES)('from My work to the list "Save to", at $width', async (size) => 
   expect(await markAt('.object-row', 'My tree')).toEqual(['Yours']);
 
   await open('#/asana/short');
-  expect(await markAt('.asana-head', 'Short stance')).toEqual(['Your variation']);
+  expect(await markAt('.asana-head', 'Short stance')).toEqual(['Yours']);
   await original('.asana-head').click();
   await page.getByText('Where it comes from').waitFor();
 
@@ -62,7 +62,7 @@ it.each(SIZES)('from My work to the list "Save to", at $width', async (size) => 
   expect(await markAt('[role="dialog"], dialog', 'For Anna')).toEqual(['Your variation']);
   await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
   await title('For Anna').waitFor();
-  expect(await markAt('.asana-head', 'For Anna')).toEqual(['Your variation']);
+  expect(await markAt('.asana-head', 'For Anna')).toEqual(['Yours']);
 });
 
 it('a title that says whose copy it is has no second line that says it again', async () => {

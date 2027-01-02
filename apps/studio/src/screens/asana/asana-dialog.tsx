@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { lookFrom, type Look } from '../../engine/angles.js';
+import type { FigureView } from '../../engine/render.js';
 import { pageOf, type KnownRoute } from '../../router.js';
 import { Dialog } from '../../ui/dialog.js';
 import { Figure } from '../../ui/figure.js';
@@ -16,21 +16,21 @@ export type AsanaRoute = Extract<KnownRoute, { readonly page: 'asana' | 'asana-s
 interface AsanaDialogProps {
   readonly route: AsanaRoute;
   readonly asana: OpenAsana;
-  readonly look: Look;
+  /** What is on the screen. */
+  readonly seen: FigureView;
   readonly saving: Saving;
 }
 
-/** What the address opens over the asana. Save and Share take the asana itself, and Export makes pictures of what is seen. */
-export const AsanaDialog = ({ route, asana: { view, origin, source }, look, saving }: AsanaDialogProps): JSX.Element | null => {
+/** What the address opens over the asana. Save and Share take the asana itself, and Download makes pictures of what is seen. */
+export const AsanaDialog = ({ route, asana: { view, origin, source }, seen, saving }: AsanaDialogProps): JSX.Element | null => {
   const { page, id } = route;
-  const { pose, pose: { name } } = view;
+  const { pose: { name } } = view;
   const close = useCloseDialog({ isOpen: page !== 'asana', parent: { page: 'asana', id } });
   if (page === 'asana') return null;
   if (page === 'asana-save') return <SaveTo view={view} origin={origin} saving={saving} onClose={close} onSaved={close} />;
   if (page === 'asana-share') {
     return <ShareDialog name={name} source={source} onClose={close}><Figure view={view} place="tile" caption="beside" sideKey /></ShareDialog>;
   }
-  const seen = { ...view, camera: lookFrom(pose.camera, look).camera };
   return (
     <Dialog title={pageOf(route).title} onClose={close}>
       <h3 class="share-name">{name}</h3>

@@ -263,14 +263,14 @@ describe('a change', () => {
 describe('leaving', () => {
   it.each([
     ['with Back', () => button('Back').click()], ['with Back of the browser', () => page.goBack().then(() => undefined)], ['for another page', () => goTo('#/asana/virabhadrasana-b')],
-  ])('%s asks nothing, and the asana says "Continue editing"', async (_, leave) => {
+  ])('%s asks nothing, and the asana says "Continue"', async (_, leave) => {
     await open('#/asanas');
     await goTo('#/asana/virabhadrasana-b');
     await button('Edit').click();
     await field(NAME).fill('Mine');
     await leave();
     await title('Warrior II').waitFor();
-    await button('Continue editing').click();
+    await button('Continue').click();
     await expect.poll(() => field(NAME).inputValue()).toBe('Mine');
     await button('Save').waitFor();
     expect(await draftNames()).toEqual(['Mine']);
@@ -318,7 +318,7 @@ describe('Save', () => {
     await list().getByRole('heading', { name: 'Mine' }).waitFor();
     expect(await list().getByRole('checkbox', { name: 'General' }).isChecked()).toBe(true);
     await list().getByRole('button', { name: 'Save' }).click();
-    await said('Saved to General.');
+    await said('Saved to General');
     await title('Mine').waitFor();
     await button(SAVED).waitFor();
     expect(await draftNames()).toEqual([]);
@@ -340,7 +340,7 @@ describe('Save', () => {
     await title('Mine').waitFor();
     await button('Undo').click();
     await addressIs('#/asana/virabhadrasana-b/edit');
-    await said('Undone. Everything is as it was before.');
+    await said('Undone');
     expect(await field(NAME).inputValue()).toBe('Mine');
     expect((await store.list()).objects).toEqual([]);
     expect(await draftNames()).toEqual(['Mine']);
@@ -358,7 +358,7 @@ describe('Save', () => {
     expect(await storedName('short')).toBe('Hips');
     await button('Undo').click();
     await title('Short stance').waitFor();
-    await button('Continue editing').waitFor();
+    await button('Continue').waitFor();
     await page.goBack();
     await addressIs('#/home');
   });
@@ -383,13 +383,13 @@ describe('Save', () => {
     await list().getByRole('heading', { name: 'Mine' }).waitFor();
     await list().getByRole('button', { name: 'Save' }).click();
     await title('Mine').waitFor();
-    await said('Saved to General.');
+    await said('Saved to General');
   });
 
   it('with nothing changed is the one of the page: one tap, and then it says Saved', async () => {
     await open('#/asana/virabhadrasana-b/edit');
     await button('Save').click();
-    await said('Saved to General.');
+    await said('Saved to General');
     await button(SAVED).waitFor();
     await addressIs('#/asana/virabhadrasana-b/edit');
     await field(NAME).fill('Mine');

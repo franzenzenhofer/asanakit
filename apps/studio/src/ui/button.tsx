@@ -19,7 +19,8 @@ interface ButtonProps {
 
 /** Runs the command and takes the focus: Safari gives a clicked button none, and a dialog returns it to its opener. */
 export const pressed = (command: () => void) => (event: JSX.TargetedMouseEvent<HTMLButtonElement>): void => {
-  event.currentTarget.focus();
+  // What was pressed is in view.
+  event.currentTarget.focus({ preventScroll: true });
   command();
 };
 

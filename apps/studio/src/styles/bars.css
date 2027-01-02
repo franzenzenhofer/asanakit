@@ -109,12 +109,50 @@ main:has(> .task) {
   position: sticky;
   z-index: 1;
   bottom: 0;
-  display: flex;
-  justify-content: center;
-  gap: var(--s8);
-  margin-top: var(--s4);
-  padding-block: var(--s2) max(var(--s6), var(--safe));
+  margin: var(--s4) calc(var(--side) * -1) 0;
+  padding: var(--s2) var(--side) max(var(--s6), var(--safe));
   background: var(--paper);
+}
+
+/* What scrolls below it fades out. */
+.dock::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--s6);
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+}
+
+/* Columns of one width, so that the button in the middle stays there whatever the words beside it are. */
+.dock-row {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  justify-items: center;
+  max-width: var(--tools);
+  margin-inline: auto;
+}
+
+.dock > .message-place:has(.message) {
+  margin-bottom: var(--s3);
+}
+
+/* The sentence gives way and breaks, and its one command stays beside it. */
+.dock .message > p {
+  flex-basis: var(--sample);
+}
+
+/* They are in view themselves, whatever is kept free for the others. */
+:is(.dock, .tab-bar) :is(a, button) {
+  scroll-margin-bottom: calc(var(--s16) * -3);
+}
+
+html:has(.dock) {
+  scroll-padding-bottom: calc(var(--main) + var(--s16) + var(--safe));
 }
 
 /* A message that lies over the page, clear of the round button. */

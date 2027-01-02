@@ -35,7 +35,7 @@ export const Move3d = ({ session, moving, ...props }: Move3dProps): JSX.Element 
   const seen = useSignal<PulledView>();
   return (
     <>
-      <View3d {...props} onDraw={(viewer) => { seen.value = turnedView(viewer, view.pose); }} />
+      <View3d {...props} sideKey onDraw={(viewer) => { seen.value = turnedView(viewer, view.pose); }} />
       {moving && <Dots3d seen={seen} view={view} camera={camera} session={session} moving={moving} />}
     </>
   );

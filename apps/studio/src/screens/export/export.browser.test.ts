@@ -311,7 +311,7 @@ describe('the files of an asana', () => {
     const [here] = await store.change([{ do: 'add', ...mine(VARIATION) }]);
     await page.goto(`${secureStudio()}/#/asana/my-warrior`);
     await page.getByText('Left', { exact: true }).click();
-    await button('Export').click();
+    await button('Download').click();
     const svg = await savedBy('Save SVG');
     expect(svg.name).toBe('Warrior hips open.svg');
     expect(svg.bytes.toString()).toBe(asanaPicture({ pose: poseOf(VARIATION), style: 'stick', camera: 'left' }));

@@ -35,10 +35,10 @@ describe('ticks', () => {
     await box('General').uncheck();
     for (const { name } of before) await box(name).check();
     await save();
-    await page.getByText(/^Saved to On \w+ and 2 more\.$/).waitFor();
+    await page.getByText(/^Saved to On \w+ and 2 more$/).waitFor();
     for (const { id } of before) expect(await textOf(id)).toContain('pose: vrksasana');
     await button('Undo').click();
-    await said('Undone. Everything is as it was before.');
+    await said('Undone');
     expect(await Promise.all(before.map(({ id }) => textOf(id)))).toEqual(before.map(({ text }) => text));
   });
 
@@ -78,7 +78,7 @@ describe('ticks', () => {
     await box('tuesday').check();
     await box('General').uncheck();
     await save();
-    await said('Saved to tuesday.');
+    await said('Saved to tuesday');
     expect(await textOf('tuesday')).toMatch(/shinL: 40/);
     expect(await textOf('tuesday')).toContain('count: 5');
   });
@@ -102,11 +102,11 @@ describe('a new sheet', () => {
     await newName().fill('Evening');
     expect([await box('New sheet').isChecked(), await box('General').isChecked()]).toEqual([true, false]);
     await save();
-    await said('Saved to Evening.');
+    await said('Saved to Evening');
     expect((await named('Evening'))?.text).toContain('pose: vrksasana');
     expect(await textOf('general')).toBeUndefined();
     await button('Undo').click();
-    await said('Undone.');
+    await said('Undone');
     expect(await store.refs()).toEqual([]);
   });
 
@@ -120,7 +120,7 @@ describe('a new sheet', () => {
     await newName().fill('Evening');
     expect(await box('General').isChecked()).toBe(true);
     await save();
-    await said('Saved to Evening and 1 more.');
+    await said('Saved to Evening and 1 more');
   });
 
   it('does not take an asana out of General where it is already', async () => {
@@ -149,12 +149,12 @@ describe('from a bundled series', () => {
     await page.getByRole('link', { name: /Mountain Pose/ }).first().click();
     await button('Save').waitFor();
     await button('Save').click();
-    await button('Other sheets').click();
+    await button(SAVED).click();
     await list().getByText('Makes your copy of the series').waitFor();
     expect((await boxes()).slice(0, 3)).toEqual(['General', 'Your copy of Hatha Beginner Flow', 'New sheet']);
     await box(/^Your copy of/).check();
     await save();
-    await said('Saved to your copy of Hatha Beginner Flow.');
+    await said('Saved to your copy of Hatha Beginner Flow');
     const copy = await named('Your copy of Hatha Beginner Flow');
     expect(copy?.text).toContain('id: hatha-beginner');
     await button(SAVED).click();
@@ -180,14 +180,14 @@ describe('a way through Settings', () => {
     await add(bareSheet('tuesday', 'Tuesday'));
     await open(TREE);
     await button('Save').click();
-    await button('Other sheets').click();
+    await button(SAVED).click();
     await box('Tuesday').check();
     await newName().fill('Evening');
     await thereAndBack();
     await box('Tuesday').waitFor();
     expect([await box('Tuesday').isChecked(), await box('New sheet').isChecked(), await newName().inputValue()]).toEqual([true, true, 'Evening']);
     await save();
-    await said('Saved to Evening and 1 more.');
+    await said('Saved to Evening and 1 more');
     await button(SAVED).click();
     await box('Evening').waitFor();
     expect([await box('New sheet').isChecked(), await newName().inputValue()]).toEqual([false, '']);
@@ -197,13 +197,13 @@ describe('a way through Settings', () => {
     await open('#/sheet/hatha-beginner');
     await page.getByRole('link', { name: /Mountain Pose/ }).first().click();
     await button('Save').click();
-    await button('Other sheets').click();
+    await button(SAVED).click();
     await box(/^Your copy of/).check();
     await thereAndBack();
     await box(/^Your copy of/).waitFor();
     expect(await box(/^Your copy of/).isChecked()).toBe(true);
     await save();
-    await said('Saved to your copy of Hatha Beginner Flow.');
+    await said('Saved to your copy of Hatha Beginner Flow');
   });
 });
 
@@ -222,7 +222,7 @@ describe('many sheets', () => {
     await list().getByRole('searchbox').fill('zzz');
     await list().getByText("Nothing called 'zzz'.").waitFor();
     await save();
-    await said('Saved to General and 1 more.');
+    await said('Saved to General and 1 more');
     expect(await textOf('s-3')).toContain('vrksasana');
   });
 
@@ -273,7 +273,7 @@ describe('a sheet that is changed in another tab', () => {
     expect([await textOf('sunday'), await textOf('general')]).toEqual([expect.not.stringContaining('vrksasana'), undefined]);
     expect([await box('Tuesday').isChecked(), await box('Sunday').isChecked()]).toEqual([true, true]);
     await list().getByRole('button', { name: 'Try again' }).click();
-    await page.getByText(/^Saved to General and 2 more\.$/).waitFor();
+    await page.getByText(/^Saved to General and 2 more$/).waitFor();
     expect(await textOf('tuesday')).toContain('Changed there');
   });
 });

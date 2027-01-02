@@ -33,6 +33,10 @@ const FROM_LUCIDE = {
   grip: 'equal',
   delete: 'trash',
   notice: 'triangle-exclamation-point',
+  edit: 'pencil',
+  muscles: 'biceps-flexed',
+  cube: 'box',
+  mirror: 'carets-to-axis-dashed-vertical',
 } as const;
 
 /** Three lines with a sign before the third. The sign is 9px where the icon is 26px. */
@@ -42,13 +46,18 @@ const LIST: readonly Shape[] = [
   ['path', { d: 'M11 4h10.5M11 9.5h10.5M15 18h6.5' }],
 ];
 
-/** What Lucide lacks. Asanas is Warrior II on a ground line, from the points of the engine. */
+/** What Lucide lacks. Behind is somebody from the back: a filled head, and the spine. Asanas is Warrior II on a ground line, from the points of the engine. */
 const OWN: Readonly<Record<string, readonly Shape[]>> = {
   asanas: [
     ['path', { class: 'icon-bold', d: 'M1.5 7.6L9.7 7.6L11.9 7.6L14.1 7.7L22.3 7.7M11.9 7.6L12 13.6M12 13.6L10.4 13.8L5 13.8L5 19.3M12 13.6L13.5 13.4L18 16.3L22.5 19.2' }],
     ['circle', { cx: '11.9', cy: '4.8', r: '2', class: 'icon-dot' }],
     ['path', { d: 'M2.5 21.6h19' }],
   ],
+  behind: [
+    ['circle', { cx: '12', cy: '6.5', r: '4', class: 'icon-dot' }],
+    ['path', { d: 'M4 21v-2.2c0-4 3.2-6.1 8-6.1s8 2.1 8 6.1V21M12 16v5' }],
+  ],
+  save: [...LIST, ['path', { class: 'icon-bold', d: 'M6 13.85v8.3M1.85 18h8.3' }]],
   saved: [...LIST, ['path', { class: 'icon-bold', d: 'M1.85 18.6l3 3.1 5.3-7.1' }]],
 };
 

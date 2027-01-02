@@ -62,7 +62,7 @@ describe('an asana that is changed from a step of an own sheet', () => {
     expect(ticked[0]).toMatch(/step 2/);
     expect(await tick('General').isChecked()).toBe(false);
     await list().getByRole('button', { name: 'Save' }).click();
-    await said('Saved to Flow.');
+    await said('Saved to Flow');
     await title('Low tree').waitFor();
     await page.goBack();
     await stepsAre(4);
@@ -214,7 +214,7 @@ describe('a draft that was begun at a step, on Home', () => {
     await title('Edit Low tree').waitFor();
     expect(await page.evaluate(() => location.hash)).toBe('#/sheet/flow/edit/asana/1-2');
     await saveChanges();
-    await said('Saved to Flow.');
+    await said('Saved to Flow');
     expect(await textOf('flow')).toContain('Low tree');
     await open('#/home');
     await page.getByRole('link', { name: 'Flow', exact: true }).waitFor();
@@ -234,7 +234,7 @@ describe('a draft that was begun at a step, on Home', () => {
     await draft().click();
     await title('Edit Low tree').waitFor();
     await saveChanges();
-    await said('Saved to Flow.');
+    await said('Saved to Flow');
     await open('#/sheet/flow/edit');
     await expect.poll(stepNames).toEqual(['1 Low tree', '2 Mountain Pose', '3 Corpse Pose']);
   });
@@ -259,7 +259,7 @@ describe('a draft that was begun at a step, on Home', () => {
     expect(await list().getByRole('checkbox', { checked: true }).count()).toBe(1);
     expect(await tick('General').isChecked()).toBe(true);
     await list().getByRole('button', { name: 'Save' }).click();
-    await said('Saved to General.');
+    await said('Saved to General');
     await title('Low tree').waitFor();
     expect((await store.drafts()).drafts).toEqual([]);
     return await textOf('general') ?? '';
@@ -300,7 +300,7 @@ describe('a draft that was begun at a step, on Home', () => {
     await button('Discard changes').click();
     await said('Changes discarded.');
     await button('Save').click();
-    await said('Saved to General.');
+    await said('Saved to General');
     expect(await textOf('general')).toContain('name: My tree');
   });
 });

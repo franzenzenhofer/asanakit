@@ -10,15 +10,15 @@ import { faultWords, stepsWords } from '../words.js';
 const listed = (sheets: readonly NamedSheet[]): string =>
   `${sheets.slice(0, 1).map(({ name }) => nameInSentence(name)).join('')}${sheets.length > 1 ? ` and ${sheets.length - 1} more` : ''}`;
 
-const KEPT = 'Saved under Asanas, Your variations.';
+const KEPT = 'Saved under Asanas, Your variations';
 
-/** "Saved to General.", or where it went, and where it went out. */
+/** "Saved to General", or where it went, and where it went out. */
 export const savedWords = ({ into, outOf }: Pick<SavePlan, 'into' | 'outOf'>): string => {
-  const words = [...(into.length === 0 ? [] : [`Saved to ${listed(into)}.`]), ...(outOf.length === 0 ? [] : [`Taken out of ${listed(outOf)}.`])];
-  return words.length === 0 ? KEPT : words.join(' ');
+  const words = [...(into.length === 0 ? [] : [`Saved to ${listed(into)}`]), ...(outOf.length === 0 ? [] : [`Taken out of ${listed(outOf)}`])];
+  return words.length === 0 ? KEPT : words.join('. ');
 };
 
-export const UNDONE = 'Undone. Everything is as it was before.';
+export const UNDONE = 'Undone';
 
 const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 

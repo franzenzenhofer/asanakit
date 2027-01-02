@@ -168,7 +168,7 @@ describe('settings that this Studio cannot use', () => {
     await button('New sheet').first().click();
     await page.locator('.home .message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
     expect(await store.refs()).toEqual([]);
-    const told = page.locator('.asana-commands .message');
+    const told = page.locator('.dock .message');
     await go('#/asana/savasana');
     await button('Save').click();
     await told.getByText("this Studio has no figure style 'ink'").waitFor();
@@ -178,7 +178,7 @@ describe('settings that this Studio cannot use', () => {
     await page.getByRole('dialog').getByText('Nothing was made, because it needs your settings').waitFor();
     await page.getByRole('checkbox', { name: 'Solid' }).check();
     await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
-    await told.getByText('Saved to Solid.').waitFor();
+    await told.getByText('Saved to Solid').waitFor();
   });
 
   it('make no picture of an asana, and its file needs none', async () => {

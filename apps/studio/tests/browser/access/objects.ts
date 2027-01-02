@@ -18,7 +18,7 @@ const openAsana = async (address: string): Promise<void> => {
 
 const turnTo3d = async (): Promise<void> => {
   await openAsana(WARRIOR);
-  await page.getByRole('radiogroup', { name: 'Show the figure in' }).getByText('3D').click();
+  await button('3D').click();
 };
 
 const ASANA: States = [
@@ -31,7 +31,7 @@ const ASANA: States = [
     reach: async () => { await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await turnTo3d(); await button('Retry').waitFor(); },
   },
   { name: 'with a newer drawing', reach: async () => { await addPlough(); await open('#/asana/plough'); await button('Review').waitFor(); } },
-  { name: 'after it was saved', reach: async () => { await openAsana(WARRIOR); await button('Save').click(); await button('Other sheets').waitFor(); } },
+  { name: 'after it was saved', reach: async () => { await openAsana(WARRIOR); await button('Save').click(); await button(SAVED).waitFor(); } },
   { name: 'that is saved', reach: async () => { await addFlow(); await openAsana('#/asana/vrksasana'); await button(SAVED).waitFor(); } },
   { name: 'that is not here', reach: async () => { await open('#/asana/nobody'); await shows('This asana is not on this device.'); } },
   { name: 'that is damaged', reach: async () => { await damage(await addShort()); await open('#/asana/short'); await said('Studio cannot read the asana'); } },

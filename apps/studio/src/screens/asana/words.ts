@@ -50,25 +50,30 @@ const MUSCLE_WORDS: Readonly<Record<MuscleId, readonly [both: string, one: strin
   tibialisAnterior: ['front of the shins', 'front of the SIDE shin'],
 };
 
-const muscleWords = (entry: MuscleEntry): string => {
+const wordsOf = (entry: MuscleEntry): string => {
   const { muscle, side } = muscleAndSide(entry);
   const [both, one] = MUSCLE_WORDS[muscle];
   return side === 'both' ? both : one.replace('SIDE', side);
 };
 
-const muscleLine = (what: string, muscles: readonly MuscleEntry[]): string[] =>
-  (muscles.length === 0 ? [] : [`${what}: ${muscles.map(muscleWords).join(', ')}.`]);
+const listed = (muscles: readonly MuscleEntry[]): string | undefined => {
+  const words = muscles.map(wordsOf).join(', ');
+  return words === '' ? undefined : `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+};
+
+/** Where it works and where it stretches, each in one line. Undefined where the asana names none. */
+export const muscleWords = ({ muscles: { engaged, stretched } }: Pose): { readonly working: string | undefined; readonly stretching: string | undefined } =>
+  ({ working: listed(engaged), stretching: listed(stretched) });
 
 export interface Part {
   readonly title: string;
   readonly lines: readonly string[];
 }
 
-/** What stands below the cues. A part of which the asana says nothing is left out. */
-export const partsOf = ({ muscles: { engaged, stretched }, cautions, modifications }: Pose): readonly Part[] => [
+/** What stands below the cues. The muscles have their own button. A part of which the asana says nothing is left out. */
+export const partsOf = ({ cautions, modifications }: Pose): readonly Part[] => [
   { title: 'Take care', lines: cautions },
   { title: 'Other ways to do it', lines: modifications.map(({ text }) => text) },
-  { title: 'Muscles', lines: [...muscleLine('Working', engaged), ...muscleLine('Stretching', stretched)] },
 ].filter(({ lines }) => lines.length > 0);
 
 /** Why there is no 3D at the moment. The drawing that is shown instead has the same angle, so nothing else has to be said. */

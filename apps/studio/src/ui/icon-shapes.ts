@@ -1,4 +1,4 @@
-// Written by `npm run studio:icons`. Do not edit. From Lucide (ISC, https://lucide.dev/license), but for asanas and saved.
+// Written by `npm run studio:icons`. Do not edit. From Lucide (ISC, https://lucide.dev/license), but for asanas and behind and save and saved.
 
 /** Elements of SVG in a square of 24 units, each with its attributes. */
 export const ICON_SHAPES = {
@@ -18,6 +18,12 @@ export const ICON_SHAPES = {
   "grip": [["line",{"x1":"5","x2":"19","y1":"9","y2":"9"}],["line",{"x1":"5","x2":"19","y1":"15","y2":"15"}]],
   "delete": [["path",{"d":"M10 11v6"}],["path",{"d":"M14 11v6"}],["path",{"d":"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}],["path",{"d":"M3 6h18"}],["path",{"d":"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]],
   "notice": [["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]],
+  "edit": [["path",{"d":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"}],["path",{"d":"m15 5 4 4"}]],
+  "muscles": [["path",{"d":"M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"}],["path",{"d":"M15 14a5 5 0 0 0-7.584 2"}],["path",{"d":"M9.964 6.825C8.019 7.977 9.5 13 8 15"}]],
+  "cube": [["path",{"d":"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"}],["path",{"d":"m3.3 7 8.7 5 8.7-5"}],["path",{"d":"M12 22V12"}]],
+  "mirror": [["path",{"d":"M12 14v2"}],["path",{"d":"M12 20v2"}],["path",{"d":"M12 2v2"}],["path",{"d":"M12 8v2"}],["path",{"d":"M20.288 16.703A1 1 0 0 0 22 16V8a1 1 0 0 0-1.712-.703l-3.99 3.991a1 1 0 0 0-.001 1.424z"}],["path",{"d":"M3.712 16.703A1 1 0 0 1 2 16V8a1 1 0 0 1 1.712-.703l3.99 3.991a1 1 0 0 1 .001 1.424z"}]],
   "asanas": [["path",{"class":"icon-bold","d":"M1.5 7.6L9.7 7.6L11.9 7.6L14.1 7.7L22.3 7.7M11.9 7.6L12 13.6M12 13.6L10.4 13.8L5 13.8L5 19.3M12 13.6L13.5 13.4L18 16.3L22.5 19.2"}],["circle",{"cx":"11.9","cy":"4.8","r":"2","class":"icon-dot"}],["path",{"d":"M2.5 21.6h19"}]],
+  "behind": [["circle",{"cx":"12","cy":"6.5","r":"4","class":"icon-dot"}],["path",{"d":"M4 21v-2.2c0-4 3.2-6.1 8-6.1s8 2.1 8 6.1V21M12 16v5"}]],
+  "save": [["circle",{"cx":"6","cy":"4","r":"1.5","class":"icon-dot"}],["circle",{"cx":"6","cy":"9.5","r":"1.5","class":"icon-dot"}],["path",{"d":"M11 4h10.5M11 9.5h10.5M15 18h6.5"}],["path",{"class":"icon-bold","d":"M6 13.85v8.3M1.85 18h8.3"}]],
   "saved": [["circle",{"cx":"6","cy":"4","r":"1.5","class":"icon-dot"}],["circle",{"cx":"6","cy":"9.5","r":"1.5","class":"icon-dot"}],["path",{"d":"M11 4h10.5M11 9.5h10.5M15 18h6.5"}],["path",{"class":"icon-bold","d":"M1.85 18.6l3 3.1 5.3-7.1"}]],
 } as const;

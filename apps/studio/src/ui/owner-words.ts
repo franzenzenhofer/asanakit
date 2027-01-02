@@ -12,8 +12,8 @@ export interface Owned {
 /** A draft is nobody's asana yet. */
 export type Marked = Owned | 'draft';
 
-/** `short` is for tiles and small rows. */
-export type MarkForm = 'full' | 'short';
+/** `short` is for tiles and small rows, and `page` for the page of the thing itself, which shows what it is. */
+export type MarkForm = 'full' | 'short' | 'page';
 
 const OWN: Readonly<Record<string, string>> = { pose: 'Your variation', sheet: 'Your sheet', collection: 'Your collection' };
 
@@ -28,5 +28,5 @@ export const ownerWords = (marked: Marked, form: MarkForm): string | undefined =
   if (marked === 'draft') return 'Not finished';
   if (marked.origin === 'library') return undefined;
   if (marked.origin === 'received') return 'Shared with you';
-  return form === 'short' ? 'Yours' : ownWords(marked);
+  return form === 'full' ? ownWords(marked) : 'Yours';
 };

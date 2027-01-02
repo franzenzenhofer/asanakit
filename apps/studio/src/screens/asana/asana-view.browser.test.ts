@@ -10,7 +10,7 @@ import { bundledText, libraryHash, poseOf, poseText, variationText } from '../..
 import { completePose } from '../../engine/work.js';
 import type { ObjectStore } from '../../store/objects.js';
 import type { Origin, StoredObject } from '../../store/record.js';
-import { partsOf } from './words.js';
+import { muscleWords } from './words.js';
 
 const PHONE = { width: 390, height: 844 };
 const LAPTOP = { width: 1280, height: 800 };
@@ -70,6 +70,9 @@ const drawn = (): Promise<void> => stage().locator('.figure-drawing > svg').wait
 
 const picture = (): Promise<string> => stage().locator('.figure-drawing').innerHTML();
 
+const boxOf = async (place: string): Promise<{ readonly x: number; readonly y: number; readonly width: number; readonly height: number }> =>
+  await page.locator(place).boundingBox() ?? expect.fail(`no ${place}`);
+
 const variation = (): Locator => page.locator('.variation');
 
 const variationNames = (): Promise<string[]> => variation().locator('.figure + span').allTextContents();
@@ -81,12 +84,8 @@ describe('an asana of the library', () => {
     await heading('Warrior II');
     await titleIs(page, 'Warrior II');
     expect(await page.locator('.asana-head [lang="sa-Latn"]').textContent()).toBe('Vīrabhadrāsana B');
-    await page.getByRole('heading', { level: 2, name: 'Standing, level 3' }).waitFor();
-    const reading = await page.locator('.asana-reading p').allTextContents();
-    expect(reading.slice(0, 2)).toEqual(['Exhale. Gaze to the hand.', 'Bend the front knee until the shin is vertical']);
-    const [muscles] = partsOf(completePose(poseOf(bundledText('virabhadrasana-b'))));
-    expect(muscles?.title).toBe('Muscles');
-    for (const words of muscles?.lines ?? []) expect(reading).toContain(words);
+    expect(await page.locator('.asana-say .asana-cue').textContent()).toBe('Bend the front knee until the shin is vertical');
+    expect(await page.locator('.asana-reading p').allTextContents()).toEqual(['Extend evenly through both fingertips, shoulders down', 'Standing, level 3. Exhale. Gaze to the hand.']);
     await expect.poll(() => page.locator('nav a[aria-current]').allTextContents()).toEqual(['Asanas']);
   });
 
@@ -124,7 +123,7 @@ describe('an asana of the library', () => {
     await heading('Warrior II');
     const main = page.getByRole('main');
     await page.getByRole('button', { name: 'Save', exact: true }).waitFor();
-    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.querySelector('[data-shown=true]')?.textContent))).toEqual(['Back', 'Share', 'Export', 'Save', 'Edit']);
+    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.textContent))).toEqual(['Muscles', 'Back view', '3D', 'Other side', 'Download', 'Edit', 'Save', 'Share']);
     // The one link goes to the variation that the Library has.
     expect(await main.getByRole('link').evaluateAll((all) => all.map((one) => one.getAttribute('href')))).toEqual(['#/asana/viparita-virabhadrasana']);
     const sizes = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
@@ -137,11 +136,78 @@ describe('an asana of the library', () => {
     await page.setViewportSize(LAPTOP);
     await open(WARRIOR);
     await drawn();
-    const [figure, words] = [await page.locator('.asana-stage').boundingBox(), await page.locator('.asana-reading').boundingBox()];
-    if (figure === null || words === null) throw new Error('nothing to see');
+    const [figure, words, dock] = [await boxOf('.asana-stage'), await boxOf('.asana-looks'), await boxOf('.dock')];
     expect(words.x).toBeGreaterThanOrEqual(figure.x + figure.width);
-    expect(words.y).toBe(figure.y);
+    expect(dock.x).toBeGreaterThanOrEqual(figure.x + figure.width);
     expect(figure.y + figure.height).toBeLessThanOrEqual(LAPTOP.height);
+    expect(dock.y + dock.height).toBeLessThanOrEqual(LAPTOP.height);
+  });
+});
+
+describe('the four ways to look at it', () => {
+  const way = (name: string): Locator => page.getByRole('button', { name: new RegExp(`^${name}`) });
+  const isOn = (name: string): Promise<string | null> => way(name).getAttribute('aria-pressed');
+
+  it('Muscles shows both kinds from the front and from the back, and its key stands where the cue was', async () => {
+    await open(WARRIOR);
+    await drawn();
+    expect(await page.locator('.muscle-key').count()).toBe(0);
+    await way('Muscles').click();
+    const { working = '', stretching = '' } = muscleWords(completePose(poseOf(bundledText('virabhadrasana-b'))));
+    expect(await page.locator('.muscle-key p').allTextContents()).toEqual([`Working: ${working}`, `Stretching: ${stretching}`]);
+    expect(await page.locator('.asana-say .asana-cue').count()).toBe(0);
+    for (const turn of [false, true]) {
+      if (turn) await way('Back view').click();
+      for (const state of ['engaged', 'stretched']) await stage().locator(`[data-muscle-state="${state}"]`).first().waitFor({ state: 'attached' });
+    }
+    await way('Muscles').click();
+    await stage().locator('svg[data-style="stick"]').waitFor();
+    expect([await isOn('Muscles'), await isOn('Back view')]).toEqual(['false', 'true']);
+  });
+
+  it('Back view and Other side turn the figure, and its words follow. Nothing of it is there after a reload', async () => {
+    await open(WARRIOR);
+    await drawn();
+    const front = await picture();
+    await way('Back view').click();
+    expect(await stage().getAttribute('aria-label')).toBe('Back view, right side.');
+    await way('Other side').click();
+    expect(await stage().getAttribute('aria-label')).toBe('Back view, left side.');
+    await way('Back view').click();
+    expect(await stage().getAttribute('aria-label')).toBe('Front view, left side.');
+    expect(await picture()).not.toBe(front);
+    await way('Muscles').click();
+    await page.reload();
+    await drawn();
+    expect(await Promise.all(['Muscles', 'Back view', '3D', 'Other side'].map(isOn))).toEqual(['false', 'false', 'false', 'false']);
+    expect(await picture()).toBe(front);
+    expect(await store.refs()).toEqual([]);
+  });
+
+  it('what an asana has not stays in its place, says why, and does nothing', async () => {
+    await add(poseText('mine', 'Mine'));
+    await open('#/asana/mine');
+    await drawn();
+    const before = await picture();
+    for (const name of ['Muscles', 'Other side']) {
+      expect(await way(name).getAttribute('aria-disabled')).toBe('true');
+      await way(name).click({ force: true });
+      expect(await isOn(name)).toBe('false');
+    }
+    expect(await picture()).toBe(before);
+  });
+
+  it.each([['a low phone', 320, 568], ['one held sideways', 844, 390]])('on %s the figure is 200 high or more, and the dock stays', async (_, width, height) => {
+    await page.setViewportSize({ width, height });
+    await open(WARRIOR);
+    await drawn();
+    const [figure, dock] = [await boxOf('.asana-stage'), await boxOf('.dock')];
+    expect(figure.height).toBeGreaterThanOrEqual(200);
+    expect(Math.round(dock.y + dock.height)).toBe(height);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    expect(Math.round((await boxOf('.dock')).y)).toBe(Math.round(dock.y));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 });
 
@@ -179,16 +245,6 @@ describe('Drawn as', () => {
     await isDrawnIn('anatomy');
   });
 
-  it('Anatomy shows both kinds of muscles from the front and from the back, and says which is which', async () => {
-    await open(WARRIOR);
-    expect(await page.locator('.muscle-key').count()).toBe(0);
-    await styles().getByText('Anatomy', { exact: true }).click();
-    expect(await page.locator('.muscle-key').innerText()).toMatch(/Working\s+Stretching/);
-    for (const angle of ['Front', 'Back']) {
-      await angles().getByText(angle, { exact: true }).click();
-      for (const state of ['engaged', 'stretched']) await stage().locator(`[data-muscle-state="${state}"]`).first().waitFor({ state: 'attached' });
-    }
-  });
 });
 
 describe('variations', () => {
@@ -262,6 +318,17 @@ describe('an asana of the teacher', () => {
 });
 
 describe('Edit', () => {
+  it('says Continue while a change waits, and the page says Not finished', async () => {
+    await open(WARRIOR);
+    await command().click();
+    await page.getByLabel('Name', { exact: true }).fill('Short stance');
+    await page.locator('.editor-head').getByText('Not finished').waitFor();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.locator('.asana-marks').getByText('Not finished').waitFor();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.getByLabel('Name', { exact: true }).inputValue()).toBe('Short stance');
+  });
+
   const command = (): Locator => page.getByRole('button', { name: 'Edit', exact: true });
 
   it('makes a variation with the Save that names its exact original, and its page comes in place of the editor', async () => {
@@ -301,7 +368,7 @@ describe('Edit', () => {
     await page.goto(`${insecureStudio()}/${WARRIOR}`);
     await command().click();
     await said('Studio can keep your work only on a page whose address begins with https.');
-    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await heading('Warrior II');
   });
 
@@ -315,22 +382,22 @@ describe('Edit', () => {
     await page.setViewportSize(LAPTOP);
     // The button gets a new place on the page when the window grows, and for a moment it has none.
     await vi.waitFor(async () => {
-      const [words, wide] = [await page.locator('.asana-reading').boundingBox(), await page.locator('.asana-commands').boundingBox()];
+      const [words, wide] = [await page.locator('.asana-looks').boundingBox(), await page.locator('.dock').boundingBox()];
       if (words === null || wide === null) throw new Error('nothing to see');
-      expect(wide.x).toBe(words.x);
+      expect(Math.abs(wide.x + wide.width / 2 - words.x - words.width / 2)).toBeLessThan(2);
       expect(wide.y).toBeGreaterThanOrEqual(words.y + words.height);
       expect(wide.y + wide.height).toBeLessThanOrEqual(LAPTOP.height);
     }, { timeout: 10_000 });
   });
 });
 
-describe('Share and Export', () => {
+describe('Share and Download', () => {
   const command = (name: string): Locator => page.getByRole('button', { name, exact: true });
   const dialog = (name: string): Locator => page.getByRole('dialog', { name });
   /** A closed dialog has no role any more, but its address goes only when it leaves the page. */
   const isGone = (): Promise<void> => page.locator('dialog').waitFor({ state: 'detached' });
 
-  it.each([['Share', 'share', 'What is included'], ['Export', 'export', 'Save SVG']])('%s has an address, and Close and Back lead to the asana', async (name, path, words) => {
+  it.each([['Share', 'share', 'What is included'], ['Download', 'export', 'Save SVG']])('%s has an address, and Close and Back lead to the asana', async (name, path, words) => {
     await open(WARRIOR);
     for (const close of [(): Promise<unknown> => command('Close').click(), (): Promise<unknown> => page.goBack()]) {
       await command(name).click();
@@ -347,32 +414,23 @@ describe('Share and Export', () => {
 
   it('opened by the address alone stand over the asana, and Close leads to it', async () => {
     await open(`${WARRIOR}/export`);
-    await dialog('Export').waitFor();
+    await dialog('Download').waitFor();
     await command('Close').click();
     await page.waitForURL(`**/${WARRIOR}`);
     await drawn();
   });
 
-  it('keep the angle: Export shows the one that is seen, and it is still there afterwards', async () => {
+  it('keep the angle: Download shows the one that is seen, and it is still there afterwards', async () => {
     await open(WARRIOR);
     await drawn();
     await angles().getByText('Top', { exact: true }).click();
-    await command('Export').click();
-    expect(await dialog('Export').locator('.figure').getAttribute('aria-label')).toBe('View from above, right side.');
+    await command('Download').click();
+    expect(await dialog('Download').locator('.figure').getAttribute('aria-label')).toBe('View from above, right side.');
     await command('Close').click();
     await isGone();
     expect(await chosen()).toBe('Top');
   });
 
-  it('stand beside the title on a laptop, before the figure', async () => {
-    await page.setViewportSize(LAPTOP);
-    await open(WARRIOR);
-    await drawn();
-    const [title, share, figure] = [await page.locator('h1').boundingBox(), await command('Share').boundingBox(), await page.locator('.asana-stage').boundingBox()];
-    if (title === null || share === null || figure === null) throw new Error('nothing to see');
-    expect(share.x).toBeGreaterThan(title.x + title.width);
-    expect(share.y + share.height).toBeLessThanOrEqual(figure.y);
-  });
 });
 
 describe('an asana that cannot be shown', () => {

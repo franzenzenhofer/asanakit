@@ -20,7 +20,7 @@ describe('an asana in no sheet of the teacher', () => {
   it('goes to General with one tap, and the button says Saved, also after a reload', async () => {
     await open(TREE);
     await button('Save').click();
-    await said('Saved to General.');
+    await said('Saved to General');
     await button(SAVED).waitFor();
     expect(await button('Save').count()).toBe(0);
     expect(await textOf('general')).toContain('pose: vrksasana');
@@ -33,7 +33,7 @@ describe('an asana in no sheet of the teacher', () => {
     const { text } = await add(await daySheet('friday', ['pose: vrksasana']), 'received');
     await open(TREE);
     await button('Save').click();
-    await said('Saved to General.');
+    await said('Saved to General');
     expect(await textOf('friday')).toBe(text);
   });
 
@@ -41,7 +41,7 @@ describe('an asana in no sheet of the teacher', () => {
     await open(TREE);
     await button('Save').click();
     await button('Undo').click();
-    await said('Undone. Everything is as it was before.');
+    await said('Undone');
     await button('Save').waitFor();
     expect(await store.refs()).toEqual([]);
     const { text } = await add(await daySheet('general', ['pose: savasana']));
@@ -64,28 +64,28 @@ describe('an asana in no sheet of the teacher', () => {
     await add(stance(10), 'received');
     await open('#/asana/stance-k7q2m');
     await button('Save').click();
-    await said('Saved to General.');
+    await said('Saved to General');
     expect(await textOf('general')).toContain('name: Short stance');
     expect((await store.read('pose', 'stance-k7q2m'))?.origin).toBe('received');
   });
 });
 
-describe('Other sheets', () => {
+describe('Saved, tapped after the first Save', () => {
   it('opens the list with General ticked, and two more ticks put it there too, with one Undo', async () => {
     const [tuesday, sunday] = [await add(bareSheet('tuesday', 'Tuesday')), await add(bareSheet('sunday', 'Sunday'))];
     await open(TREE);
     await button('Save').click();
-    await button('Other sheets').click();
+    await button(SAVED).click();
     await addressIs(`${TREE}/save`);
     expect(await box('General').isChecked()).toBe(true);
     await box('Tuesday').check();
     await box('Sunday').check();
     await list().getByRole('button', { name: 'Save', exact: true }).click();
-    await page.getByText(/^Saved to (Tuesday|Sunday) and 1 more\.$/).waitFor();
+    await page.getByText(/^Saved to (Tuesday|Sunday) and 1 more$/).waitFor();
     await addressIs(TREE);
     expect([await textOf('tuesday'), await textOf('sunday')]).toEqual([expect.stringContaining('vrksasana'), expect.stringContaining('vrksasana')]);
     await button('Undo').click();
-    await said('Undone.');
+    await said('Undone');
     expect([await textOf('tuesday'), await textOf('sunday')]).toEqual([tuesday.text, sunday.text]);
     expect(await button(SAVED).count()).toBe(1);
   });
@@ -128,7 +128,7 @@ describe('a variation', () => {
     await add(fromTree(10));
     await open(VARIATION);
     await button('Save').click();
-    await said('Saved to general.');
+    await said('Saved to general');
     expect(await textOf('general')).toMatch(/pose: vrksasana[^]*pose: stance-k7q2m/);
   });
 
@@ -137,7 +137,7 @@ describe('a variation', () => {
     await add(await daySheet('general', ['pose: savasana', STANCE]));
     await open(VARIATION);
     await button('Save').click();
-    await said('Saved to general.');
+    await said('Saved to general');
     expect(await textOf('general')).toContain('shinL: 40');
     expect((await textOf('general'))?.match(/pose: stance-k7q2m/g)).toHaveLength(1);
   });
@@ -172,18 +172,18 @@ describe('for every hand', () => {
     await open(TREE);
     await button('Save').click();
     await button(SAVED).waitFor();
-    for (const name of ['Undo', 'Other sheets', 'Close message', SAVED, 'Edit']) {
+    for (const name of ['Undo', SAVED, 'Edit', 'Share']) {
       const place = await button(name).evaluate((one) => {
         const { left, right, top, bottom, height } = one.getBoundingClientRect();
         return { height, isInView: [top + 1, bottom - 1].every((y) => one.contains(document.elementFromPoint((left + right) / 2, y))) };
       });
       expect([name, place.isInView, place.height >= 44]).toEqual([name, true, true]);
     }
-    const middles = await page.locator('.asana-commands .message button').evaluateAll((all) => all.map((one) => {
+    const middles = await page.locator('.dock .message > :is(p, button)').evaluateAll((all) => all.map((one) => {
       const { top, height } = one.getBoundingClientRect();
       return Math.round(top + height / 2);
     }));
-    expect(middles).toHaveLength(3);
+    expect(middles).toHaveLength(2);
     expect(Math.max(...middles) - Math.min(...middles)).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
@@ -192,7 +192,7 @@ describe('for every hand', () => {
     await open(TREE);
     await button('Save').focus();
     await page.keyboard.press('Enter');
-    await button(SAVED).waitFor();
+    await button(SAVED).and(page.locator(':focus')).waitFor();
     await page.keyboard.press('Enter');
     await list().waitFor();
     await page.keyboard.press('Escape');

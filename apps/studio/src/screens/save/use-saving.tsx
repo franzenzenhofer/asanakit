@@ -87,9 +87,9 @@ export const useSaving = ({ id, draft, source, series, list, editor }: SavingPag
   const writing = useWriting(offer);
   const openList = (): void => goTo(list);
 
-  const say = (done: Done, more: Message['actions'] = []): Message | undefined => (done.plan.changes.length === 0
+  const say = (done: Done): Message | undefined => (done.plan.changes.length === 0
     ? undefined
-    : { text: savedWords(done.plan), tone: 'done', actions: [{ label: 'Undo', run: () => void undoWith(writing, done)() }, ...more] });
+    : { text: savedWords(done.plan), tone: 'done', actions: [{ label: 'Undo', run: () => void undoWith(writing, done)() }] });
 
   useEffect(() => {
     const deed = takeOver(formatRoute(editor ?? list));
@@ -99,7 +99,7 @@ export const useSaving = ({ id, draft, source, series, list, editor }: SavingPag
 
   const saveNow = async (): Promise<void> => {
     const done = await writing.write(async (into) => ({ now: await storeNow(into, load) }), {
-      say: ({ now }) => now && say(now, [{ label: 'Other sheets', run: openList }]), failed: 'failed',
+      say: ({ now }) => now && say(now), failed: 'failed',
     });
     if (done !== undefined && done.now === undefined) openList();
   };

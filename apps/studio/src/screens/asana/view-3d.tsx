@@ -45,6 +45,8 @@ export interface View3dProps {
   readonly onFault: (fault: Fault3d) => void;
   /** There is a new picture of the figure, from this side or in this size. */
   readonly onDraw?: (viewer: Viewer) => void;
+  /** Which limbs are the right ones, in words below the figure. */
+  readonly sideKey?: boolean;
 }
 
 const paperOf = (place: Element): string => getComputedStyle(place).getPropertyValue('--paper').trim();
@@ -93,7 +95,7 @@ const useViewerIn = ({ create, view, view: { pose, hash, style }, camera, ...tol
  * is read out again with every key, and here the value is from where the figure is seen.
  */
 export const View3d = (props: View3dProps): JSX.Element => {
-  const { view, camera, onTurn } = props;
+  const { view, camera, onTurn, sideKey = false } = props;
   const place = useViewerIn(props);
   const turnByKey = (event: JSX.TargetedKeyboardEvent<HTMLDivElement>): void => {
     const to = nextTurn(event.key, camera);
@@ -115,7 +117,7 @@ export const View3d = (props: View3dProps): JSX.Element => {
         aria-valuetext={`${figureWords({ ...view, camera }, 'beside')} ${turnWords(camera)}`}
         onKeyDown={turnByKey}
       />
-      <SideKey picture={{ letters: undefined }} view={view} />
+      {sideKey && <SideKey picture={{ letters: undefined }} view={view} />}
     </div>
   );
 };

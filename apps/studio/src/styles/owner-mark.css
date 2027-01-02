@@ -37,3 +37,13 @@
   min-height: var(--hit);
   color: var(--ink);
 }
+
+/* On its own page the way to the original is a command of its own, and not a word among words. */
+.owner-mark[data-form='page'] {
+  justify-content: center;
+}
+
+.owner-mark[data-form='page'] > .owner-original {
+  font: var(--strong-label);
+  text-decoration: none;
+}
