@@ -86,6 +86,7 @@ scenario('b', 'a sheet goes to a colleague, who takes a part of it', async (arri
   await third.open();
   await third.goTo('Home');
   await third.picture('11-no-work-yet');
+  await third.press('Settings', 'link');
   await third.press('Import', 'link');
   await third.picture('12-import');
   const [chooser] = await Promise.all([third.page.waitForEvent('filechooser'), third.press('Choose a file')]);

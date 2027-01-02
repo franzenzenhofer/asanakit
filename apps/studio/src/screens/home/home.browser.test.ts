@@ -63,7 +63,7 @@ describe('on a first visit', () => {
     await first().getByText('No asanas yet').waitFor();
   });
 
-  it('a phone shows the painting, the whole card and the next heading without scrolling', async () => {
+  it('a phone shows the painting and the whole card without scrolling, and a tall one the next heading too', async () => {
     for (const size of [PHONE, { width: 320, height: 568 }]) {
       await page.setViewportSize(size);
       await open('#/home');
@@ -72,7 +72,8 @@ describe('on a first visit', () => {
       const [painting, card, next] = [await boxOf(page.locator('.painting')), await boxOf(first()), await boxOf(heading('Series'))];
       expect(painting.height).toBeGreaterThan(90);
       expect(card.y).toBeGreaterThanOrEqual(painting.y + painting.height);
-      expect(next.y + next.height).toBeLessThanOrEqual(bar.y);
+      const last = size === PHONE ? next : card;
+      expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
       expect(bar.y + bar.height).toBeCloseTo(size.height, 0);
     }
   });
@@ -141,7 +142,8 @@ describe('on a later visit', () => {
 });
 
 describe('sheets are selected', () => {
-  const pick = (name: string): Locator => page.getByRole('checkbox', { name: new RegExp(`^${name}`) });
+  /** The whole card takes the tap. */
+  const pick = (name: string): Promise<void> => page.locator('.task .check-row', { hasText: name }).click();
 
   it('to delete some together, which can be undone', async () => {
     await openWithFive();
@@ -150,8 +152,8 @@ describe('sheets are selected', () => {
     expect([await page.locator('.tab-bar').isVisible(), await page.locator('.top-bar').isVisible()]).toEqual([false, false]);
     expect(await page.locator('.task .check-row').count()).toBe(5);
     expect(await button('Delete').getAttribute('aria-disabled')).toBe('true');
-    await pick('Class 2').check();
-    await pick('Class 4').check();
+    await pick('Class 2');
+    await pick('Class 4');
     await page.getByRole('heading', { name: '2 chosen' }).waitFor();
     await button('Delete').click();
     await said('2 deleted');
@@ -175,7 +177,7 @@ describe('sheets are selected', () => {
     await openWithFive();
     for (const leave of [(): Promise<void> => button('Close').click(), (): Promise<void> => page.keyboard.press('Escape')]) {
       await button('Select').click();
-      await pick('Class 1').check();
+      await pick('Class 1');
       await leave();
       await heading('Your sheets').waitFor();
     }

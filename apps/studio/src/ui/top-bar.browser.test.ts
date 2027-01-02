@@ -34,7 +34,7 @@ describe.each([['phone', undefined], ['laptop', LAPTOP]] as const)('on a %s', (d
     const [address, before] = [page.url(), await scrolled()];
     await tap('.settings-link');
     await title('Settings').waitFor();
-    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect.poll(scrolled).toEqual(before);
     expect(page.url()).toBe(address);
   });

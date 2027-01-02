@@ -29,8 +29,11 @@ const isUnseen = (element: Element): boolean =>
 /** What the design lets scroll sideways: the pages of paper, tabs and strips, and a row of pictures to choose from. */
 const mayScroll = (element: Element): boolean => element.matches('.desk, [role="tablist"], [role="radiogroup"], .picture-row');
 
-/** The page behind an open dialog stands still, a ground goes past both edges of the page, and whoever types into a field sees the end of a long text. */
-const mayCut = (element: Element): boolean => element.matches('html, main, input:not([type="number"])');
+/**
+ * The page behind an open dialog stands still, a ground goes past both edges of the page, whoever types into a field sees the end of
+ * a long text, and a card leaves away the figures that have no room in its one line, each of them whole.
+ */
+const mayCut = (element: Element): boolean => element.matches('html, main, input:not([type="number"]), .card-figures');
 
 const isInScroller = (element: Element | null): boolean =>
   element !== null && (mayScroll(element) || isInScroller(element.parentElement));
@@ -155,24 +158,30 @@ const hiddenFocus = async (scope: Element): Promise<Trouble[]> => {
 /** From the top of the page, below the word that a new version is ready, or of the dialog, which does not scroll with the page behind it. */
 const fromTop = (scope: Element, { top }: DOMRect): number => top - (scope.querySelector(':scope .shell') ?? scope).getBoundingClientRect().top;
 
-/** The logo stands at the top left of every screen, also of a dialog, and leads Home. */
+/** From this width on the logo stands at the left: `--bp-laptop`. */
+const LAPTOP_FROM = 900;
+
+const isInTheMiddle = ({ left, right }: DOMRect, { left: from, right: to }: DOMRect): boolean => Math.abs(left + right - from - to) < 4;
+
+/** The logo stands at the top of every screen, also of a dialog, and leads Home: in the middle on a phone, and at the left on a laptop. */
 const withoutLogo = (scope: Element): Trouble[] => {
-  const logo = [...scope.querySelectorAll('.top-bar > .logo')].find((one) => one.textContent.trim() === 'asanakit' && one.getAttribute('href') === '#/home');
+  const logo = [...scope.querySelectorAll('.top-bar > .logo')].find((one) => one.textContent.trim() === 'asanakit' && one.getAttribute('href') === '#/home' && !isUnseen(one));
   if (logo === undefined) return [{ rule: 'no-logo', element: scope, why: 'there is none' }];
   const box = logo.getBoundingClientRect();
   const top = fromTop(scope, box);
-  const isAtCorner = box.left < 60 && top < 120;
-  return isAtCorner && !isUnseen(logo) ? [] : [{ rule: 'no-logo', element: logo, why: `it is at ${Math.round(box.left)}, ${Math.round(top)}` }];
+  const bar = logo.parentElement?.getBoundingClientRect() ?? box;
+  const isInPlace = top < 120 && (innerWidth < LAPTOP_FROM ? isInTheMiddle(box, bar) : box.left < 60);
+  return isInPlace ? [] : [{ rule: 'no-logo', element: logo, why: `it is at ${Math.round(box.left)}, ${Math.round(top)}` }];
 };
 
 /** The icon for the settings stands at the top right of every screen. */
 const withoutSettings = (scope: Element): Trouble[] => {
   const icon = scope.querySelector('.top-bar > .settings-link[href="#/settings"]');
-  if (icon === null) return [{ rule: 'no-settings', element: scope, why: 'there is none' }];
+  if (icon === null || isUnseen(icon)) return [{ rule: 'no-settings', element: scope, why: 'there is none' }];
   const box = icon.getBoundingClientRect();
   const top = fromTop(scope, box);
   const isAtCorner = box.right > document.documentElement.clientWidth - 60 && top < 120;
-  return isAtCorner && !isUnseen(icon) ? [] : [{ rule: 'no-settings', element: icon, why: `it ends at ${Math.round(box.right)}, ${Math.round(top)}` }];
+  return isAtCorner ? [] : [{ rule: 'no-settings', element: icon, why: `it ends at ${Math.round(box.right)}, ${Math.round(top)}` }];
 };
 
 /** Only the uppermost dialog can be used while it is open. */

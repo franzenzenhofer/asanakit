@@ -176,8 +176,8 @@ export const WORK = {
   ],
   'sheet-insert': [
     { name: 'the sheets', reach: async () => { await openInsert(); await drawn('.object-cover'); } },
-    { name: 'the parts of one', reach: async () => { await openParts('Hatha Beginner Flow'); await drawn('.part .object-cover'); } },
-    { name: 'some of them ticked', reach: async () => { await openParts('Hatha Beginner Flow'); await dialog().locator('.part .object-rows .check-row').first().click(); await dialog().getByText('1 section with 1 asana chosen.').waitFor(); } },
+    { name: 'the parts of one', reach: async () => { await openParts('Hatha Beginner Flow'); await drawn('.parts > section .object-cover'); } },
+    { name: 'some of them ticked', reach: async () => { await openParts('Hatha Beginner Flow'); await dialog().locator('.parts > section .object-rows .check-row').first().click(); await dialog().getByText('1 section with 1 asana chosen.').waitFor(); } },
     { name: 'a sheet without a step', reach: async () => { await openParts('Monday'); await dialog().getByText('No asanas yet.').waitFor(); } },
   ],
   'sheet-asana': [

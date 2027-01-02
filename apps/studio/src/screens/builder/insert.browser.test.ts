@@ -191,7 +191,7 @@ describe('taking some of a sheet', () => {
     await dialog().getByRole('heading', { name: 'Insert from a sheet' }).waitFor();
     await dialog().getByRole('searchbox').fill('hatha');
     await dialog().getByRole('button', { name: 'Hatha Beginner Flow', exact: true }).click();
-    const part = dialog().locator('.part').first();
+    const part = dialog().locator('.parts > section').first();
     const name = await part.getAttribute('aria-label');
     await part.locator('.part-head .check-row').click();
     await insert();

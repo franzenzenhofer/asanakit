@@ -29,8 +29,9 @@ it('the bar of the print preview covers a choice that has the focus', async () =
 });
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
-const DESK = 'rgb(242, 242, 242)';
-const SOFT = 'rgb(85, 85, 85)';
+const DESK = 'rgb(239, 237, 234)';
+/** The tokens `--off` and `--well`. */
+const SOFT = 'rgb(107, 103, 100)';
 
 const lookOf = (name: string): Promise<{ readonly edge: string; readonly fill: string; readonly ink: string }> => button(name).evaluate((one) => {
   const { borderTopWidth, borderTopColor, backgroundColor: fill, color: ink } = getComputedStyle(one);

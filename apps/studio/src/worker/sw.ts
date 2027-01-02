@@ -50,7 +50,7 @@ const checkPage = async (page: Response): Promise<void> => {
 /** What a site says a file is, by its ending. A build with another kind of file needs a line here, or no version of it is ever kept. */
 const TYPES: Readonly<Record<string, RegExp>> = {
   html: /^text\/html\b/, js: /^(text|application)\/javascript\b/, css: /^text\/css\b/, json: /^application\/json\b/,
-  woff2: /^font\/woff2\b/, ttf: /^font\/ttf\b/, svg: /^image\/svg\+xml\b/, png: /^image\/png\b/, webmanifest: /^application\/manifest\+json\b/,
+  woff2: /^font\/woff2\b/, ttf: /^font\/ttf\b/, svg: /^image\/svg\+xml\b/, png: /^image\/png\b/, webp: /^image\/webp\b/, webmanifest: /^application\/manifest\+json\b/,
 };
 
 /**

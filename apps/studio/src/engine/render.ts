@@ -115,7 +115,7 @@ const roomFor = (seen: Seen, { beside = [], inTurnWith, room }: Company): Conten
 /** How high it is in the picture, in body heights from the lowest point to the highest. */
 export const riseOnPage = (view: StyledView): number => heightOf(contentIn(seenAs({ ...view, ground: 'page' })));
 
-const standBeside = (seen: Seen, size: Size, { ground, ...company }: Company & Pick<FigureView, 'ground'>): Stand => {
+const standBeside = (seen: Seen, size: Size, { ground, ...company }: Company & { readonly ground: FigureView['ground'] }): Stand => {
   const room = roomFor(seen, company);
   const isAlone = company.room === undefined && company.inTurnWith === undefined;
   return ground === 'page' ? standOnLine(size, room, isAlone ? contentIn(seen) : room) : standIn(size, room);

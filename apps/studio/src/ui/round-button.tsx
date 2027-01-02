@@ -10,7 +10,7 @@ interface RoundButtonProps {
   /** Disabled, but still holding the focus. The screen says what is missing. */
   readonly atLimit?: boolean;
   /** What a screen reader says after the word. */
-  readonly more?: string;
+  readonly more?: string | undefined;
 }
 
 const Words = ({ word, more }: Pick<RoundButtonProps, 'word' | 'more'>): JSX.Element => <span>{word}{more !== undefined && <span class="visually-hidden">{more}</span>}</span>;
