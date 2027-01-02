@@ -51,8 +51,8 @@ muscles:
   engaged: [ rectusAbdominis, biceps ]
   stretched: [ erectorSpinae, gluteus, trapezius, adductors ]
 camera:
-  azimuth: -140
-  elevation: 20
+  azimuth: 180
+  elevation: 8
 review:
   status: reviewed
   date: 2026-12-26
