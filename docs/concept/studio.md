@@ -257,7 +257,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 2. **Undo and redo** in every editor, one step per gesture.
 3. **Earlier versions:** the last 20 per object, with restore. A version is what was there before an editor was opened, what was there at "Done" or when it was shared, and one state for every ten minutes of work without a pause. The half-second states in between are none.
 4. **Deleting** moves to "Recently deleted" for 30 days, with all earlier versions. Restoring gives back everything. When the same object came back another way meanwhile, the app asks, and the two change places. Only when the device has no room to keep it, the app offers to delete it for good.
-5. **Backup file:** one tap in My work gives `asanakit-backup-2026-12-25.asanakit.yaml` with all objects and their earlier hashes. My work always shows the age of the last backup. After 10 changed objects or 30 days it becomes a visible reminder. What is in Recently deleted is not in the file. Importing the file brings everything in it back. Drafts are in it too, in the key `x-drafts` of its header.
+5. **Backup file:** one tap in My work gives `asanakit-backup-2026-12-25.asanakit.yaml` with all objects and their earlier hashes. My work always shows the age of the last backup. After 10 changed objects or 30 days it becomes a visible reminder. What is in Recently deleted is not in the file. Importing the file brings everything in it back. Drafts are in it too, in the key `x-drafts` of its header, and Import takes those of which this device has none.
 6. **Persistent storage** is requested after the first own object, and once in each later visit that adds one, until the browser grants it.
 
 ### The iPhone rule

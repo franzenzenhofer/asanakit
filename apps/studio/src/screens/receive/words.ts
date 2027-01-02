@@ -141,9 +141,6 @@ export const settingsPlanWords = (plan: SettingsPlan): string => {
   return `${plan.way === 'take' ? 'Your settings come with it' : 'This device keeps its own settings. The backup has others'}: ${settingsWords(plan.settings)}.`;
 };
 
-/** In place of the plan, when all sheets and asanas are here already. */
-export const ONLY_SETTINGS = 'Only the settings are new here.';
-
 /** After the sentence about the sheets and asanas, which are stored whatever becomes of the settings. */
 export const settingsResultWords = (taken: Answer<boolean> | undefined): readonly string[] => {
   if (taken === undefined) return [];

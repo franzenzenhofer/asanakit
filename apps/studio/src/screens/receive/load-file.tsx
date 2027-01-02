@@ -1,5 +1,6 @@
 import type { SeveralDocuments, FileDocument } from '../../engine/received-file.js';
 import type { ReceiveFault } from '../../engine/received.js';
+import { planDrafts, type DraftsPlan } from '../../remix/drafts-import.js';
 import { decide, type Item } from '../../remix/import.js';
 import { planSettings, type SettingsPlan } from '../../remix/settings-import.js';
 import type { ObjectList } from '../../store/objects.js';
@@ -20,6 +21,8 @@ export interface Contents {
   readonly unopened: readonly Unopened[];
   /** Only of a backup with settings that are not those of this device. */
   readonly settings: SettingsPlan | undefined;
+  /** Empty for any file but a backup. */
+  readonly drafts: DraftsPlan;
 }
 
 type Read = Pick<Item, 'kind' | 'id' | 'name' | 'incoming'> | Unopened;
@@ -48,8 +51,9 @@ const ownByKey = ({ objects, unreadable }: ObjectList): ReadonlyMap<string, Stor
 
 const RANKS = { ask: 0, add: 1, 'add-beside': 1, replace: 1, skip: 2 } as const;
 
-const decideAll = async (all: readonly Read[], settings: unknown): Promise<Contents> => {
-  const own = ownByKey(await (await objectStore()).list());
+const decideAll = async (all: readonly Read[], { settings, drafts = [] }: SeveralDocuments): Promise<Contents> => {
+  const work = await (await objectStore()).work();
+  const own = ownByKey(work);
   const { libraryHash } = await loadReceiving();
   const items = await Promise.all(all.flatMap((one) => ('fault' in one ? [] : [one])).map(async (one): Promise<Item> =>
     ({ ...one, decision: decide(one.incoming, { own: own.get(keyOf(one)), library: await libraryHash(one) }) })));
@@ -57,6 +61,7 @@ const decideAll = async (all: readonly Read[], settings: unknown): Promise<Conte
     items: items.toSorted((a, b) => RANKS[a.decision.way] - RANKS[b.decision.way]),
     unopened: all.flatMap((one) => ('fault' in one ? [one] : [])),
     settings: planSettings(settings, await settingsRecord()),
+    drafts: planDrafts(drafts, work.drafts),
   };
 };
 
@@ -66,6 +71,6 @@ export const contentsLoader = (file: SeveralDocuments): (() => Promise<Contents>
   return async () => {
     refuseInsecurePage();
     if (last === undefined || last.some(canRetry)) last = await readAll(file);
-    return decideAll(last, file.settings);
+    return decideAll(last, file);
   };
 };

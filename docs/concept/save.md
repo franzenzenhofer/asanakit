@@ -106,4 +106,5 @@ Made while the storage and the rules were built. Where the text above is silent 
 11. **General of somebody else** gets an id of its own when it is received. General from a backup is the teacher's own. The store refuses to delete General.
 12. **A second copy of a series** is "Your copy of <series> 2". A copy of something that is called "Your copy of ..." does not say it twice.
 13. **Last opened** is a small store of its own, `recent`, on this device only and in no backup.
-14. **A backup that brings a draft** where this device has another one for the same asana leaves the one of this device. `planDrafts` names those that stayed out.
+14. **A backup that brings a draft** where this device has another one for the same asana leaves the one of this device, and Import names it. Drafts are stored in
+    one step with the sheets and asanas. When Import keeps two versions of an asana, the draft belongs to the one that has the id, and a Save of it leaves the version before under Earlier versions.
