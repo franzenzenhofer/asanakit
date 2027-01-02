@@ -26,11 +26,13 @@ interface Shelf {
   readonly works: Works;
   readonly opensOn: WorkTab;
   readonly unreadable: readonly UnreadableObject[];
-  readonly backup: BackupState;
+  /** Missing when there is nothing that a backup could hold. Somebody with a draft alone has something to lose too. */
+  readonly backup: BackupState | undefined;
 }
 
 const readShelf = async (store: ObjectStore): Promise<Shelf> => {
-  const { objects, unreadable } = await store.list();
+  const { objects, unreadable, drafts } = await store.work();
+  const isNothing = [objects, unreadable, drafts.drafts, drafts.unreadable].every(({ length }) => length === 0);
   const sorted = objects.toSorted(lastChangedFirst);
   const works = sorted.map((object) => listWork(object));
   const of = (kind: DocumentKind): Works['sheets'] => works.filter(({ object }) => object.kind === kind);
@@ -38,7 +40,7 @@ const readShelf = async (store: ObjectStore): Promise<Shelf> => {
     works: { sheets: of('sheet'), asanas: of('pose'), collections: of('collection') },
     opensOn: openingTab(sorted),
     unreadable,
-    backup: backupState(objects, await lastBackup(), new Date()),
+    backup: isNothing ? undefined : backupState(objects, await lastBackup(), new Date()),
   };
 };
 
@@ -101,7 +103,7 @@ export const MyWork = ({ tab }: { readonly tab: WorkTab | undefined }): JSX.Elem
         <Button kind="primary" onClick={make}>New sheet</Button>
         <Button onClick={() => goTo({ page: 'import' })}>Import</Button>
         {!isEmpty && <SearchField label="Search my work" value={query.value} onInput={(text) => { query.value = text; }} />}
-        {shelf !== undefined && !isEmpty && <BackupLine state={shelf.backup} />}
+        {shelf?.backup !== undefined && <BackupLine state={shelf.backup} />}
         <MessagePlace message={changes.message} onDismiss={changes.dismiss} />
         {answer && 'fault' in answer && <MessagePlace message={{ text: faultWords(answer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />}
         {shelf !== undefined && (isEmpty ? <StartingPoints onNewSheet={make} /> : <Lists shelf={shelf} changes={changes} chosen={tab} />)}
