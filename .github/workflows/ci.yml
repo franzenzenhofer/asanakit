@@ -32,8 +32,12 @@ jobs:
         continue-on-error: true
 
   tests:
-    name: Tests with coverage floors
+    name: Tests ${{ matrix.part }} of 3
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +48,33 @@ jobs:
           node-version: 22.13.0
           cache: npm
       - run: npm ci --engine-strict
-      - run: npm run coverage
+      - run: npm run coverage -- --shard=${{ matrix.part }}/3 --reporter=default --reporter=blob --outputFile.blob=parts/${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tests-${{ matrix.part }}
+          path: parts
+          if-no-files-found: error
+          overwrite: true
+
+  # No part knows what the others have covered, so the floors are held here. Without one of the parts this job does not run, or is red.
+  floors:
+    name: Coverage floors
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tests-*
+          path: parts
+          merge-multiple: true
+      - run: ls parts/1.json parts/2.json parts/3.json
+      - run: npm run coverage -- --merge-reports=parts
 
   # Every check of the pictures on every asana and every sheet, shared out by their ids. The tests above look at a sample.
   sweep:

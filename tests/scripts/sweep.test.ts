@@ -176,6 +176,14 @@ describe('the sweep on GitHub', () => {
     expect(sweep?.steps.map(({ run }) => run)).toContain('npm run sweep -- --share ${{ matrix.part }}/8 --proof proof-${{ matrix.part }}');
   });
 
+  test('shares the tests out into as many parts as come together for the floors', async () => {
+    const { tests, floors } = await jobs();
+    expect(tests?.strategy?.matrix.part).toEqual([1, 2, 3]);
+    expect(tests?.steps.map(({ run }) => run).join('\n')).toContain('--shard=${{ matrix.part }}/3 ');
+    expect([floors?.needs, floors?.if, floors?.['continue-on-error']]).toEqual(['tests', undefined, undefined]);
+    expect(floors?.steps.map(({ run }) => run).slice(-2)).toEqual(['ls parts/1.json parts/2.json parts/3.json', 'npm run coverage -- --merge-reports=parts']);
+  });
+
   test('ends with a job that always runs, asks for the whole library and can fail', async () => {
     const { swept } = await jobs();
     expect([swept?.needs, swept?.if, swept?.['continue-on-error']]).toEqual(['sweep', 'always()', undefined]);

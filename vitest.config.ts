@@ -5,6 +5,9 @@ import { defineConfig } from 'vitest/config';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+/** One of several machines that share the tests out. It covers a part, so the floors are held where the parts come together. */
+const isPart = process.argv.some((word) => word.startsWith('--shard'));
+
 export default defineConfig({
   // Tests run on the source of the packages, never on a build that may be old.
   ssr: { resolve: { conditions: ['asanakit-source', ...defaultServerConditions] } },
@@ -42,7 +45,7 @@ export default defineConfig({
       exclude: ['apps/studio/src/worker/sw.ts', 'apps/studio/src/go-back.ts', 'apps/studio/src/store/{autosave,backup,choose-style,chosen,db,draft-session,drafts,first-object,news,objects,opened,persist,recent,session,settings,sheet-asana,trash,versions}.ts', 'apps/studio/src/engine/{ask-newest,body-worker,live-body,live-paper,paper-worker,pdf}.ts', 'apps/studio/src/ui/reorder-page.ts', 'apps/studio/src/screens/builder/{open-sheet,open-step-asana,workbench}.ts', 'apps/studio/src/screens/editor/{open-work,panels,pull}.ts', 'apps/studio/src/screens/asana/spread.ts', 'apps/studio/src/screens/collection/{collection-cover,open-collection}.ts', 'apps/studio/src/screens/work/{arrived,leaving,way}.ts', 'apps/studio/src/screens/sheet/load-sheet.ts', 'apps/studio/src/share/{export,picture,save-file}.ts', 'packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/pdf/src/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
-      thresholds: {
+      thresholds: isPart ? {} : {
         'packages/engine/src/**': { lines: 98, functions: 95, branches: 93, statements: 98 },
         // What is left are defaults that only the types ask for.
         'packages/pdf/src/**': { lines: 100, functions: 100, branches: 97, statements: 100 },

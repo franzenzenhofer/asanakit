@@ -97,6 +97,8 @@ Two tickets of other epics change their place by this review:
 - `npm run deploy` trusts the green run of a commit (`scripts/green-run.ts`), so a run may be green only when the sweep covered every asana
   for exactly that state. Each part writes down the keys of its green results. A last job, which always runs, works out every key again
   and is red if one is missing: a part that was cancelled, skipped or lost cannot be green.
+- The tests with coverage are shared out to three machines, because one of them can be half as fast as another. No part knows what the others
+  have covered, so a fourth job puts the three together and holds the floors.
 - A run of `main` takes nothing from the store of a pull request unless the whole key is the same.
 - Proof: ten runs in a row are green without a repeat. The longest job is under 15 minutes. A part of the sweep names the asana of a
   planted fault. With one part left out the run is red.
