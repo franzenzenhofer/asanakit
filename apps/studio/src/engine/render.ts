@@ -23,7 +23,7 @@ export interface FigureView {
   readonly style?: StyleId;
   /** The side to practise. The pose is mirrored when it shows the other one; `hash` stays that of `pose`. */
   readonly side?: BodySide;
-  /** `page`: the page draws one ground for a whole row, so the figure has none of its own. */
+  /** `page`: the page draws the ground, so the figure has none of its own. One that is seen from above keeps its mat, see `looksAlongFloor`. */
   readonly ground?: 'page';
 }
 
@@ -75,8 +75,12 @@ interface Seen {
 /** What a pose lies or stands on is a line, seen from eye level: the floor itself, or a mat on it. */
 const FLOORS: ReadonlySet<string> = new Set(['ground', 'mat']);
 
-/** The page draws the floor. */
-const onPage = (pose: PoseSpec): PoseSpec => ({ ...pose, props: pose.props.filter(({ type }) => !FLOORS.has(type)) });
+/** Only then the floor is a line. From above it is an area, and a body on it would seem to stand on a line below it. */
+export const looksAlongFloor = ({ pose, camera = pose.camera }: Pick<FigureView, 'pose' | 'camera'>): boolean => resolveCamera(camera).elevation <= 0;
+
+/** The page draws the floor where it is a line. */
+const onPage = (pose: PoseSpec): PoseSpec =>
+  (looksAlongFloor({ pose }) ? { ...pose, props: pose.props.filter(({ type }) => !FLOORS.has(type)) } : pose);
 
 const seenAs = (view: StyledView): Seen => {
   const { style, ground } = view;
@@ -110,7 +114,9 @@ export const riseOnPage = (view: StyledView): number => heightOf(contentIn(seenA
 export const pictureOf = (view: StyledView, size: Size, company: Company): { readonly pose: PoseSpec; readonly options: RenderOptions & { readonly stand: Stand } } => {
   const seen = seenAs(view);
   const { pose, options: { style } } = seen;
-  const stand = (view.ground === 'page' ? standOnLine : standIn)(size, roomFor(seen, company));
+  const room = roomFor(seen, company);
+  const isAlone = company.room === undefined && company.inTurnWith === undefined;
+  const stand = view.ground === 'page' ? standOnLine(size, room, isAlone ? contentIn(seen) : room) : standIn(size, room);
   return { pose, options: { ...seen.options, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) } };
 };
 

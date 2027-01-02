@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { libraryPose } from '../../engine/library.js';
 import { INITIAL_SETTINGS, PAPER_CHOICES, SIDE_CHOICES, STYLE_CHOICES, wholeSettings, type Settings as Chosen } from '../../engine/settings.js';
-import { goBack, pageOf } from '../../router.js';
+import { pageOf } from '../../router.js';
 import { chosen, retrySettings } from '../../store/chosen.js';
 import type { StoreFault } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
@@ -10,9 +10,10 @@ import { keepSettings } from '../../store/settings.js';
 import type { Choice } from '../../ui/choice.js';
 import { Figure } from '../../ui/figure.js';
 import { MessagePlace } from '../../ui/message.js';
+import { PageHead } from '../../ui/page-head.js';
 import { RadioList } from '../../ui/radio-list.js';
+import { Section } from '../../ui/section.js';
 import { Segmented } from '../../ui/segmented.js';
-import { Toolbar } from '../../ui/toolbar.js';
 import { faultWords } from '../words.js';
 import { stillToChooseWords } from './words.js';
 
@@ -51,11 +52,10 @@ interface ChoicesProps {
 const Choices = ({ picked: { style: chosenStyle, paper: chosenPaper, startSide: chosenSide }, onChoose }: ChoicesProps): JSX.Element => (
   <div class="settings">
     <RadioList label="Figure style" about="For this device and new sheets." choices={styleRows} chosen={chosenStyle} onChoose={(style) => onChoose({ style })} />
-    <section class="new-sheets">
-      <h2>New sheets</h2>
+    <Section title="New sheets">
       <Pair label="Paper size" choices={PAPER_CHOICES} chosen={chosenPaper} onChoose={(paper) => onChoose({ paper })} />
       <Pair label="Start side" choices={SIDE_CHOICES} chosen={chosenSide} onChoose={(startSide) => onChoose({ startSide })} />
-    </section>
+    </Section>
   </div>
 );
 
@@ -105,7 +105,7 @@ export const Settings = (): JSX.Element => {
   const message = failed && { text: faultWords(failed.fault), tone: 'error' as const, actions: [{ label: 'Retry', run: (): void => choose(failed.wanted) }] };
   return (
     <>
-      <Toolbar onBack={() => goBack({ page: 'home' })} lead={<h1 tabIndex={-1}>{pageOf({ page: 'settings' }).title}</h1>} />
+      <PageHead title={pageOf({ page: 'settings' }).title} parent={{ page: 'home' }} titlePlace="beside" />
       <MessagePlace message={message} />
       {fault !== undefined && <MessagePlace message={{ text: faultWords(fault), tone: 'error', actions: [{ label: 'Retry', run: retrySettings }] }} />}
       <div role="status">{picked && wholeSettings(picked) === undefined && <p>{stillToChooseWords(picked)}</p>}</div>

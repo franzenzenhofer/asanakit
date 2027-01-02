@@ -75,7 +75,7 @@ export const CollectionHead = ({ title, open, id }: CollectionHeadProps): JSX.El
   };
   const lead = <Lead title={title} open={open} naming={naming} about={about} />;
   return (
-    <header class="sheet-head">
+    <header class="page-head">
       <Toolbar onBack={back} {...(isWide ? { lead } : {})}>
         {open && <UndoRedo session={open.work.session} state={open.state} />}
         {open && <Button onClick={done}>Done</Button>}

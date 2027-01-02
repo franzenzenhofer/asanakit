@@ -4,6 +4,7 @@ import type { PaperPages } from '../../engine/paper-pages.js';
 import type { Source } from '../../engine/work.js';
 import { documentFile, pagePng, sheetPdf, type Exported } from '../../share/export.js';
 import { Button } from '../../ui/button.js';
+import { CommandBar } from '../../ui/command-bar.js';
 import { Dialog } from '../../ui/dialog.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { FileList } from '../export/file-list.js';
@@ -54,7 +55,7 @@ export const PrintBar = ({ laid, print, saving, ...files }: PrintBarProps): JSX.
   const { isBusy, message, save } = useExport(isUndecided ? [] : [pdf, ...pages]);
   const close = (): void => setOpen(undefined);
   return (
-    <div class="print-bar" aria-busy={isBusy}>
+    <CommandBar isBusy={isBusy}>
       <MessagePlace message={saving} />
       <MessagePlace message={message} />
       <Button kind="primary" onClick={print} disabled={isUndecided}>Print</Button>
@@ -63,6 +64,6 @@ export const PrintBar = ({ laid, print, saving, ...files }: PrintBarProps): JSX.
       <Button onClick={() => setOpen('files')}>Files</Button>
       {open === 'png' && <Dialog title="PNG" onClose={close}><p>One picture for each page.</p><FileList offers={pages} /></Dialog>}
       {open === 'files' && <Dialog title="Files" onClose={close}><FileList offers={[sheetOffer(files)]} /></Dialog>}
-    </div>
+    </CommandBar>
   );
 };

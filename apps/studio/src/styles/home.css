@@ -14,18 +14,12 @@
   position: absolute;
 }
 
-.home h2 {
-  margin: var(--flat);
-  font: var(--title);
-}
-
-/* A ground is placed against its list and not its item, so the items of one line of the list stand on one ground. */
+/* What stands in one line has one ground, and each figure has its piece of it. */
 .continue,
 .series-list {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin: var(--s4) 0 0;
+  margin: var(--flat);
   padding: var(--flat);
   list-style: none;
 }
@@ -38,10 +32,15 @@
   gap: var(--s16) var(--s8);
 }
 
-:is(.continue, .series-list) .ground {
+.home .ground {
   position: absolute;
-  left: 0;
+  margin: var(--flat);
   pointer-events: none;
+}
+
+.continue .ground {
+  bottom: 0;
+  left: var(--bleed);
 }
 
 /* At the end of it lies the ground, also below a name that is taller than the figure. */
@@ -51,40 +50,21 @@
   justify-content: end;
 }
 
-.continue-row {
-  position: relative;
-  display: flex;
+.continue .card {
   flex: 1;
-  align-items: end;
-  gap: var(--s4);
-  transition: background-color var(--state-time) var(--ease);
 }
 
 /* The place of a figure goes on below its floor, and there the ground lies. */
-.continue-figure {
+.continue .card-figure {
   flex: none;
   width: var(--sample);
   height: var(--sample);
   margin-bottom: calc(var(--s2) * -1);
 }
 
-.continue-words {
-  display: grid;
-  gap: var(--s1);
+.continue .card-words {
   align-self: center;
-  min-width: 0;
   padding-block: var(--s2) var(--s4);
-}
-
-.home-name {
-  font: var(--name);
-}
-
-/* The figure and the words lead to the same page as the name. */
-.home-name::after {
-  content: '';
-  position: absolute;
-  inset: 0;
 }
 
 .home-start,
@@ -95,30 +75,37 @@
   gap: var(--s2) var(--s6);
 }
 
-.home h2 + .home-start {
-  margin-top: var(--s4);
-}
-
-.series-list .ground {
-  margin-top: calc(var(--sample) - var(--s4));
-}
-
-.series {
-  position: relative;
-  display: grid;
-  justify-items: start;
+.series-list .card {
   gap: var(--s1);
-  transition: background-color var(--state-time) var(--ease);
 }
 
-.series-figures {
+.series-list .card-figure {
   display: flex;
-  justify-content: space-around;
-  justify-self: stretch;
 }
 
-:is(.continue-row, .series):has(.home-name:active) {
-  background: var(--wash);
+.series-figure {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+
+.series-figure > .ground {
+  bottom: var(--s2);
+  left: 0;
+  width: 100%;
+}
+
+/* As far as the edge of the window, which cuts off the rest. */
+.series-figure:first-child > .ground {
+  right: 0;
+  left: auto;
+  width: var(--half);
+}
+
+.series-figure:last-child > .ground {
+  width: var(--half);
 }
 
 @media (min-width: var(--bp-laptop)) {
@@ -130,9 +117,30 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  /* One ground for a line, and not the same one twice. */
-  .continue > :nth-child(2n) .ground,
-  .series-list > :not(:nth-child(3n + 1)) .ground {
-    display: none;
+  /* From the middle between two rows to the edge of the window. One that is alone in its line has all of it. */
+  .continue > :nth-child(odd) .ground {
+    right: calc(var(--s3) * -1);
+    left: auto;
+    width: var(--half);
+  }
+
+  .continue > :nth-child(odd):last-child .ground {
+    right: calc(var(--s3) * -1 - var(--half));
+    width: 100vw;
+  }
+
+  .continue > :nth-child(even) .ground {
+    left: calc(var(--s3) * -1);
+    width: var(--half);
+  }
+
+  /* Within a line as far as the middle between two series. */
+  .series-list > :not(:nth-child(3n + 1)) .series-figure:first-child > .ground,
+  .series-list > :not(:nth-child(3n), :last-child) .series-figure:last-child > .ground {
+    width: calc(100% + var(--s4));
+  }
+
+  .series-list > :last-child .series-figure:last-child > .ground {
+    width: 100vw;
   }
 }

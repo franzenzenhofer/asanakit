@@ -1,12 +1,13 @@
 /* The sheet view: large figures on the ground of the page, one below the other on a phone, two in a line on a laptop. */
+
+/* The head of the builder, which is not made of the building block yet. */
 .sheet-head {
   display: grid;
   gap: var(--s1);
   justify-items: start;
 }
 
-.sheet-head > .message-place,
-.sheet-commands > .message-place,
+:is(.sheet-head, .sheet-commands) > .message-place,
 .sheet-head > .toolbar {
   width: 100%;
 }
@@ -45,7 +46,7 @@
 }
 
 /* Without a message it is out of the row, which would give it a gap of its own. */
-:is(.sheet-commands, .sheet-head .toolbar-commands) > .message-place:not(:has(.message)) {
+:is(.sheet-commands, :is(.page-head, .sheet-head) .toolbar-commands) > .message-place:not(:has(.message)) {
   position: absolute;
 }
 
@@ -55,35 +56,12 @@
   gap: 0 var(--s6);
 }
 
-.sheet-section {
+.reading-list > .section {
   margin-top: var(--s16);
 }
 
-.section-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 var(--s4);
-  margin-bottom: var(--s6);
-}
-
-.section-line > :is(h2, p) {
-  margin: var(--flat);
-}
-
-.section-line > h2 {
-  font: var(--section);
-}
-
-.section-line > p {
-  color: var(--soft);
-  font: var(--label);
-}
-
-/* A ground is placed against the list, so the steps of one line stand on one. */
+/* The steps of one line stand on one ground, and each of them has its piece of it. */
 .steps {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s16) var(--s8);
@@ -97,98 +75,74 @@
 }
 
 /* As far above the end of the place as the engine puts the floor. */
-.step > .ground {
+.steps .ground {
   position: absolute;
-  left: 0;
-  margin-top: calc(var(--step) - var(--s6) - var(--s1));
+  bottom: calc(var(--s4) + var(--s1));
+  left: var(--bleed);
+  margin: var(--flat);
   pointer-events: none;
 }
 
 /* A body that lies needs less room above its ground than one that stands. */
-.step[data-rise='1'] > .step-place > .step-figure {
+.step[data-rise='1'] .card-figure {
   height: calc(var(--step) * 0.4);
 }
 
-.step[data-rise='1'] > .ground {
-  margin-top: calc(var(--step) * 0.4 - var(--s6) - var(--s1));
-}
-
-.step[data-rise='2'] > .step-place > .step-figure {
+.step[data-rise='2'] .card-figure {
   height: calc(var(--step) * 0.6);
 }
 
-.step[data-rise='2'] > .ground {
-  margin-top: calc(var(--step) * 0.6 - var(--s6) - var(--s1));
-}
-
-.step[data-rise='3'] > .step-place > .step-figure {
+.step[data-rise='3'] .card-figure {
   height: calc(var(--step) * 0.8);
 }
 
-.step[data-rise='3'] > .ground {
-  margin-top: calc(var(--step) * 0.8 - var(--s6) - var(--s1));
-}
-
-/* The words for a screen reader lie in the step they are about, so that they scroll with it. */
-.step-place {
+/* What stands above the figure is empty, and it is cut off. The ground goes on at both sides. */
+.steps .card-figure {
   position: relative;
-}
-
-/* What stands above the figure is empty, and it is cut off. */
-.step-figure {
   display: flex;
   align-items: end;
   height: var(--step);
-  overflow: clip;
+  overflow-y: clip;
 }
 
-.step-figure > .figure {
+.steps .figure {
   flex: 1;
   min-width: 0;
 }
 
-.step-words {
-  display: grid;
-  justify-items: start;
-  gap: var(--s1);
-  transition: background-color var(--state-time) var(--ease);
+/* A tap is seen at the words, not behind the figure. */
+.steps .card:has(.card-name:active) {
+  background: var(--card);
 }
 
-.step-words > p {
-  margin: var(--flat);
-}
-
-.step-words > .step-name {
-  font: var(--name);
-}
-
-/* The figure and the words lead to the same page as the name. */
-.step-name > a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.step-place:has(a:active) > .step-words {
+.steps .card:has(.card-name:active) > .card-words {
   background: var(--wash);
 }
 
-.step-words > .step-sanskrit {
+.steps .card-words > p {
+  margin: var(--flat);
+}
+
+.steps .card-words > .step-name {
+  font: var(--name);
+}
+
+.steps .card-words > .step-sanskrit {
   font: var(--sanskrit);
 }
 
-.step-words > :is(.step-practice, .step-note) {
+.steps .card-words > :is(.step-practice, .step-note) {
   color: var(--soft);
   font: var(--label);
 }
 
 /* What the teacher says. */
-.step-words > .step-cue {
+.steps .card-words > .step-cue {
   margin-top: var(--s2);
   font: var(--cue);
 }
 
-.step-words > .no-figure {
+.steps .card-words > .no-figure {
   color: var(--error);
   font: var(--label);
 }
@@ -269,12 +223,24 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* One ground for a line, and not the same one twice. */
-  .step:nth-child(2n) > .ground {
-    display: none;
+  /* From the middle between two steps to the edge of the window. One that is alone in its line has all of it. */
+  .step:nth-child(odd) .ground {
+    right: calc(var(--s4) * -1);
+    left: auto;
+    width: var(--half);
   }
 
-  .step-words,
+  .step:nth-child(odd):last-child .ground {
+    right: calc(var(--s4) * -1 - var(--half));
+    width: 100vw;
+  }
+
+  .step:nth-child(even) .ground {
+    left: calc(var(--s4) * -1);
+    width: var(--half);
+  }
+
+  .steps .card-words,
   .sheet-description {
     max-width: var(--reading);
   }

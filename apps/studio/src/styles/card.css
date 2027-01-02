@@ -1,0 +1,50 @@
+/* A card holds together what belongs together: a figure and its words. Its look is in the tokens alone. */
+.card {
+  border: var(--card-edge);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.card:where(a, button):active,
+.card:has(.card-name:active) {
+  background: var(--wash);
+}
+
+.card-above,
+.card-beside {
+  position: relative;
+}
+
+.card-above {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card-beside {
+  display: flex;
+  align-items: end;
+  gap: var(--s4);
+}
+
+.card-words {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.card-above > .card-words {
+  justify-items: start;
+}
+
+.card-name {
+  font: var(--name);
+}
+
+/* The figure and the words lead to the same page as the name. */
+.card-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}

@@ -1,0 +1,66 @@
+/* The parts of a page: how it begins, its sections, and the commands at its lower edge. */
+.page-head {
+  display: grid;
+  gap: var(--s1);
+  justify-items: start;
+}
+
+/* With nothing below the title, the title stands right below the arrow. */
+.page-head:has(> :is(h1, .toolbar):last-child) {
+  gap: var(--flat);
+}
+
+.page-head > :is(.message-place, .toolbar) {
+  width: 100%;
+}
+
+.section-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  margin-bottom: var(--s6);
+}
+
+.section-line > :is(h2, p) {
+  margin: var(--flat);
+}
+
+.section-line > h2 {
+  font: var(--section);
+}
+
+.section-line > p {
+  color: var(--soft);
+  font: var(--label);
+}
+
+.section-large > .section-line {
+  margin-bottom: var(--s4);
+}
+
+.section-large > .section-line > h2 {
+  font: var(--title);
+}
+
+.command-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
+  padding: var(--s2) var(--side) calc(var(--s2) + var(--safe));
+  border-top: var(--edge);
+  background: var(--paper);
+}
+
+/* A message stands above the commands, over their whole width. */
+.command-bar > .message-place:has(.message) {
+  flex-basis: 100%;
+}
+
+.command-bar > .message-place:not(:has(.message)) {
+  position: absolute;
+}

@@ -27,9 +27,9 @@ it.each(SIZES)('from Home to the list "Save to", at $width', async (size) => {
   await addDraft();
 
   await open('#/home');
-  expect(await markAt('.continue-row', 'Tuesday beginners')).toEqual(['Your copy of Hatha Beginner Flow']);
-  expect(await markAt('.continue-row', 'Day')).toEqual(['Shared with you']);
-  expect(await markAt('.continue-row', 'Tree Pose')).toEqual(['Draft']);
+  expect(await markAt('.continue .card', 'Tuesday beginners')).toEqual(['Your copy of Hatha Beginner Flow']);
+  expect(await markAt('.continue .card', 'Day')).toEqual(['Shared with you']);
+  expect(await markAt('.continue .card', 'Tree Pose')).toEqual(['Draft']);
   expect(await marks(page.locator('.series-list'))).toEqual([]);
 
   await open('#/home/asanas');
@@ -43,8 +43,8 @@ it.each(SIZES)('from Home to the list "Save to", at $width', async (size) => {
   await expect.poll(() => markAt('.index-card', 'Tree Pose')).toEqual([]);
 
   await open('#/sheet/flow');
-  expect(await markAt('.sheet-head', 'Tuesday beginners')).toEqual(['Your copy of Hatha Beginner Flow']);
-  expect(await original('.sheet-head').getAttribute('href')).toBe('#/sheet/flow/origin');
+  expect(await markAt('.page-head', 'Tuesday beginners')).toEqual(['Your copy of Hatha Beginner Flow']);
+  expect(await original('.page-head').getAttribute('href')).toBe('#/sheet/flow/origin');
   expect(await markAt('.step', 'My tree')).toEqual(['Your variation']);
   expect(await marks(page.locator('.reading-list'))).toEqual(['Your variation']);
 

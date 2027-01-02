@@ -16,12 +16,3 @@
 .file-list p {
   margin: var(--flat);
 }
-
-/* A message stands above the commands, over their whole width. */
-.print-bar > .message-place:has(.message) {
-  flex-basis: 100%;
-}
-
-.print-bar > .message-place:not(:has(.message)) {
-  position: absolute;
-}

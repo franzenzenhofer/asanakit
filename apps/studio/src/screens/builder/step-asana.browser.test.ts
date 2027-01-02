@@ -200,7 +200,7 @@ it('fits on every screen', async () => {
 });
 
 describe('a draft that was begun at a step, on Home', () => {
-  const draft = (): Locator => page.locator('.continue-row', { hasText: 'Draft' }).getByRole('link');
+  const draft = (): Locator => page.locator('.continue .card', { hasText: 'Draft' }).getByRole('link');
 
   it('goes on at that step, and Save changes the step', async () => {
     await add(await flow());

@@ -73,7 +73,7 @@ describe('a collection', () => {
     expect(objects.map(({ id, hash }) => [id, hash]).sort()).toEqual([...known].sort());
     await page.getByRole('link', { name: 'Tuesday course' }).click();
     await namesAre('Friday', 'Monday', 'Low mountain');
-    await page.locator('.sheet-head').getByText('Shared with you').waitFor();
+    await page.locator('.page-head').getByText('Shared with you').waitFor();
     expect(await page.getByText('Not on this device').count()).toBe(0);
   });
 

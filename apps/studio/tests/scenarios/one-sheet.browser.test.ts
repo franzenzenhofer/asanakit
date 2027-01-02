@@ -82,6 +82,6 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   expect(await teacher.figuresOf('General')).toContain('Extended Triangle');
   await teacher.picture('14-other-sheet');
   await teacher.goTo('Home');
-  await teacher.tap(teacher.page.locator('.series').getByRole('link', { name: FLOW }));
+  await teacher.tap(teacher.page.locator('.series-list .card').getByRole('link', { name: FLOW }));
   expect(await teacher.figuresOf(FLOW)).toBe(original);
 });

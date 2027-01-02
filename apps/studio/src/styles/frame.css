@@ -66,10 +66,6 @@ main {
   stroke-width: var(--pen);
 }
 
-.ground > path {
-  vector-effect: non-scaling-stroke;
-}
-
 h1 {
   margin: var(--flat);
   font: var(--title);

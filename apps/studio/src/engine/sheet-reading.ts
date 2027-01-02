@@ -41,13 +41,18 @@ export interface ReadSection {
   readonly steps: readonly ReadStep[];
 }
 
+/** `at` is its place in the sheet, counted from 0. What is not shown counts too, so that an address means the same step as an edit. */
+export interface PlacedSection extends ReadSection {
+  readonly at: number;
+}
+
 export interface SheetReading {
   readonly name: string;
   readonly description?: string;
   /** The nearest sheet it was made from. */
   readonly from?: { readonly id: string; readonly name: string };
   /** Those that paper shows: one without steps is there when it has a name or rounds to say. None when the sheet has no step at all. */
-  readonly sections: readonly ReadSection[];
+  readonly sections: readonly PlacedSection[];
   /** The sheet with every asana whole. Missing when one figure is: a page with a gap would be another practice. */
   readonly paper?: SheetSpec;
 }
@@ -162,20 +167,21 @@ export const readSection = ({ name, repeat, steps, derivedFrom: [parent] }: Shee
 };
 
 /** Of how many steps nothing can be drawn. */
-export const missingFigures = ({ sections }: Pick<SheetReading, 'sections'>): number =>
+export const missingFigures = ({ sections }: { readonly sections: readonly ReadSection[] }): number =>
   sections.flatMap(({ steps }) => steps).filter(({ figure }) => 'missing' in figure).length;
 
 /** One without steps prints when it has a name or rounds to say. */
 const isPrinted = ({ name, repeat, steps }: SheetSpec['sections'][number]): boolean => steps.length > 0 || name !== '' || repeat > 1;
 
 /** Numbered through the whole sheet, as on paper. */
-const readSections = (reader: Reader): ReadSection[] => {
+const readSections = (reader: Reader): PlacedSection[] => {
   if (usedPoseIds(reader.sheet).length === 0) return [];
   let next = 1;
-  return reader.sheet.sections.filter(isPrinted).map((section) => {
+  return reader.sheet.sections.flatMap((section, at) => {
+    if (!isPrinted(section)) return [];
     const read = readSection(section, next, reader);
     next += figureCount(read);
-    return read;
+    return [{ ...read, at }];
   });
 };
 

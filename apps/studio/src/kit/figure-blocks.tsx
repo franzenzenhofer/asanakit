@@ -9,6 +9,7 @@ import { IndexCard } from '../ui/index-card.js';
 import { ObjectRow } from '../ui/object-row.js';
 import { OwnerMark } from '../ui/owner-mark.js';
 import { Tally } from '../ui/tally.js';
+import { findAsana } from './find-asana.js';
 
 /** A long name with Sanskrit marks, a tall figure, a low one, one that balances, and one seen from above. */
 const ROW = [
@@ -58,11 +59,7 @@ const Rows = ({ asana }: { readonly asana: HashedPose }): JSX.Element => {
 };
 
 export const FigureBlocks = ({ poses }: { readonly poses: ReadonlyMap<string, HashedPose> }): JSX.Element => {
-  const find = (id: string): HashedPose => {
-    const found = poses.get(id);
-    if (found === undefined) throw new Error(`The library has no asana "${id}".`);
-    return found;
-  };
+  const find = (id: string): HashedPose => findAsana(poses, id);
   const asanas = ROW.map(find);
   return (
     <>

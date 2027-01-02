@@ -201,7 +201,7 @@ Laptop. Put title and origin in the toolbar, a broad stage with camera and compa
 Open a received sheet straight into reading. Stack title, received status, origin, description if present and the commands, below the arrow back. One message with its actions can stand below the commands. The head scrolls away. A sheet with more than one named section has their names as links below the head. Section name left, rounds right.
 
 - A step is a large figure on the ground, then its name, its Sanskrit name, how it is practised in words, cues and note. The name leads to the asana, and so do the figure and everything else of the step. No number and no key to the sides: the page of the asana and Settings explain the colours, and the words say which side is first.
-- The ground runs from edge to edge and nothing else parts two steps. A phone has one step in a line, a laptop two, which share their ground. Every figure keeps its own direction of view, also one from above, and its lowest point touches the ground.
+- The ground runs from edge to edge and nothing else parts two steps. A phone has one step in a line, a laptop two, which share their ground. Every figure keeps its own direction of view. One that is seen from above lies on its mat and has no ground below it: the ground of its neighbour ends before it.
 - The place is `--step` high for a body that stands. One that lies, sits or kneels has less, in quarters, and both in a line have the room of the higher one.
 - Empty sheets say “This sheet has no steps yet” and offer Add asanas for a personal sheet. A step without a figure says why below the ground.
 

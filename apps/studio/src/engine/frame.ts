@@ -105,14 +105,15 @@ export const standIn = ({ width, height }: Size, { width: across, above, below, 
 
 /**
  * The same on the one line that the page draws for a whole row: whatever is lowest in the picture touches it. So a body that is
- * seen from above lies on it too, and keeps its direction of view.
+ * seen from above lies on it too, and keeps its direction of view. `own` is what this figure shows, where others share the room with it:
+ * they have one scale, and one of them that goes far below its floor lifts none of the others from the line.
  */
-export const standOnLine = ({ width, height }: Size, { width: across, above, below, middle }: Content & Partial<PlacedContent>): Stand => {
+export const standOnLine = ({ width, height }: Size, { width: across, above, below, middle }: Content & Partial<PlacedContent>, own: Content = { width: across, above, below }): Stand => {
   const upright = Math.max(height - 2 * AIR, 1) / (1 + 2 * FOOT_ROOM);
   const line = height - AIR - FOOT_ROOM * upright;
-  const drop = Math.max(0, below - FOOT_ROOM);
-  const scale = Math.min(upright, Math.max(width - 2 * AIR, 1) / across, (line - AIR) / Math.max(above + drop, LOWEST));
-  return { scale, floor: line - drop * scale, ...(middle === undefined ? {} : { middle }) };
+  const overLine = (content: Content): number => Math.max(0, content.below - FOOT_ROOM);
+  const scale = Math.min(upright, Math.max(width - 2 * AIR, 1) / across, (line - AIR) / Math.max(above + overLine({ width: across, above, below }), LOWEST));
+  return { scale, floor: line - overLine(own) * scale, ...(middle === undefined ? {} : { middle }) };
 };
 
 /** From the lowest point of a body to its highest, in body heights. */

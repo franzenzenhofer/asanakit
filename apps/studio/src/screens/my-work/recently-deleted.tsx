@@ -1,15 +1,15 @@
 import type { JSX, RefObject } from 'preact';
 import { listWork } from '../../engine/listed-work.js';
-import { goBack, pageOf } from '../../router.js';
+import { pageOf } from '../../router.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { isUnreadable, type StoredObject } from '../../store/record.js';
 import { KEPT_DAYS } from '../../store/trash-time.js';
 import type { DeletedObject } from '../../store/trash.js';
 import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
+import { PageHead } from '../../ui/page-head.js';
 import { ObjectRow } from '../../ui/object-row.js';
 import { OwnerMark } from '../../ui/owner-mark.js';
-import { Toolbar } from '../../ui/toolbar.js';
 import { useStored } from '../use-stored.js';
 import { deletedWords, faultWords, kindWord, nameOf } from '../words.js';
 import { CoverFigure, coverWords, useCover } from './cover.js';
@@ -56,8 +56,7 @@ export const RecentlyDeleted = (): JSX.Element => {
   const deleted = answer && 'value' in answer ? answer.value : undefined;
   return (
     <div class="deleted">
-      <Toolbar onBack={() => goBack({ page: 'home' })} />
-      <h1 tabIndex={-1}>{pageOf({ page: 'deleted' }).title}</h1>
+      <PageHead title={pageOf({ page: 'deleted' }).title} parent={{ page: 'home' }} />
       <p>What you delete stays here for {KEPT_DAYS} days. After that it is gone for good. It is not part of a backup.</p>
       <MessagePlace message={message} onDismiss={dismiss} />
       {answer && 'fault' in answer && <MessagePlace message={{ text: faultWords(answer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />}

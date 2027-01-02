@@ -47,6 +47,11 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 - Goal: one very large figure, its names, what to do, Save and Edit. Below the figure only Muscles, Back view and 3D.
 - Files: `apps/studio/src/screens/asana/`.
 - Steps: the three rows of switches go; Share, Export and Print into a menu. Front and back stay reachable with one tap.
+- Steps, left over from E12-06: a tap in a sheet opens the asana exactly as the sheet shows it, so with its side, camera, style and the drawing that the
+  sheet means, also when only the sheet carries it. That needs an address with sheet, section and step.
+  The address is there, `#/sheet/<id>/asana/2-1`, and so is `openStep` in `engine/sheet-step.ts`, which opens the asana of a step; no page uses them yet.
+  Save reads the three from the route of the page too: so "Your copy of <series>" is offered also after a reload or from a link, and exactly that
+  step is ticked.
 - Proof: the figure takes the largest undivided area at 390x844 (measured); pictures looked at.
 - Depends on: E12-06, E11-06. Size: M.
 
@@ -62,6 +67,9 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 - Files: `apps/studio/src/screens/settings/`, `src/engine/settings.ts`, `packages/engine/src/render/styles.ts`.
 - Steps: figure style, line strength, left side grey or black, lettering, muscles shown by default, names (English, Sanskrit, both), paper, start side with a small sheet. One rule: Settings counts for every screen; a sheet can keep its own style for print.
 - Why: today three rules for the style stand side by side, and a tap on an asana page changes the whole device.
+- Steps, done: `engine/settings.ts` has the options for lines, left side and names, with their choices and first values. Nothing stores or shows them yet.
+- Steps, left: the record of the settings gets them, each one required; then `remix/new-sheet.ts` and `remix/general.ts`, which take all but the side for the print of
+  a sheet, must name what they take, and `remix/settings-import.ts` must compare all of them. Show them and use them on every screen. Lines and left side need E13-20.
 - Proof: each choice changes the live figure, every screen and a new print; stored and restored.
 - Depends on: E12-02, E13-20. Size: M.
 
@@ -82,3 +90,27 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 - Steps: the five users of the walk of 2027-01-01 again, with taps before and after; Astra looks at every screen; accessibility with keyboard and screen reader names; deploy; the same walks on the live site.
 - Proof: no journey takes more taps than before; a new user saves a changed asana into a new sheet without help.
 - Depends on: all of E11 and E12. Size: L (split: walks, repairs, switch).
+
+### E12-13 The picked look goes in through the building blocks
+- Goal: the picked direction, "Ink circle", becomes the look of the Studio, changed in the tokens and in `src/ui`, not screen by screen. Buttons get soft, there is
+  far less text, and only the start screen may have a painting: every asana keeps the drawing of the engine.
+- Where the look is decided:
+  - Values: `docs/design/tokens.css`. A card has `--card`, `--card-edge`, `--card-shadow` and `--radius`; the buttons share the last. Room inside a card has no token yet.
+  - Card (`ui/card.tsx`, `styles/card.css`): a step of a sheet, Continue and the series on Home. The index (`ui/index-card.tsx`), the rows of a list (`ui/object-row.tsx`)
+    and the pictures to choose from (`ui/picture-button.tsx`) have the same class.
+  - Parts of a page (`styles/page.css`): `ui/page-head.tsx`, `ui/section.tsx`, `ui/command-bar.tsx`. Whose something is: `ui/owner-mark.tsx`.
+  - Buttons: `ui/button.tsx` (now with an icon), `ui/icon-button.tsx`, `styles/button.css`. Icons: `ui/icon.tsx`.
+  - Fields: `styles/field.css`. Choices, tabs and strips: `styles/choice.css`. Top bar and tab bar: `styles/frame.css`. Messages and dialogs: `styles/container.css`.
+  - The ground line: `ui/ground.tsx`, placed by the lists that it runs through (`home.css`, `sheet.css`, `asana.css`).
+- Still to be made of the building blocks, in the screens of Save, once the branches are joined:
+  - `screens/asana`: the head (`.asana-head`) from PageHead, `.asana-fact` from OwnerMark, `.asana-commands` from CommandBar, the title of the variations from Section.
+  - `screens/builder`: `.sheet-head` from PageHead, `.sheet-fact` from OwnerMark, `.builder-bar` from CommandBar, `.builder-section` from Section, and the buttons
+    written by hand (`.section-button`, `.pick`, `.object-name`).
+  - `screens/editor`: the head (`.editor-head`) from PageHead, and `hold-button.tsx`, which repeats the classes of a button.
+  - `screens/save`: the button with its tick takes the icon as `icon`.
+- Also by themselves today: the titles in `screens/origin`, `screens/share` and `screens/print` (`font: var(--section)`), the boxes of `settings.css`, `receive.css`
+  and `install.css`, and the link `.page-link`, which is only a class.
+- Steps: first the rules in `docs/design/look.md` and `docs/design/README.md` that forbid cards, shadows and round buttons are written anew; then the tokens; then each
+  building block on the page of `npm run studio:dev` with `/kit/`; then the screens, looked at one by one. `--elevation`, which nothing uses, goes.
+- Proof: pictures of every screen at 320, 390 and 1280, looked at; accessibility tests; no screen says a colour, an edge or a corner by itself.
+- Depends on: the design document of the picked direction, "Ink circle", once the owner has agreed to it; E11-08, E12-06. Size: M.

@@ -16,7 +16,7 @@ interface IndexCardProps {
  */
 export const IndexCard = ({ href, view, children }: IndexCardProps): JSX.Element => (
   <li>
-    <a class="index-card" href={href}>
+    <a class="card index-card" href={href}>
       <span class="index-name">{view.pose.name}</span>
       {view.pose.sanskrit !== undefined && <i class="index-sanskrit" lang="sa-Latn">{view.pose.sanskrit}</i>}
       {children}

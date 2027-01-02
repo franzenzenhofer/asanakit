@@ -1,8 +1,9 @@
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 import type { FigureView } from '../../engine/render.js';
 import { formatRoute } from '../../router.js';
+import { Card, CardName } from '../../ui/card.js';
 import { Figure } from '../../ui/figure.js';
-import { Ground } from '../../ui/ground.js';
+import { GroundUnder } from '../../ui/ground.js';
 import { OwnerMark } from '../../ui/owner-mark.js';
 import { coverWords, useCover, type Work } from '../my-work/cover.js';
 import { viewOf } from '../object-route.js';
@@ -13,21 +14,17 @@ interface RowProps {
   readonly href: string;
   readonly name: string;
   readonly view: FigureView | undefined;
-  readonly place?: RefObject<HTMLSpanElement>;
+  readonly figurePlace?: RefObject<HTMLSpanElement>;
   readonly children: ComponentChildren;
 }
 
 /** The figure stands on the ground, and the words beside it. The name says enough, so the figure is silent. */
-const Row = ({ href, name, view, place, children }: RowProps): JSX.Element => (
+const Row = ({ href, name, view, children, ...places }: RowProps): JSX.Element => (
   <li>
-    <div class="continue-row">
-      <span ref={place ?? null} class="continue-figure" aria-hidden="true">{view !== undefined && <Figure view={view} place="sample" caption="beside" />}</span>
-      <div class="continue-words">
-        <a class="home-name" href={href}>{name}</a>
-        {children}
-      </div>
-    </div>
-    <Ground />
+    <Card layout="beside" figure={<>{view !== undefined && <Figure view={view} place="sample" caption="beside" />}<GroundUnder view={view} /></>} {...places} isSilent>
+      <CardName href={href}>{name}</CardName>
+      {children}
+    </Card>
   </li>
 );
 
@@ -37,7 +34,7 @@ export const SheetRow = ({ work }: { readonly work: Work }): JSX.Element => {
   const missing = coverWords(cover);
   const view = cover === undefined || typeof cover === 'string' ? undefined : { ...cover, ground: 'page' as const };
   return (
-    <Row href={formatRoute(viewOf(work.object))} name={name} view={view} place={coverPlace}>
+    <Row href={formatRoute(viewOf(work.object))} name={name} view={view} figurePlace={coverPlace}>
       <OwnerMark of={{ kind, origin, name, from }} />
       {steps > 0 && <span>{countWords(steps, 'step')}</span>}
       {missing !== undefined && <span>{missing}</span>}

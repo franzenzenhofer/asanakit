@@ -312,7 +312,7 @@ describe('Settings', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
       for (const item of await page.locator('.settings .strip-item').all()) expect((await item.boundingBox())?.height).toBeGreaterThanOrEqual(48);
     }
-    const [list, sheets] = [await page.locator('.radio-list').boundingBox(), await page.locator('.new-sheets').boundingBox()];
+    const [list, sheets] = [await page.locator('.radio-list').boundingBox(), await page.locator('.settings .section').boundingBox()];
     expect(sheets?.x).toBeGreaterThan((list?.x ?? 0) + (list?.width ?? 0));
   });
 });

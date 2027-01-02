@@ -4,17 +4,18 @@ import { add, bareSheet, button, LAPTOP, open, openForEachTest, page, said, stor
 import { addDraft, addFlow } from '../../../tests/browser/access/fixtures.js';
 import { insecureStudio } from '../../../tests/browser/studio.js';
 import { poseText } from '../../../tests/store-documents.js';
+import { looksAlongFloor } from '../../engine/render.js';
 import { allSeries } from '../../engine/series.js';
 
 openForEachTest();
 
 const link = (name: string): Locator => page.getByRole('link', { name, exact: true });
 
-const rowOf = (name: string): Locator => page.locator('.continue-row', { hasText: name });
+const rowOf = (name: string): Locator => page.locator('.continue .card', { hasText: name });
 
 const heading = (name: string): Locator => page.getByRole('heading', { level: 2, name, exact: true });
 
-const continued = (): Promise<string[]> => page.locator('.continue .home-name').allTextContents();
+const continued = (): Promise<string[]> => page.locator('.continue .card-name').allTextContents();
 
 const topOf = async (place: Locator): Promise<number> => (await place.boundingBox())?.y ?? Number.NaN;
 
@@ -22,8 +23,8 @@ describe('on a first visit', () => {
   it('a new sheet is one tap away, and so is every series, the easiest first', async () => {
     await open('#/');
     await heading('Or begin with a series').waitFor();
-    expect(await page.locator('.series .home-name').allTextContents()).toEqual(allSeries().map(({ name }) => name));
-    expect(await page.locator('.series .home-name').first().getAttribute('href')).toBe(`#/sheet/${allSeries()[0]?.id ?? ''}`);
+    expect(await page.locator('.series-list .card-name').allTextContents()).toEqual(allSeries().map(({ name }) => name));
+    expect(await page.locator('.series-list .card-name').first().getAttribute('href')).toBe(`#/sheet/${allSeries()[0]?.id ?? ''}`);
     expect(await heading('Continue').count()).toBe(0);
     expect(await link('All sheets').count()).toBe(0);
     await button('New sheet').click();
@@ -45,13 +46,21 @@ describe('on a first visit', () => {
     for (const size of [{ width: 390, height: 844 }, LAPTOP]) {
       await page.setViewportSize(size);
       await open('#/home');
-      await page.locator('.series-figures svg').nth(2).waitFor();
-      const ground = await page.locator('.series-list .ground').first().boundingBox();
-      const foot = await page.locator('.series-figures [data-bone]').evaluateAll((all) => Math.max(...all.map((one) => one.getBoundingClientRect().bottom).slice(0, 40)));
-      expect(Math.abs(foot - ((ground?.y ?? 0) + (ground?.height ?? 0) / 2))).toBeLessThan(3);
-      expect(ground?.x).toBeLessThanOrEqual(0);
-      expect((ground?.x ?? 0) + (ground?.width ?? 0)).toBeGreaterThanOrEqual(size.width);
-      expect(await page.locator('.series-list .ground:visible').count()).toBe(size === LAPTOP ? Math.ceil(allSeries().length / 3) : allSeries().length);
+      await page.locator('.series-list .card-figure svg').nth(2).waitFor();
+      const figures = await page.locator('.series-figure').evaluateAll((all) => all.map((one) => {
+        const ground = one.querySelector('.ground')?.getBoundingClientRect();
+        const feet = Math.max(...[...one.querySelectorAll('[data-bone]')].map((bone) => bone.getBoundingClientRect().bottom));
+        return ground && { left: ground.left, right: ground.right, above: ground.top + ground.height / 2 - feet };
+      }));
+      const standing = figures.filter((one) => one !== undefined);
+      // Whoever is seen from above lies on the own mat, and has no ground.
+      expect(standing.length).toBe(allSeries().flatMap(({ sample }) => sample).filter(looksAlongFloor).length);
+      expect(Math.min(...standing.map(({ left }) => left))).toBeLessThanOrEqual(0);
+      expect(Math.max(...standing.map(({ right }) => right))).toBeGreaterThanOrEqual(size.width);
+      // Those further down are not drawn yet.
+      const drawn = standing.filter(({ above }) => Number.isFinite(above));
+      expect(drawn.length).toBeGreaterThan(3);
+      expect(drawn.filter(({ above }) => Math.abs(above) >= 3)).toEqual([]);
     }
   });
 });
@@ -93,6 +102,23 @@ describe('on a later visit', () => {
     expect((await continued()).at(-1)).toBe('Tree Pose');
   });
 
+  it('the figure of each row stands on the ground of its row', async () => {
+    await addFlow();
+    await addDraft();
+    for (const size of [{ width: 390, height: 844 }, LAPTOP]) {
+      await page.setViewportSize(size);
+      await open('#/home');
+      for (const name of ['Tuesday beginners', 'Tree Pose']) await rowOf(name).locator('.figure svg').first().waitFor();
+      const above = await page.locator('.continue > li').evaluateAll((rows) => rows.map((row) => {
+        const ground = row.querySelector('.ground')?.getBoundingClientRect();
+        const feet = Math.max(...[...row.querySelectorAll('[data-bone]')].map((bone) => bone.getBoundingClientRect().bottom));
+        return ground === undefined ? Number.NaN : ground.top + ground.height / 2 - feet;
+      }));
+      expect(above.length).toBe(2);
+      expect(above.filter((distance) => !(Math.abs(distance) < 3))).toEqual([]);
+    }
+  });
+
   it('who has asanas and no sheet finds the way to them', async () => {
     await add(poseText('tree', 'Tree'));
     await open('#/home');
@@ -117,6 +143,6 @@ it('without a store it says why, can be tried again, and has the series all the 
   await said('Studio can keep your work only on a page whose address begins with https.');
   await button('Retry').click();
   await said('Studio can keep your work only on a page whose address begins with https.');
-  expect(await page.locator('.series').count()).toBe(allSeries().length);
+  expect(await page.locator('.series-list .card').count()).toBe(allSeries().length);
   expect(await page.locator('nav a[aria-current]').allTextContents()).toEqual(['Home']);
 });

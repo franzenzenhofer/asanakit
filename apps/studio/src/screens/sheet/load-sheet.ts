@@ -1,6 +1,6 @@
 import type { DrawnKind } from '../../engine/documents.js';
 import { libraryAsana, librarySheet } from '../../engine/library.js';
-import { readSheet, type SheetReading } from '../../engine/sheet-reading.js';
+import { readSheet, type ReadSection, type SheetReading } from '../../engine/sheet-reading.js';
 import type { Source } from '../../engine/work.js';
 import { StoreError, type StoreFault } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
@@ -56,7 +56,7 @@ export const findWork = async (kind: DrawnKind, id: string): Promise<FoundObject
 export const findSheet = (id: string): ReturnType<typeof findWork> => findWork('sheet', id);
 
 /** The names of the asanas whose drawing could not be fetched. */
-export const notLoadedIn = ({ sections }: Pick<SheetReading, 'sections'>): readonly string[] =>
+export const notLoadedIn = ({ sections }: { readonly sections: readonly ReadSection[] }): readonly string[] =>
   [...new Set(sections.flatMap(({ steps }) => steps).flatMap(({ figure, words }) => ('missing' in figure && figure.missing === 'not-loaded' ? [words.name] : [])))];
 
 /** Finds a sheet by its id. Undefined when this device has none. */

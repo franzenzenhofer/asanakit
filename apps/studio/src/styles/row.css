@@ -11,7 +11,6 @@
   align-items: center;
   gap: var(--s4);
   padding-block: var(--s3);
-  transition: background-color var(--state-time) var(--ease);
 }
 
 .object-row:has(> .object-words > :is(.object-name, .check-row):active) {

@@ -1,6 +1,6 @@
 import { STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
-import { chosenFrom, INITIAL_SETTINGS, readSettings, wholeSettings } from './settings.js';
+import { chosenFrom, DRAWING_CHOICES, INITIAL_DRAWING, INITIAL_SETTINGS, readSettings, wholeSettings } from './settings.js';
 
 const RULED = { style: 'blueprint', paper: 'letter', startSide: 'left' } as const;
 
@@ -40,5 +40,15 @@ describe('the settings', () => {
   it('are stored when all three are chosen', () => {
     expect(wholeSettings({ style: 'solid', paper: 'a4' })).toBeUndefined();
     expect(wholeSettings({ ...RULED })).toEqual(RULED);
+  });
+});
+
+describe('how everything is drawn', () => {
+  it('begins as the engine draws it, with both names', () => {
+    expect(INITIAL_DRAWING).toEqual({ lines: 'medium', left: 'grey', names: 'both' });
+  });
+
+  it('begins with something that is offered', () => {
+    for (const [field, choices] of Object.entries(DRAWING_CHOICES)) expect(choices.map(({ value }) => value)).toContain(INITIAL_DRAWING[field as keyof typeof INITIAL_DRAWING]);
   });
 });

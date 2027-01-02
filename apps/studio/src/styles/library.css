@@ -42,15 +42,10 @@
   font: var(--label);
   text-align: center;
   text-decoration: none;
-  transition: background-color var(--state-time) var(--ease);
 }
 
 .index-card > .figure {
   order: -1;
-}
-
-.index-card:active {
-  background: var(--wash);
 }
 
 /* Nothing else shows that it can be tapped. */

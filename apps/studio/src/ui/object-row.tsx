@@ -22,7 +22,7 @@ interface ObjectRowProps {
  * the name of an asana. Put it into a `<ul class="object-rows">`.
  */
 export const ObjectRow = ({ start, cover, coverPlace, name, children, end, below }: ObjectRowProps): JSX.Element => (
-  <li class="object-row">
+  <li class="card object-row">
     {start}
     <div class="object-words">
       {name}

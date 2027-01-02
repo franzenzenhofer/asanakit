@@ -39,6 +39,8 @@ const Buttons = (): JSX.Element => {
     <>
       <Button kind="primary" onClick={nothing}>Save</Button>
       <Button onClick={nothing}>Edit</Button>
+      <Button icon="plus" onClick={nothing}>New sheet</Button>
+      <Button kind="primary" icon="share" onClick={nothing} busy busyLabel="Preparing link">Share</Button>
       <Button kind="quiet" onClick={nothing}>Undo</Button>
       <Button kind="quiet" atLimit onClick={nothing}>Redo</Button>
       <Button kind="destructive" onClick={nothing}>Take out</Button>
