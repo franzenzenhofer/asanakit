@@ -22,6 +22,9 @@ export const THINNEST = 0.84;
 /** The least thickness of the stripe in the middle, in line widths. Where the skin turns away from the camera a stripe is a hairline, and nobody reads it. */
 const LEAST_THICK = 0.4;
 
+/** Across a narrow muscle a stripe is short and not thin, so there this share of the width of the muscle is enough. */
+const OF_BREADTH = 0.7;
+
 /** So many times as thick the stripes may become there, tried one after the other. */
 const THICKER = [1, 1.5, 2, 3] as const;
 
@@ -132,16 +135,16 @@ const bareOf = (stretches: Stretches, { stripe, unit, least }: Look): Bare[] => 
   });
 };
 
-const isThick = (stripes: readonly Bare[], line: number): boolean => {
+const isThick = (stripes: readonly Bare[], { line, breadth }: Look): boolean => {
   const widths = stripes.flatMap(({ rings }) => rings.map((ring) => measuresOf(ring).width)).sort((a, b) => a - b);
-  return (widths[Math.floor(widths.length / 2)] ?? 0) >= LEAST_THICK * line;
+  return (widths[Math.floor(widths.length / 2)] ?? 0) >= Math.min(LEAST_THICK * line, OF_BREADTH * breadth);
 };
 
 /** Fewer and thicker stripes where the usual ones would be hairlines, and none where those would be too. */
 const readableOf = (stretches: Stretches, look: Look): Bare[] => {
   for (const times of THICKER) {
     const stripes = bareOf(stretches, { ...look, stripe: times * look.stripe });
-    if (isThick(stripes, look.line)) return stripes;
+    if (isThick(stripes, look)) return stripes;
   }
   return [];
 };
