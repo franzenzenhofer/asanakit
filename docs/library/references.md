@@ -543,7 +543,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: From sirsasana the straight legs split, left forward and right back, and the hips turn to the right; head and arms stay.
 - `eka-pada-salamba-sirsasana` | Eka Pada Sirsasana, in headstand | LOY p. 199, plate 209; [Yogavastu](https://yogavastu.com/p/eka-pada-sirsasana/) | **page**
   Form: From sirsasana the straight right leg comes down in front, toes on the floor; the left leg stays vertical.
-  Note: The sources call it Eka Pada Sirsasana, like the seated posture with the foot behind the neck. Our id and the Sanskrit line say which one; the word Salamba in them is ours.
+  Note: The sources call it Eka Pada Sirsasana, like the seated posture with the foot behind the neck. Our id and the Sanskrit line say which one, with the word Salamba as [iHanuman](https://www.ihanuman.com/asana/eka-pada-salamba-sirsasana) has it.
 - `parsvaika-pada-sirsasana` | Parsvaika Pada Sirsasana | LOY p. 202, plate 210; [Yogavastu](https://yogavastu.com/p/parsvaika-pada-sirsasana/) | **page**
   Form: From sirsasana the straight right leg comes down to the side, toes on the floor in line with the head; the left leg stays vertical.
 
