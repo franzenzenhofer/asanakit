@@ -78,8 +78,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Built: left and right of a symmetric asana are alike from the front and the back (`tests/render/muscle-mirror.test.ts`).
 - Built: of what other muscles leave, a piece under a tenth of its muscle is not drawn. In salamba-sarvangasana two slivers of the erectors stood beside the stretched trapezius; the erectors are now seen at
   the small of the back alone.
-- Built: in 3D the two sides of a muscle along the spine stay apart as in a picture. Open: where the shoulders and the seat bulge over the rings of the trunk, a sheet lies inside the body in 3D: up to a
-  sixth of the erectors at the nape and a fifth of the trapezius.
+- Built: in 3D the two sides of a muscle along the spine stay apart as in a picture. Open: sheets inside the body at the nape and the seat (E13-21).
 - Built: what other muscles leave of one is drawn if it is no crumb, and three whole stripes in a row are enough however long the muscle is (`muscle-patches.ts`, `muscle-stripes.ts`).
 
 ### E13-10 Stretched is long, working is loaded
@@ -146,3 +145,13 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Steps: gaps and distances between lines follow the strength. The grey marks the left side of the body, not the far one, and Settings says so. A second font needs its letter widths and its place in PNG and PDF;
   the owner asked for a choice of font, so it is made, not left out.
 - Depends on: E13-17. Size: L (split: lines, font).
+
+### E13-21 In 3D no muscle lies inside the body
+- Goal: in 3D every muscle that a picture shows lies on the body, also at the nape, the shoulders and the seat.
+- Why: a sheet is laid on the rings of the trunk (`skin-rings.ts`), but the trunk is also built of pieces that reach out to the shoulder and hip joints (`girdles` in `core/body-pieces.ts`) and bulge over those
+  rings. A picture lets a muscle show through such a bulge (`OWN_SKIN`, `NECK_SKIN` in `muscle-hiders.ts`), 3D does not. Measured: 15 % of the erectors of tadasana lie under the piece of the collar bones, up to
+  0.024 of the height, since they reach up to the neck (E13-08); before that, 28 % of the trapezius of dhanurasana.
+- Tried: each point of a sheet raised along its normal onto the outermost face of the trunk. Next to nothing stays inside, but at a few places the ground round a patch then comes up through the patch, because the
+  ground is wider and has other normals at its edge. Raise both along one direction. The test against flicker in `packages/three/src/scene.test.ts` stays as strict as it is.
+- Files: `packages/three/src/scene.ts`, `packages/engine/src/render/body/muscle-sheets.ts`.
+- Depends on: E13-04, E13-09. Size: M.

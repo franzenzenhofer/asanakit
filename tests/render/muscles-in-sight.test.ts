@@ -40,7 +40,6 @@ const openMuscles = (pose: PoseSpec, camera: CameraInput | undefined): MuscleEnt
 
 /** What lies open in space and is not in the picture, with the reason. */
 const NOT_DRAWN: Readonly<Record<string, string>> = {
-  'supta-kurmasana own erectorSpinae': 'the trapezius is stretched too, and lies over it',
   'upavistha-konasana-b own adductors': 'the hamstrings are stretched too, and lie over it',
   'upavistha-konasana-b front adductors': 'the hamstrings are stretched too, and lie over it',
   'gomukhasana front forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
@@ -48,8 +47,6 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'ardha-baddha-padma-paschimottanasana top quadricepsL': 'the leg lies folded under the trunk, and a sliver of its thigh comes out',
   'salamba-sarvangasana back pectoralis': 'the chin is pressed to the chest, and the head is drawn over it',
   'marjaryasana front erectorSpinae': 'the trapezius is stretched too, and lies over it',
-  'supta-kurmasana top erectorSpinae': 'the trapezius is stretched too, and lies over it',
-  'ardha-baddha-padmottanasana three-quarter erectorSpinae': 'the latissimus works, and lies over it',
   'bhujangasana back erectorSpinae': 'trapezius and latissimus work, and leave a crumb of it',
   'salamba-bhujangasana back erectorSpinae': 'trapezius and latissimus work, and leave a crumb of it',
   'dwi-pada-viparita-dandasana three-quarter erectorSpinae': 'trapezius and latissimus lie over it',
