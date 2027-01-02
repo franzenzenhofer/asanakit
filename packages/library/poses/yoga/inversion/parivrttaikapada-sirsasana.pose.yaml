@@ -53,7 +53,7 @@ props:
 muscles:
   engaged: [ deltoid, serratus, trapezius, triceps, rectusAbdominis, obliques, quadriceps ]
   stretched: [ hamstringsL, hipFlexorsR ]
-camera: { azimuth: -45, elevation: 10 }
+camera: three-quarter
 review:
   status: reviewed
   date: 2027-01-02

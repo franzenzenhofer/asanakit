@@ -30,7 +30,9 @@ figure:
     upperArmR: { flex: 162, abduct: 20, twist: -12 }
     forearmR: { flex: 107, twist: -168 }
     handR: { flex: 1, abduct: -1, twist: -1 }
-camera: { azimuth: 135, elevation: 30 }
+camera:
+  azimuth: 135
+  elevation: 30
 review:
   status: reviewed
   date: 2027-01-02

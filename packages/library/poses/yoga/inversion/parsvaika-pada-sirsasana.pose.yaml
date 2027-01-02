@@ -46,7 +46,7 @@ figure:
     hipR: { flex: -20, abduct: 4 }
     thighR: { flex: 145, abduct: 29 }
     shinR: { flex: 0 }
-    footR: { flex: -24, abduct: 8 }
+    footR: { flex: -29, abduct: 8 }
 props:
   - type: mat
 muscles:
