@@ -73,14 +73,14 @@ describe('the neck of a style with a body', () => {
   const besideLimb = (pose: PoseSpec, options: RenderOptions & { readonly style: StyleId }): number =>
     5 * STYLES[options.style].figure.occlusionGap * unitsPerStature(pose, options);
 
-  /** Whether an arm or a leg is drawn beside the way from the trunk to the outline of the head, or over all of the trunk. */
+  /** Whether an arm or a leg, or its beginning in the tone of the trunk, is drawn beside the way from the trunk to the outline of the head, or over all of the trunk. */
   const isCovered = (svg: string, pose: PoseSpec, options: RenderOptions & { readonly style: StyleId }): boolean => {
     if (isTrunkHidden(svg)) return true;
     const { neckBase, headCenter } = projectLandmarks(pose, options);
     const reach = reachIn(svg);
     // Seen along the neck, there is no way to go.
     if (reach([neckBase.x, neckBase.y]) < 1) return true;
-    const limbs = [...svg.matchAll(/<path data-bone="[^>]* d="([^"]+)"/g)].map(([, d = '']) => pathContours(d));
+    const limbs = [...svg.matchAll(/<path data-(?:bone="|part="\w+Cap")[^>]* d="([^"]+)"/g)].map(([, d = '']) => pathContours(d));
     const beside = besideLimb(pose, options);
     const around = [0, 45, 90, 135, 180, 225, 270, 315].map((angle): Point => [beside * Math.cos((angle * Math.PI) / 180), beside * Math.sin((angle * Math.PI) / 180)]);
     const isAtLimb = ([x, y]: Point): boolean => [[0, 0], ...around].some(([dx = 0, dy = 0]) => limbs.some((limb) => windingAt(limb, [x + dx, y + dy]) !== 0));

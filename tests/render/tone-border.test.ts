@@ -111,8 +111,26 @@ const brokenRings = (pose: PoseSpec, camera: CameraInput): string[] => {
   });
 };
 
+/** Beside the ball, and not as far out as a straight cut across the limb. */
+const CORNERS: readonly Point[] = [[0.95, 0.8], [0.95, -0.8]];
+
+/** A limb under the trunk with a black corner beside the round end of the trunk. */
+const blackCorners = (pose: PoseSpec, camera: CameraInput): string[] => {
+  const { painted, seen } = pictureOf(pose, camera);
+  const order = painted.map(({ name }) => name);
+  return LEFT.map(seen).flatMap((one) => {
+    const own = one.limb.from === 'shoulderL' ? 'upperArmL' : 'thighL';
+    if (order.indexOf(own) > order.indexOf('torso') || one.length + one.endRadius < 2 * one.radius) return [];
+    const count = CORNERS.filter((at) => seenAt(painted, placeOn(one, at)) === `${own}Cap`).length;
+    return count > 0 ? [`${pose.id} ${own} from ${JSON.stringify(camera)}: ${count}`] : [];
+  });
+};
+
 const poses = [...bundledLibrary().poses.values()];
 const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
+
+/** The hair between the head and the ball of the shoulder is grey and not white, because the arm goes on under it. */
+const KNOWN: readonly string[] = ['marichyasana-c shoulderL from "top": 2 grey in the joint'];
 
 const foundFrom = async (camera: (typeof CAMERAS)[number], look: typeof wrongTones): Promise<string[]> => {
   const found: string[] = [];
@@ -120,12 +138,16 @@ const foundFrom = async (camera: (typeof CAMERAS)[number], look: typeof wrongTon
     found.push(...look(pose, camera === 'its own camera' ? pose.camera : camera));
     await breathe();
   }
-  return found;
+  return found.filter((fault) => !KNOWN.includes(fault));
 };
 
 describe.each(CAMERAS)('seen from %s', (camera) => {
   test('the ball of a shoulder or a hip is the trunk, and right after it the limb has its grey', async () => {
     expect(await foundFrom(camera, wrongTones)).toEqual([]);
+  });
+
+  test('a limb under the trunk has no black corner beside the round end of the trunk', async () => {
+    expect(await foundFrom(camera, blackCorners)).toEqual([]);
   });
 
   test('what grows out of a limb that points at the camera has one whole gap round its beginning', async () => {

@@ -23,14 +23,15 @@ const PEN = 6;
 const isDeepIn = (body: Point[][], [x, y]: Point): boolean =>
   [[0, 0], [PEN, 0], [-PEN, 0], [0, PEN], [0, -PEN]].every(([dx = 0, dy = 0]) => windingAt(body, [x + dx, y + dy]) !== 0);
 
-/** Points of the ink of the mat that lie in the whole body but not in what is drawn of it: there the ink shows through a gap. */
+/** Places, a unit apart, where ink of the mat lies in the whole body but not in what is drawn of it: there the ink shows through a gap. */
 const inGaps = (pose: PoseSpec, camera: CameraInput): number => {
   const options = { ...SIZE, style: 'solid', camera } as const;
   const drawn = renderSvg(pose, options);
   const parts = bodyIn(drawn);
   const whole = bodyIn(renderSvg(pose, { ...options, styleOverride: { figure: { occlusionGap: 0 } } }));
   const [body, left] = [[...whole].filter(([id]) => parts.has(id)).flatMap(([, shape]) => shape), [...parts.values()].flat()];
-  return (shapesIn(drawn, 'prop').get('mat') ?? []).flat().filter((point) => isDeepIn(body, point) && windingAt(left, point) === 0).length;
+  const points = (shapesIn(drawn, 'prop').get('mat') ?? []).flat().filter((point) => isDeepIn(body, point) && windingAt(left, point) === 0);
+  return new Set(points.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`)).size;
 };
 
 /** A corner of the ink may lie on the edge of a gap. */

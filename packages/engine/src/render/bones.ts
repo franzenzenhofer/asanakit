@@ -89,7 +89,7 @@ const lineMarks = (ctx: RenderContext, crossings: readonly HeadCrossing[]): Bone
  */
 export const shapeMarks = (ctx: RenderContext, pile: Pile): BoneMark[] => {
   const { skeleton, style } = ctx;
-  const { paths, caps } = style.figure.occlusionGap > 0 ? interruptedPaths(pile, ctx) : { paths: new Map<PartId, string>(), caps: wholeCaps(pile.parts, ctx) };
+  const { paths, caps } = style.figure.occlusionGap > 0 ? interruptedPaths(pile, ctx) : { paths: new Map<PartId, string>(), caps: wholeCaps(pile, ctx) };
   const limbs = Object.values(skeleton.bones).flatMap((bone) => {
     const shape = limbShape(bone, toneOf(bone, style.figure), ctx, { withGaps: paths.get(bone.id), cap: caps.get(bone.id) });
     return shape === null ? [] : [{ ...markOf(bone, shape, ctx), depth: pile.parts.indexOf(bone.id), isGone: paths.get(bone.id) === '' }];

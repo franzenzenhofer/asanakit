@@ -34,8 +34,9 @@ const sizeOfHead = (ctx: RenderContext): number => {
 };
 
 /** The path of the shade, empty where too little of it is seen, or null where nothing lies over it. */
-export const seenShade = ({ parts, isOver }: Pile, ctx: RenderContext): string | null => {
-  const figures = figuresOf(parts, ctx);
+export const seenShade = (pile: Pile, ctx: RenderContext): string | null => {
+  const figures = figuresOf(pile, ctx);
+  const { isOver } = pile;
   const head = figures.find(({ part }) => part === 'head');
   const strips = stripsOf(backOfHead(headShape(ctx)));
   if (head === undefined || strips.length === 0) return null;
