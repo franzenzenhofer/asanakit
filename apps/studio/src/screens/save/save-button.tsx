@@ -11,7 +11,7 @@ export const SaveButton = ({ offer, step, openList, saveNow }: Saving): JSX.Elem
     <div class="save-button">
       {offer !== undefined && (
         <Button kind={isThere ? 'secondary' : 'primary'} busy={step === 'busy'} busyLabel="Saving..." onClick={isThere ? openList : saveNow}>
-          {isThere && <Icon name="check" />}
+          {isThere && <Icon name="saved" />}
           {isThere && 'Saved'}
           {isThere && <span class="visually-hidden">{' in your sheets, opens the list'}</span>}
           {!isThere && (step === 'failed' ? 'Try again' : 'Save')}

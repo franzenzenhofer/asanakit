@@ -112,6 +112,8 @@
   --dock: 56px;
   --safe: env(safe-area-inset-bottom, 0px);
   --icon: 24px;
+  --glyph: 1.6px;
+  --dot: 10px;
   --icon-main: 28px;
   --tick: 30px;
   --thumb: 64px;

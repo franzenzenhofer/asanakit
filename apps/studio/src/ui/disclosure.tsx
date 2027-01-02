@@ -14,7 +14,7 @@ export const Disclosure = ({ label, open, onToggle, children }: DisclosureProps)
   <details class="disclosure" open={open} onToggle={(event) => event.currentTarget.open !== open && onToggle()}>
     <summary>
       {label}
-      <Icon name={open ? 'shut' : 'open'} />
+      <Icon name={open ? 'up' : 'down'} />
     </summary>
     <div class="disclosure-content">{children}</div>
   </details>

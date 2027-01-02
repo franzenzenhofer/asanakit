@@ -25,6 +25,6 @@ export const FilterChip = <Value extends string>({ label, all, choices, chosen, 
         <option key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</option>
       ))}
     </select>
-    <Icon name="open" />
+    <Icon name="down" />
   </span>
 );

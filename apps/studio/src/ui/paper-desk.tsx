@@ -51,10 +51,10 @@ const DeskTools = ({ desk: { zoom, setZoom, fit, pan, room } }: { readonly desk:
         <Button onClick={() => { fit(); setFitted(true); }}>Fit page</Button>
       </div>
       <div class="desk-group" role="group" aria-label="Move the page">
-        <IconButton icon="backward" label="Move left" atLimit={!room.left} onClick={() => pan(-1, 0)} />
+        <IconButton icon="back" label="Move left" atLimit={!room.left} onClick={() => pan(-1, 0)} />
         <IconButton icon="forward" label="Move right" atLimit={!room.right} onClick={() => pan(1, 0)} />
-        <IconButton icon="shut" label="Move up" atLimit={!room.up} onClick={() => pan(0, -1)} />
-        <IconButton icon="open" label="Move down" atLimit={!room.down} onClick={() => pan(0, 1)} />
+        <IconButton icon="up" label="Move up" atLimit={!room.up} onClick={() => pan(0, -1)} />
+        <IconButton icon="down" label="Move down" atLimit={!room.down} onClick={() => pan(0, 1)} />
       </div>
       <p class="desk-note" role="status">{isFitted && isLarger && LARGER}</p>
     </div>

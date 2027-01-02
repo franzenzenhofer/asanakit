@@ -22,7 +22,7 @@ export const Select = <Value extends string>(props: SelectProps<Value>): JSX.Ele
               <option key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</option>
             ))}
           </select>
-          <Icon name="open" />
+          <Icon name="down" />
         </span>
       )}
     </Field>

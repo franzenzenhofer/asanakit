@@ -31,10 +31,10 @@ const PX_PER_PT = 96 / 72;
 const LIGHT = 0.8;
 
 /** The only things that are filled: the one main button with red, and with ink what is ticked, chosen or has just been done. */
-const FILLED = /\.(button-primary|well|message-done)\b/;
+const FILLED = /\.(button-primary|owner-dot|well|message-done)\b/;
 
 /** Red has four places: the main button, "Yours", the glyph Saved, and the logo. */
-const RED = /^\.(button-primary|owner-mark|brand-mark)\b|^\.save-button \.button-secondary \.icon$/;
+const RED = /^\.(button-primary|owner-dot|brand-mark)\b|^\.save-button \.button-secondary \.icon$/;
 
 const COLOUR_PROPERTY = /^(color|background(?!-clip)|border|outline|fill|stroke|text-decoration|box-shadow|text-shadow|caret-color|accent-color|-webkit-tap)/;
 

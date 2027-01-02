@@ -1,5 +1,4 @@
 import type { JSX } from 'preact';
-import { Icon } from './icon.js';
 import { ownerWords, type Marked, type MarkForm } from './owner-words.js';
 
 interface OwnerMarkProps {
@@ -13,9 +12,10 @@ interface OwnerMarkProps {
 export const OwnerMark = ({ of, form = 'full', original }: OwnerMarkProps): JSX.Element | null => {
   const words = ownerWords(of, form);
   if (words === undefined) return null;
+  const isOwn = of !== 'draft' && of.origin === 'made-here';
   return (
     <span class="owner-mark" data-form={form}>
-      <span class="owner-words"><Icon name="person" /><span>{words}</span></span>
+      <span class="owner-words">{isOwn && <span class="owner-dot" />}<span>{words}</span></span>
       {original !== undefined && <a class="owner-original" href={original}>View original</a>}
     </span>
   );

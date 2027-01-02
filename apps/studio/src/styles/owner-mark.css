@@ -19,6 +19,15 @@
   gap: var(--s2);
 }
 
+/* The mark of what is the teacher's own. */
+.owner-dot {
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--round);
+  background: var(--red);
+}
+
 /* It lies above the area of a row. */
 .owner-original {
   position: relative;

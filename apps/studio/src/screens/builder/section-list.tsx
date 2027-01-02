@@ -108,7 +108,7 @@ const Section = (props: SectionProps): JSX.Element => {
         <button ref={button} type="button" class="section-button" aria-expanded={isOpen} onClick={pressed(toggle)}>
           <span class="section-name">{sectionName(name, index)}</span>
           {rounds !== undefined && <span class="section-rounds">{rounds}</span>}
-          <Icon name={isOpen ? 'shut' : 'open'} />
+          <Icon name={isOpen ? 'up' : 'down'} />
         </button>
       </h2>
       <Source {...props} />

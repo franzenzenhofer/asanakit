@@ -157,5 +157,6 @@ MIT. Some parts come from others:
 - The font of the pictures is Source Sans 3 by Adobe, under the SIL Open Font License 1.1, in [`packages/engine/fonts/`](packages/engine/fonts/README.md).
 - The pen of the pictures is code from `perfect-freehand` 1.2.3 (MIT), in `packages/engine/src/render/vendor/`, with its licence in
   `packages/engine/licenses/`.
+- The icons of the Studio are from Lucide (ISC). Their licence is `apps/studio/public/lucide-license.txt`, and goes out with the Studio.
 - PNG files are drawn by `@resvg/resvg-js` (MPL-2.0), an unmodified dependency.
 - The keypoint layouts of `asanakit keypoints` are the public ones of MediaPipe and COCO.

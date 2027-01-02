@@ -30,8 +30,8 @@ const SelectingLine = ({ selecting: { picked, said, move, takeOut, end }, sessio
   return (
     <>
       <p role="status">{said || `${picked.size} selected`}</p>
-      <IconButton icon="shut" label="Move up" atLimit={isAtEnd('up')} onClick={() => move('up')} />
-      <IconButton icon="open" label="Move down" atLimit={isAtEnd('down')} onClick={() => move('down')} />
+      <IconButton icon="up" label="Move up" atLimit={isAtEnd('up')} onClick={() => move('up')} />
+      <IconButton icon="down" label="Move down" atLimit={isAtEnd('down')} onClick={() => move('down')} />
       <Button key="remove" kind="destructive" disabled={picked.size === 0} onClick={takeOut}>Remove</Button>
       <Button key="select" kind="quiet" onClick={end}>Done</Button>
     </>

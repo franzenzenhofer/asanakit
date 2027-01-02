@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button } from './button.js';
 import { IconButton } from './icon-button.js';
+import { Icon } from './icon.js';
 
 interface MessageAction {
   /** For a command that stays the same one while its label changes, so that it keeps the focus. */
@@ -13,7 +14,7 @@ interface MessageAction {
 }
 
 export interface Message {
-  /** Names the object: "Tuesday beginners is in Recently deleted." */
+  /** Names the object: "Tuesday beginners deleted." */
   readonly text: string;
   /** `done` reports a change, `decision` asks for one, `warning` says what is not right and stops nothing, `error` says what failed. */
   readonly tone: 'done' | 'decision' | 'warning' | 'error';
@@ -50,6 +51,7 @@ export const MessagePlace = ({ message, onDismiss }: MessagePlaceProps): JSX.Ele
 
   const line = message && (
     <div class={`message message-${message.tone}`}>
+      {(message.tone === 'warning' || message.tone === 'error') && <Icon name="notice" />}
       <p>{message.text}</p>
       {message.actions.map(({ label, run, id = label, busy = false }) => (
         <Button key={id} kind="quiet" busy={busy} onClick={use(run)}>{label}</Button>

@@ -22,9 +22,18 @@ select {
   height: var(--icon);
   fill: none;
   stroke: currentcolor;
-  stroke-width: var(--pen);
+  stroke-width: var(--glyph);
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.icon-dot {
+  fill: currentcolor;
+  stroke: none;
+}
+
+.icon-bold {
+  stroke-width: var(--stroke);
 }
 
 /* Read aloud, not shown. The font size stays, so the size of nothing visible depends on it. */
