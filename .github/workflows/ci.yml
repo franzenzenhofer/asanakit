@@ -112,3 +112,17 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --only-shell chromium
       - run: npm run test:browser
+
+  webkit:
+    name: Ways of a teacher in WebKit
+    runs-on: ubuntu-latest
+    # It has WebKit and what that needs of the system. Of the version in package-lock.json: with another one no browser is found.
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      - run: npm run test:webkit

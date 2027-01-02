@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 import type { ObjectStore } from '../../src/store/objects.js';
 import type { Origin, StoredObject } from '../../src/store/record.js';
 import { poseText } from '../store-documents.js';
-import { launch } from './chromium.js';
+import { launch } from './engine.js';
 import { firstChangeOn, openChooseOn } from './first-change.js';
 import { openStoreIn, openTab } from './store-tab.js';
 import { limitStorage, secureStudio } from './studio.js';

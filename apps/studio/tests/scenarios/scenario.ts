@@ -1,6 +1,6 @@
 import type { Browser } from 'playwright';
 import { afterAll, afterEach, beforeAll, describe, it } from 'vitest';
-import { launch } from '../browser/chromium.js';
+import { launch } from '../browser/engine.js';
 import { DEVICES, Teacher } from './teacher.js';
 
 /** Goes the same way on a phone and on a laptop. `arrive` gives a teacher with a new device, as often as the way needs one. */
