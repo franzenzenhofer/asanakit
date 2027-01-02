@@ -116,5 +116,14 @@ export const standOnLine = ({ width, height }: Size, { width: across, above, bel
   return { scale, floor: line - overLine(own) * scale, ...(middle === undefined ? {} : { middle }) };
 };
 
+/**
+ * For the one figure that a screen is about, which is compared with none: as large as its place allows, and in the middle of it.
+ * A floor that is wider than the figure runs to the edge of the place.
+ */
+export const standFilling = ({ width, height }: Size, { width: across, above, below, middle }: PlacedContent): Stand => {
+  const scale = Math.min(Math.max(width - 2 * AIR, 1) / across, Math.max(height - 2 * AIR, 1) / (above + below));
+  return { scale, floor: (height + (above - below) * scale) / 2, middle };
+};
+
 /** From the lowest point of a body to its highest, in body heights. */
 export const heightOf = ({ above, below }: Content): number => above + below - 2 * FOOT_ROOM;

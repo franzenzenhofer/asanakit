@@ -204,6 +204,8 @@ describe('the four ways to look at it', () => {
     const [figure, dock] = [await boxOf('.asana-stage'), await boxOf('.dock')];
     expect(figure.height).toBeGreaterThanOrEqual(200);
     expect(Math.round(dock.y + dock.height)).toBe(height);
+    const looks = await boxOf('.asana-looks');
+    expect(looks.y + looks.height).toBeLessThanOrEqual(dock.y);
     await page.mouse.wheel(0, 300);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
     expect(Math.round((await boxOf('.dock')).y)).toBe(Math.round(dock.y));
@@ -314,6 +316,32 @@ describe('an asana of the teacher', () => {
     await open('#/asana/mine');
     await link('View original').click();
     await page.waitForURL(/#\/asana\/mine\/origin$/);
+  });
+});
+
+describe('Back', () => {
+  const back = (): Promise<void> => page.getByRole('button', { name: 'Back', exact: true }).click();
+
+  it('leads to Asanas when somebody opened the link of an asana, also after a reload and a look at Settings', async () => {
+    await page.goto('about:blank');
+    await open(WARRIOR);
+    await drawn();
+    await page.reload();
+    await page.locator('.settings-link').click();
+    await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
+    await back();
+    await drawn();
+    await back();
+    await page.getByRole('heading', { level: 1, name: 'Asanas' }).waitFor();
+  });
+
+  it('leads to the page before when there is one', async () => {
+    await open('#/home');
+    await page.getByRole('heading', { level: 1, name: 'Home' }).waitFor();
+    await page.evaluate((to) => { location.hash = to; }, WARRIOR);
+    await drawn();
+    await back();
+    await page.getByRole('heading', { level: 1, name: 'Home' }).waitFor();
   });
 });
 

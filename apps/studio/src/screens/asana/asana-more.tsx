@@ -20,9 +20,11 @@ interface AsanaMoreProps extends Pick<Viewing, 'views' | 'setLook'> {
 export const AsanaMore = ({ id, view, source, views: { look }, setLook }: AsanaMoreProps): JSX.Element => {
   const { camera } = view.pose;
   return (
-    <section class="asana-more">
+    <section>
       <h2>More</h2>
+      <p class="more-label" aria-hidden="true">Seen from</p>
       <Segmented label="Seen from" choices={anglesFor(camera, look.turned)} chosen={lookFrom(camera, look).value} onChoose={(angle) => setLook((before) => ({ ...before, angle }))} />
+      <p class="more-label" aria-hidden="true">Drawn as</p>
       <StyleSwitch view={view} />
       <div class="asana-links">
         <Button kind="link" onClick={() => goTo({ page: 'asana-export', id })}>Download</Button>

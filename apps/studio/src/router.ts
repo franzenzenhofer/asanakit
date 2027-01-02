@@ -186,15 +186,12 @@ export const replaceRoute = (route: KnownRoute): void => {
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 };
 
-/** What Back does. A page that was opened by its address alone has nothing behind it, and leads to `parent`. */
-export const goBack = (parent: KnownRoute): void => {
-  if (history.length > 1) history.back();
-  else goTo(parent);
-};
-
-/** What an entry of the history remembers: the address that led to it. It stays when the page is loaded again, and when somebody comes back to it. */
+/** What an entry of the history remembers. It stays when the page is loaded again, and when somebody comes back to it. */
 interface Entry {
+  /** The address that led to it. */
   readonly from?: string;
+  /** How many pages of the Studio are behind it. What was open in the tab before is none. */
+  readonly depth?: number;
 }
 
 const entryNow = (): Entry => (history.state ?? {}) as Entry;
@@ -204,13 +201,19 @@ const isOfOneObject = (one: Route, other: Route): boolean => {
   return a !== undefined && a.kind === b?.kind && a.id === b.id;
 };
 
-/** A dialog over a page, such as its "Save to", was opened from where that page was opened from. */
+/** What Back does. A page that was opened by its address alone, such as a link that somebody sent, has nothing of the Studio behind it and leads to `parent`. */
+export const goBack = (parent: KnownRoute): void => {
+  if ((entryNow().depth ?? 0) > 0) history.back();
+  else goTo(parent);
+};
+
+/** Only a new entry is noted, and not one that somebody comes back to. A dialog over a page was opened from where that page was opened from. */
 const noteOrigin = (oldAddress: string, left: Entry): void => {
   const state = entryNow();
-  if (state.from !== undefined) return;
+  if (state.depth !== undefined) return;
   const old = new URL(oldAddress).hash;
   const from = isOfOneObject(parseRoute(old), parseRoute(location.hash)) ? left.from : old;
-  if (from !== undefined) history.replaceState({ ...state, from }, '');
+  history.replaceState({ ...state, depth: (left.depth ?? 0) + 1, ...(from === undefined ? {} : { from }) }, '');
 };
 
 /** The page from which this one was opened. Undefined for one that was opened by its address. */
@@ -222,6 +225,7 @@ export const openedFrom = (): Route | undefined => {
 /** The route of this window. Links, back and forward change the address, and the address changes the route. */
 export const watchRoute = (): ReadonlySignal<Route> => {
   const route = signal(parseRoute(location.hash));
+  if (entryNow().depth === undefined) history.replaceState({ ...entryNow(), depth: 0 }, '');
   let shown = entryNow();
   window.addEventListener('hashchange', ({ oldURL }) => {
     if (oldURL !== '') noteOrigin(oldURL, shown);

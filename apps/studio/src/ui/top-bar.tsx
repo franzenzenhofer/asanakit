@@ -18,8 +18,8 @@ export interface Shown {
 export const ShownRoute = createContext<Shown | undefined>(undefined);
 
 /** Where Back leads from a page that has it in this line, when nothing is behind it. The others have it in their own head until they are built anew. */
-const parentOf = ({ route: { page }, place }: Shown): KnownRoute | undefined =>
-  (['asana', 'asana-save', 'asana-share', 'asana-export'].includes(page) ? { page: place ?? 'asanas' } : undefined);
+const parentOf = ({ route: { page } }: Shown): KnownRoute | undefined =>
+  (['asana', 'asana-save', 'asana-share', 'asana-export'].includes(page) ? { page: 'asanas' } : undefined);
 
 /** The first line of every screen. The logo leads Home, the icon at the right to the settings, and a laptop has the two places between them. */
 export const TopBar = (): JSX.Element => {

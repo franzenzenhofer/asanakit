@@ -41,6 +41,11 @@ main:has(> .asana) {
   height: var(--asana-figure);
 }
 
+/* The floor of the room fades out at both sides. */
+.asana-stage > .figure > [role='slider'] {
+  mask-image: linear-gradient(to right, transparent, var(--ink) var(--s16), var(--ink) calc(100% - var(--s16)), transparent);
+}
+
 .asana-looks {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -130,9 +135,9 @@ main:has(> .asana) {
   text-align: center;
 }
 
-.asana-more > .strip,
-.style-switch {
-  margin-top: var(--s4);
+.more-label {
+  margin: var(--s4) 0 var(--s2);
+  font: var(--strong-label);
 }
 
 .asana-links {

@@ -22,8 +22,14 @@ export interface Message {
   readonly actions: readonly MessageAction[];
 }
 
+interface SignProps {
+  readonly icon?: IconName;
+}
+
 /** What kind of message it is, before a word of it is read. A question needs none. */
-const SIGNS = { done: 'check', decision: undefined, warning: 'notice', error: 'notice' } as const satisfies Readonly<Record<Message['tone'], IconName | undefined>>;
+const SIGNS: Readonly<Record<Message['tone'], SignProps>> = { done: { icon: 'check' }, decision: {}, warning: { icon: 'notice' }, error: { icon: 'notice' } };
+
+const Sign = ({ icon }: SignProps): JSX.Element | null => (icon === undefined ? null : <Icon name={icon} />);
 
 interface MessagePlaceProps {
   /** One at a time: the next message takes the place of the one before. */
@@ -54,7 +60,7 @@ export const MessagePlace = ({ message, onDismiss }: MessagePlaceProps): JSX.Ele
 
   const line = message && (
     <div class={`message message-${message.tone}`}>
-      {SIGNS[message.tone] !== undefined && <Icon name={SIGNS[message.tone]} />}
+      <Sign {...SIGNS[message.tone]} />
       <p>{message.text}</p>
       {message.actions.map(({ label, run, id = label, busy = false }) => (
         <Button key={id} kind="quiet" busy={busy} onClick={use(run)}>{label}</Button>

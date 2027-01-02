@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderSvg, STYLE_IDS, STYLES, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
-import { contentOf } from './frame.js';
+import { AIR, contentOf, standFilling } from './frame.js';
 import { libraryPoses } from './library.js';
 import { figurePicture, pictureOf, type StyledView } from './render.js';
 
@@ -11,6 +11,29 @@ const SIZE = { width: 171, height: 168 };
 const endsIn = (svg: string): (readonly [number, number])[] =>
   [...svg.matchAll(/<path data-(?:bone|part)="\w+"[^>]* d="([^"]+)"/g)].flatMap(([, d = '']) =>
     [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)(?=[MLQCAZ]|$)/g)].map(([, x, y]) => [Number(x), Number(y)] as const));
+
+describe('the one figure of a screen', () => {
+  const content = { width: 1, middle: 0.25, above: 0.7, below: 0.1 };
+
+  it('is as wide or as high as its place, whichever comes first, and stands in the middle', () => {
+    const wide = standFilling({ width: 216, height: 400 }, content);
+    expect(wide).toMatchObject({ scale: 200, middle: 0.25 });
+    expect(wide.floor - 0.7 * 200 - AIR).toBeCloseTo(400 - AIR - wide.floor - 0.1 * 200);
+    const high = standFilling({ width: 1000, height: 416 }, content);
+    expect([high.scale, high.floor - 0.7 * high.scale]).toEqual([500, AIR]);
+  });
+
+  it('is larger than in a row, and no end of a line is cut off', () => {
+    const size = { width: 366, height: 300 };
+    for (const pose of poses) {
+      const view: StyledView = { pose, style: 'stick' };
+      const [alone, among] = [{ fills: true }, {}].map((company) => pictureOf(view, size, company).options.stand.scale);
+      expect(alone, pose.id).toBeGreaterThanOrEqual(among ?? Infinity);
+      const bones = figurePicture(view, size, { fills: true }).svg.replaceAll(/<path data-part="[^>]*>/g, '');
+      for (const [x, y] of endsIn(bones)) expect(x > 0 && x < size.width && y > 0 && y < size.height, `${pose.id} at ${x}, ${y}`).toBe(true);
+    }
+  });
+});
 
 describe.each(STYLE_IDS)('the frame of a figure in %s', (style) => {
   it('holds every asana of the library as it is drawn', () => {
