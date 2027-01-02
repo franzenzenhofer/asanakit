@@ -62,7 +62,7 @@ export const openTab = async (context: BrowserContext): Promise<StoreTab> => {
 
 /** One request to the database past the store: to damage a record, or to see one as it is. The settings are one record, and it does not hold its own key. */
 export const askDatabase = (
-  page: Page, method: 'get' | 'put', argument: unknown, place: 'objects' | 'deleted' | 'settings' = 'objects',
+  page: Page, method: 'get' | 'put', argument: unknown, place: 'objects' | 'deleted' | 'settings' | 'recent' = 'objects',
 ): Promise<unknown> =>
   page.evaluate(async ([name, given, from]) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {

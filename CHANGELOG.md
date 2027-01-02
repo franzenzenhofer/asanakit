@@ -461,6 +461,8 @@ by itself, at the second or third visit.
 - **Two places.** Asanas has every asana of the Library. Home has the series and your own work: sheets, asanas and collections, each stored
   as you go, with Undo, earlier versions, and thirty days to bring back what you deleted.
 - **"Make my own"** on any sheet or asana gives you a copy to change. It says where it came from, and the original stays as it is.
+- **Save** puts an asana into your sheet General with one tap. "Other sheets" shows all of yours: tick as many as you like, name a new one on the spot,
+  or take the asana out again. One Undo takes all of it back.
 - **Build a sheet** by tapping asanas. Swap one, move it with a finger, set breaths, side and notes, take a section out of another sheet, and
   change an asana for this sheet only.
 - **Change an asana** in three ways: take a variation, the arms of another asana or a prop; pull a hand, a foot or the hips in the drawing or in 3D;

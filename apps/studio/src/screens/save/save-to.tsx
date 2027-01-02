@@ -1,7 +1,8 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { FigureView } from '../../engine/render.js';
-import { firstTicks, ticksAfter, type SaveList, type Ticks } from '../../remix/save-list.js';
+import { isGeneral } from '../../remix/general.js';
+import type { SaveSheet } from '../../remix/save-list.js';
 import type { Origin } from '../../store/record.js';
 import { Button } from '../../ui/button.js';
 import { Dialog } from '../../ui/dialog.js';
@@ -9,22 +10,13 @@ import { Figure } from '../../ui/figure.js';
 import { Ground } from '../../ui/ground.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { faultWords, OWNER_WORDS } from '../words.js';
+import type { Offer } from './load-offer.js';
+import { NewSheetRow } from './new-sheet-row.js';
 import { SaveRows } from './save-rows.js';
+import { SheetList } from './sheet-list.js';
 import type { Saving } from './use-saving.js';
-
-interface Ticked {
-  readonly list: SaveList;
-  readonly ticks: Ticks;
-}
-
-/** The ticks of somebody stay when a sheet is changed elsewhere and the list is read again. */
-const useTicks = (list: SaveList | undefined): { readonly ticks: Ticks; readonly toggle: (key: string) => void } => {
-  const [held, setHeld] = useState<Ticked>();
-  if (list === undefined) return { ticks: new Set(), toggle: () => undefined };
-  const ticks = held === undefined ? firstTicks(list) : ticksAfter(held.list, list, held.ticks);
-  const toggle = (key: string): void => setHeld({ list, ticks: new Set(ticks.has(key) ? [...ticks].filter((one) => one !== key) : [...ticks, key]) });
-  return { ticks, toggle };
-};
+import { useTicks, type UsedTicks } from './use-ticks.js';
+import { NAME_IT } from './words.js';
 
 interface SaveToProps {
   readonly view: FigureView;
@@ -57,22 +49,52 @@ const troubleOf = ({ offer, message, retry }: Saving): Message | undefined => {
   return refused && { text: faultWords(refused), tone: 'warning', actions: [] };
 };
 
+interface ListProps {
+  readonly offer: Offer;
+  readonly used: UsedTicks;
+  readonly error: string | undefined;
+}
+
+/** General and a copy of the series, then a new sheet, then the sheets that are there. */
+const List = ({ offer: { list: { sheets }, refused }, used, error }: ListProps): JSX.Element => {
+  const isFirst = ({ id, was }: SaveSheet): boolean => was === undefined || isGeneral({ kind: 'sheet', id });
+  return (
+    <div class="save-sheets">
+      {sheets.filter(isFirst).map((sheet) => <SaveRows key={sheet.id} sheet={sheet} ticks={used.ticks} onToggle={used.toggle} />)}
+      {refused === undefined && <NewSheetRow {...used} error={error} />}
+      <SheetList sheets={sheets.filter((sheet) => !isFirst(sheet))} {...used} />
+    </div>
+  );
+};
+
 /** The list "Save to": a tick says that exactly this asana is in the sheet, or will be. Nothing is stored before Save. */
 export const SaveTo = ({ view, origin, saving, onClose }: SaveToProps): JSX.Element => {
   const { offer, step, saveTicks, forgetFault } = saving;
-  const list = offer && 'value' in offer ? offer.value.list : undefined;
-  const { ticks, toggle } = useTicks(list);
-  // Back takes the list away without its Close.
-  useEffect(() => forgetFault, []);
-  const save = async (): Promise<void> => {
-    if (list !== undefined && await saveTicks(list, ticks)) onClose();
+  const known = offer && 'value' in offer ? offer.value : undefined;
+  const used = useTicks(known?.list);
+  const { ticks, fresh: { name, isTicked } } = used;
+  const [isAsked, setAsked] = useState(false);
+  const isNameless = isTicked && name.trim() === '';
+  // It begins without the fault of a tap on the page before. Back takes it away without its Close.
+  useEffect(() => {
+    forgetFault();
+    return forgetFault;
+  }, []);
+  const close = (): void => {
+    used.forget();
+    onClose();
   };
-  const command = <Button kind="primary" disabled={list === undefined} busy={step === 'busy'} busyLabel="Saving..." onClick={() => void save()}>{step === 'failed' ? 'Try again' : 'Save'}</Button>;
+  const save = async (): Promise<void> => {
+    setAsked(isNameless);
+    if (known === undefined || isNameless) return;
+    if (await saveTicks({ list: known.list, ticks, ...(isTicked ? { newName: name.trim() } : {}) })) close();
+  };
+  const command = <Button kind="primary" disabled={known === undefined} busy={step === 'busy'} busyLabel="Saving..." onClick={() => void save()}>{step === 'failed' ? 'Try again' : 'Save'}</Button>;
   return (
-    <Dialog title="Save to" onClose={onClose} commands={command}>
+    <Dialog title="Save to" onClose={close} commands={command}>
       <Asana view={view} origin={origin} />
-      <div class="save-sheets">{list?.sheets.map((sheet) => <SaveRows key={sheet.id} sheet={sheet} ticks={ticks} onToggle={toggle} />)}</div>
       <MessagePlace message={troubleOf(saving)} />
+      {known !== undefined && <List offer={known} used={used} error={isAsked && isNameless ? NAME_IT : undefined} />}
     </Dialog>
   );
 };

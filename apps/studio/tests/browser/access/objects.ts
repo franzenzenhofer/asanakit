@@ -1,7 +1,7 @@
 /** The screens that show one asana, one sheet or one collection, and the pages about where it comes from. */
 import type { Route } from '../../../src/router.js';
 import { poseText } from '../../store-documents.js';
-import { add, bareSheet, button, field, firstChange, open, page, said, store } from '../builder-tab.js';
+import { add, bareSheet, button, field, firstChange, open, page, said, SAVED, store } from '../builder-tab.js';
 import { collectionText } from '../collection-tab.js';
 import {
   addDay, addFlow, addGap, addPlough, addShort, damage, dialog, drawn, NOBODY_HAS, openFlow, row, search, shows, tab,
@@ -32,7 +32,7 @@ const ASANA: States = [
   },
   { name: 'with a newer drawing', reach: async () => { await addPlough(); await open('#/asana/plough'); await button('Review').waitFor(); } },
   { name: 'after it was saved', reach: async () => { await openAsana(WARRIOR); await button('Save').click(); await button('Other sheets').waitFor(); } },
-  { name: 'that is saved', reach: async () => { await addFlow(); await openAsana('#/asana/vrksasana'); await button('Saved').waitFor(); } },
+  { name: 'that is saved', reach: async () => { await addFlow(); await openAsana('#/asana/vrksasana'); await button(SAVED).waitFor(); } },
   { name: 'that is not here', reach: async () => { await open('#/asana/nobody'); await shows('This asana is not on this device.'); } },
   { name: 'that is damaged', reach: async () => { await damage(await addShort()); await open('#/asana/short'); await said('Studio cannot read the asana'); } },
 ];
@@ -47,12 +47,20 @@ const addTrail = (): Promise<unknown> => add(poseText('late', 'Late tree').repla
   - { id: tadasana, name: Mountain Pose, hash: '${NOBODY_HAS}' }
 figure:`));
 
+/** So many that the list "Save to" has a search. */
+const addMany = async (): Promise<void> => {
+  for (let n = 1; n <= 8; n += 1) await add(bareSheet(`s-${n}`, `Class ${n}`));
+};
+
 const ASANA_PAGES = {
   asana: ASANA,
   'asana-other': [{ name: 'the one that the Library has now', reach: async () => { await openAsana('#/asana/halasana/other-drawing'); } }],
   'asana-save': [
     { name: 'of the Library', reach: async () => { await addFlow(); await open('#/asana/vrksasana/save'); await page.getByRole('checkbox', { name: 'Tuesday beginners' }).waitFor(); } },
     { name: 'of my own', reach: async () => { await addShort(); await open('#/asana/short/save'); await page.getByRole('checkbox', { name: 'General' }).waitFor(); } },
+    { name: 'with a new sheet', reach: async () => { await open(`${WARRIOR}/save`); await field('Name of the new sheet').fill('Evening'); } },
+    { name: 'with a new sheet that has no name', reach: async () => { await open(`${WARRIOR}/save`); await dialog().getByText('New sheet').click(); await dialog().getByRole('button', { name: 'Save' }).click(); await shows('Type a name for the new sheet.'); } },
+    { name: 'with many sheets', reach: async () => { await addMany(); await open(`${WARRIOR}/save`); await search('zzz'); await shows("Nothing called 'zzz'."); } },
   ],
   'asana-share': [
     { name: 'of the Library', reach: async () => { await open(`${WARRIOR}/share`); await shows('What is included'); } },

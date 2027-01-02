@@ -44,12 +44,13 @@ export const ofDraft = async (draft: AsanaDraft, stored: StoredObject | undefine
 
 /**
  * One line that can be ticked. `shows`: these steps show exactly this asana, and without the tick they go. `replaces`: with the tick it
- * takes the place of what these steps show. `adds`: with the tick it comes to the end of the sheet.
+ * takes the place of what these steps show. `adds`: with the tick it comes to the end of the sheet. `brings`: the sheet is made with the
+ * tick, and has the asana at these steps already.
  */
 export interface SaveRow {
   /** Stays the same when the list is read again and other steps were moved. */
   readonly key: string;
-  readonly does: 'shows' | 'replaces' | 'adds';
+  readonly does: 'shows' | 'replaces' | 'adds' | 'brings';
   /** The id of the asana that the steps show now. */
   readonly pose?: string;
   /** What is printed at the step. */
@@ -104,16 +105,22 @@ const rowsOf = async (sheet: string, source: Source, savable: Savable): Promise<
   const itself = await showingOf(source, { id, hash });
   if (itself?.version === 'exact') return rowsFor(sheet, itself, 'shows');
   if (itself !== undefined) return savable.keeps === undefined ? inOneRow(rowsFor(sheet, itself, 'replaces')) : rowsFor(sheet, itself, 'replaces');
-  const original = await findOriginal(source, savable);
+  // General collects, so a variation comes beside its original there.
+  const original = isGeneral({ kind: 'sheet', id: sheet }) ? undefined : await findOriginal(source, savable);
   if (original !== undefined) return rowsFor(sheet, original, 'replaces');
   return [{ key: `${sheet} +`, does: 'adds', places: [], numbers: [], hasNote: false }];
 };
+
+/** In a copy of a series that is not stored yet nothing is saved, so no step of it is ticked. */
+const asMade = (rows: readonly SaveRow[]): readonly SaveRow[] =>
+  (rows.some(({ does }) => does === 'shows') ? inOneRow(rows).map((row) => ({ ...row, does: 'brings', hasNote: false })) : rows);
 
 /** The sheets keep their order. */
 export const saveList = async (savable: Savable, targets: readonly Target[]): Promise<SaveList> => {
   const sheets = await Promise.all(targets.map(async (target): Promise<SaveSheet> => {
     const head = headOf(target);
-    return { ...head, rows: await rowsOf(head.id, head.source, savable) };
+    const rows = await rowsOf(head.id, head.source, savable);
+    return { ...head, rows: head.was === undefined ? asMade(rows) : rows };
   }));
   return { savable, sheets };
 };

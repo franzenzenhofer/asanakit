@@ -28,6 +28,14 @@
   grid-column: 1 / -1;
 }
 
+/* On a laptop the list is narrower than the window, and the ground is as wide as the list. */
+@media (min-width: var(--bp-laptop)) {
+  .save-asana > .ground {
+    width: 100%;
+    margin-inline: var(--flat);
+  }
+}
+
 .save-asana h3 {
   margin: var(--flat);
   font: var(--name);
@@ -54,4 +62,27 @@
 /* Each step stands under the name of its sheet, as far in as the names of the others are. */
 .save-steps > .check-row {
   margin-left: calc(var(--well) + var(--s2));
+}
+
+/* The name stands beside the tick, and below it where the words are large. */
+.save-new {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--s4);
+}
+
+.save-new > .field-error {
+  grid-column: 2;
+  margin: var(--flat);
+  font: var(--label);
+}
+
+.save-nothing {
+  margin: var(--flat);
+}
+
+/* It gives its gap away as long as it says nothing. */
+.save-nothing:empty {
+  position: absolute;
 }

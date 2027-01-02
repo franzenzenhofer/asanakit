@@ -19,7 +19,8 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   await teacher.sees('Extended Triangle');
   await teacher.press('Save');
   await teacher.reads('Saved to General.');
-  await (await teacher.find('button', 'Saved')).waitFor();
+  await (await teacher.find('button', /^Saved/)).waitFor();
+
   await teacher.goTo('Home');
   await teacher.picture('02-home');
   await teacher.press(new RegExp(FLOW), 'link');

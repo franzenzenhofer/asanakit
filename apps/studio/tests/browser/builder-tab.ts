@@ -53,6 +53,9 @@ export const title = (name: string): Locator => page.getByRole('heading', { leve
 
 export const button = (name: string): Locator => page.getByRole('button', { name, exact: true });
 
+/** What a screen reader says for the button of an asana that is saved. */
+export const SAVED = 'Saved in your sheets, opens the list';
+
 export const field = (label: string): Locator => page.getByLabel(label, { exact: true });
 
 /** In the editor for an asana. Its name is on a tab of its own, and Choose is open first. */

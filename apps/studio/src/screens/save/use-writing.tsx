@@ -3,8 +3,8 @@ import { answerFrom, type Answer } from '../../store/follow.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { objectStore } from '../../store/opened.js';
 import type { Message } from '../../ui/message.js';
-import { faultWords } from '../words.js';
 import type { Offer } from './load-offer.js';
+import { notSavedWords } from './words.js';
 
 type Step = 'ready' | 'busy' | 'failed';
 
@@ -46,7 +46,7 @@ export const useWriting = (offer: Answer<Offer> | undefined): Writing => {
     setState({ step: 'busy' });
     const answer = await answerFrom(async () => work(await objectStore()));
     if ('fault' in answer) {
-      setState({ step: failed, message: { text: faultWords(answer.fault), tone: 'error', actions: [] } });
+      setState({ step: failed, message: { text: notSavedWords(answer.fault), tone: 'error', actions: [] } });
       return undefined;
     }
     const said = say(answer.value);

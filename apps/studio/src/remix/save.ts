@@ -44,7 +44,8 @@ const choiceIn = (sheet: SaveSheet, ticks: Ticks): readonly Chosen[] => {
     removes: placesOf(sheet.rows.filter(({ key, does }) => does === 'shows' && !ticks.has(key))),
     adds: ticked.some(({ does }) => does === 'adds'),
   };
-  return edit.adds || edit.replaces.length + edit.removes.length > 0 ? [{ sheet, edit }] : [];
+  const isMade = ticked.some(({ does }) => does === 'brings');
+  return isMade || edit.adds || edit.replaces.length + edit.removes.length > 0 ? [{ sheet, edit }] : [];
 };
 
 /** Whether a step keeps another version of this asana beside one that gets the new one. A sheet has an id once. */
@@ -92,7 +93,7 @@ export const planSave = async ({ savable, sheets }: SaveList, ticks: Ticks): Pro
       ...(draft === undefined ? [] : [{ do: 'end-draft', was: draft } as const]),
     ],
     asana: { id: meant.asana.pose.id, hash: meant.asana.hash },
-    into: named(chosen.filter(({ edit: { adds, replaces } }) => adds || replaces.length > 0)),
+    into: named(chosen.filter(({ sheet: { was }, edit: { adds, replaces } }) => was === undefined || adds || replaces.length > 0)),
     outOf: named(chosen.filter(({ sheet: { rows }, edit: { adds, replaces } }) => !adds && replaces.length === 0 && !rows.some(({ key }) => ticks.has(key)))),
   };
 };

@@ -39,7 +39,7 @@ An address of its own, so that Back closes it. Rows, in this order: General; "Yo
 field in place; own sheets, last opened first; a search field from 8 sheets on.
 
 - A tick means: this exact asana is, or will be, in this sheet. New ones go to the end of the last section.
-- A sheet that has an earlier version, or the original this was made from, shows: "Replaces <name>, step 8". Ticking replaces. Several such steps: each is a row of its own below the sheet.
+- A sheet that has an earlier version, or, unless it is General, the original this was made from, shows: "Replaces <name>, step 8". Ticking replaces. Several such steps: each is a row of its own below the sheet.
 - Untick takes it out. In a sheet that has it several times, each step is a row of its own. A step with an own note says so in the row.
 - A new name typed under "New sheet" ticks that and unticks General, unless the teacher ticked General by hand.
 - Save writes all of it in one transaction, with the draft removed in the same one. One Undo takes all of it back. Message names the sheets: "Saved to Tuesday beginners and 1 more."
@@ -108,3 +108,17 @@ Made while the storage and the rules were built. Where the text above is silent 
 13. **Last opened** is a small store of its own, `recent`, on this device only and in no backup.
 14. **A backup that brings a draft** where this device has another one for the same asana leaves the one of this device, and Import names it. Drafts are stored in
     one step with the sheets and asanas. When Import keeps two versions of an asana, the draft belongs to the one that has the id, and a Save of it leaves the version before under Earlier versions.
+
+## Decisions of the button and the list
+
+1. **General collects; nothing is replaced there except an older version of the same variation.** A variation comes beside its original. This also holds for a variation that was
+   begun at a step of General. In every other own sheet it can take the place of its original, as the row says. The message after one tap is "Saved to General." and no more.
+   Beside General the list names no steps; only a note of the teacher, which would go with the step, is named.
+2. **A name for a new sheet takes the tick from General** only where that was set by itself. Where the asana is in General already, the tick stays, or naming a sheet would take it out.
+3. **A tick at New sheet without a name** is asked for its name. No sheet is called "New sheet" by this list.
+4. **Your copy of a series** is offered when the asana was opened from that series and no copy of it exists. An unchanged asana is in the copy already, so the tick makes the copy as it is.
+5. **A search hides and forgets nothing.** What is ticked stays ticked and is saved. General, the copy and New sheet are always in view.
+6. **Settings that cannot be used** make no sheet, so General and New sheet are missing when they would have to be made. The sheets that are there can be ticked.
+7. **After a fault** the button says "Try again" and does the same once more.
+8. **A way through Settings loses nothing.** The list has an address of its own, so Back leads to it again, scrolled as before. The ticks and the name of the new sheet
+   are kept with that entry of the history until the list is saved or closed.

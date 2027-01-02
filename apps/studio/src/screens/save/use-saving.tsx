@@ -1,15 +1,17 @@
-import { useCallback } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
+import { newSheet } from '../../remix/new-sheet.js';
 import { planSave, undoSave, type SavePlan } from '../../remix/save.js';
-import { firstTicks, isSaved, type SaveList, type Ticks } from '../../remix/save-list.js';
-import { goTo } from '../../router.js';
+import { firstTicks, isSaved, saveList, type SaveList, type Ticks } from '../../remix/save-list.js';
+import { goTo, openedFrom } from '../../router.js';
 import { StoreError } from '../../store/faults.js';
 import type { Answer } from '../../store/follow.js';
 import type { ObjectStore } from '../../store/objects.js';
+import { currentSettings } from '../../store/settings.js';
 import type { Message } from '../../ui/message.js';
 import { useStored } from '../use-stored.js';
-import { loadOffer, type Offer } from './load-offer.js';
+import { offerLoader, type Load, type Offer } from './load-offer.js';
 import { useWriting, type Writing } from './use-writing.js';
-import { replacedWords, savedWords, UNDONE } from './words.js';
+import { savedWords, UNDONE } from './words.js';
 
 export interface Saving extends Omit<Writing, 'write'> {
   /** Undefined until the store has answered. */
@@ -19,7 +21,15 @@ export interface Saving extends Omit<Writing, 'write'> {
   /** One tap. It goes into General, and where it is in a sheet by now, the list opens instead. */
   readonly saveNow: () => void;
   /** As it is ticked. The answer says whether it is done. */
-  readonly saveTicks: (list: SaveList, ticks: Ticks) => Promise<boolean>;
+  readonly saveTicks: (ticked: Ticked) => Promise<boolean>;
+}
+
+/** What somebody has chosen in the list. */
+export interface Ticked {
+  readonly list: SaveList;
+  readonly ticks: Ticks;
+  /** The name of a new sheet that the asana comes into too. */
+  readonly newName?: string;
 }
 
 interface Done {
@@ -31,17 +41,25 @@ interface Done {
 const store = async (into: ObjectStore, plan: SavePlan): Promise<Done> =>
   ({ plan, stored: plan.changes.length === 0 ? [] : await into.change(plan.changes) });
 
-/** What the tick takes out of a sheet, unless it is an earlier version of the same asana. */
-const replacedBy = ({ savable: { asana }, sheets }: SaveList, ticks: Ticks): readonly string[] =>
-  sheets.flatMap(({ rows }) => rows.flatMap(({ key, does, pose, name }) => (does === 'replaces' && ticks.has(key) && pose !== asana.pose.id ? [name ?? ''] : [])));
-
 /** With what is stored at this moment. Undefined when a sheet shows the asana already. */
-const storeNow = async (into: ObjectStore, id: string): Promise<(Done & { readonly replaced: readonly string[] }) | undefined> => {
-  const { list, refused } = await loadOffer(into, id);
+const storeNow = async (into: ObjectStore, load: Load): Promise<Done | undefined> => {
+  const { list, refused } = await load(into);
   if (isSaved(list)) return undefined;
   if (refused !== undefined) throw new StoreError(refused);
-  const ticks = firstTicks(list);
-  return { ...await store(into, await planSave(list, ticks)), replaced: replacedBy(list, ticks) };
+  return store(into, await planSave(list, firstTicks(list)));
+};
+
+/** The new sheet comes first, because it is what somebody has just named. */
+const planTicked = async ({ list, ticks, newName }: Ticked): Promise<SavePlan> => {
+  if (newName === undefined) return planSave(list, ticks);
+  const { sheets } = await saveList(list.savable, [newSheet(await currentSettings(), newName)]);
+  return planSave({ ...list, sheets: [...sheets, ...list.sheets] }, new Set([...ticks, ...sheets.flatMap(({ rows }) => rows.map(({ key }) => key))]));
+};
+
+/** Only a bundled series can be copied, and only its own steps lead here. */
+const seriesBehind = (): string | undefined => {
+  const from = openedFrom();
+  return from?.page === 'sheet' ? from.id : undefined;
 };
 
 const undoWith = ({ write }: Writing, { plan, stored }: Done) => (): void => void write((into) => into.change(undoSave(plan, stored)), {
@@ -50,23 +68,28 @@ const undoWith = ({ write }: Writing, { plan, stored }: Done) => (): void => voi
 
 /** Everything that the button of an asana and its list "Save to" do. The page has it, so that Undo is there when the list has closed. */
 export const useSaving = (id: string): Saving => {
-  const { answer: offer, retry } = useStored(useCallback((from: ObjectStore) => loadOffer(from, id), [id]));
+  const load = useMemo(() => offerLoader(id, seriesBehind()), [id]);
+  const { answer: offer, retry } = useStored(load);
   const writing = useWriting(offer);
   const openList = (): void => goTo({ page: 'asana-save', id });
 
-  const say = (done: Done, more: Message['actions'] = [], addition = ''): Message | undefined => (done.plan.changes.length === 0
+  const say = (done: Done, more: Message['actions'] = []): Message | undefined => (done.plan.changes.length === 0
     ? undefined
-    : { text: `${savedWords(done.plan)}${addition}`, tone: 'done', actions: [{ label: 'Undo', run: undoWith(writing, done) }, ...more] });
+    : { text: savedWords(done.plan), tone: 'done', actions: [{ label: 'Undo', run: undoWith(writing, done) }, ...more] });
 
   const saveNow = async (): Promise<void> => {
-    const done = await writing.write(async (into) => ({ now: await storeNow(into, id) }), {
-      say: ({ now }) => now && say(now, [{ label: 'Other sheets', run: openList }], replacedWords(now.replaced)), failed: 'failed',
+    const done = await writing.write(async (into) => ({ now: await storeNow(into, load) }), {
+      say: ({ now }) => now && say(now, [{ label: 'Other sheets', run: openList }]), failed: 'failed',
     });
     if (done !== undefined && done.now === undefined) openList();
   };
 
-  const saveTicks = async (list: SaveList, ticks: Ticks): Promise<boolean> =>
-    await writing.write(async (into) => store(into, await planSave(list, ticks)), { say: (done) => say(done), failed: 'failed' }) !== undefined;
+  const saveTicks = async (ticked: Ticked): Promise<boolean> => {
+    const done = await writing.write(async (into) => store(into, await planTicked(ticked)), { say: (one) => say(one), failed: 'failed' });
+    // After a fault the list may be an old one.
+    if (done === undefined) retry();
+    return done !== undefined;
+  };
 
   const { step, message, dismiss, forgetFault } = writing;
   return { step, message, dismiss, forgetFault, offer, retry, openList, saveNow: () => void saveNow(), saveTicks };

@@ -27,7 +27,7 @@ let shown = '';
 let opened: Opened | undefined;
 
 /** The name of the entry that is shown now. A new one gets it here. */
-const entryName = (): string => {
+export const entryName = (): string => {
   const { entry } = (history.state ?? {}) as { readonly entry?: string };
   if (entry !== undefined) return entry;
   const name = String(performance.timeOrigin + performance.now());

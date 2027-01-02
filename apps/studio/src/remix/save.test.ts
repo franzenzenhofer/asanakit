@@ -6,8 +6,10 @@ import { bundledText, mine, variationText } from '../../tests/store-documents.js
 import { libraryPose } from '../engine/library.js';
 import { sheetsShowing } from '../engine/membership.js';
 import { INITIAL_SETTINGS } from '../engine/settings.js';
+import { readWork, type Work } from '../engine/work.js';
 import { prepare, recordAfter, type StoreChange } from '../store/change.js';
 import type { StoredObject } from '../store/record.js';
+import { seriesCopy } from './copy.js';
 import { generalSheet } from './general.js';
 import { newSheet } from './new-sheet.js';
 import { planSave, undoSave, type SavePlan } from './save.js';
@@ -67,6 +69,28 @@ describe('an asana of the Library', () => {
     const plan = await planSave(list, keys(list, list.sheets[1]?.id ?? ''));
     expect(plan.into).toEqual([{ id: expect.stringMatching(/^evening-/) as string, name: 'Evening' }]);
     expect(plan.changes).toHaveLength(1);
+  });
+});
+
+describe('a copy of a series that is not stored yet', () => {
+  const copyOf = async (id: string, steps: readonly string[]): Promise<Work<'sheet'>> => seriesCopy(await readWork('sheet', await sheet(id, steps)), []);
+
+  it('has the asana already, so it is not saved there, and the tick makes the copy as it is', async () => {
+    const copy = await copyOf('sun', ['pose: vrksasana, side: left', 'pose: savasana', 'pose: vrksasana, side: right, note: Look up']);
+    const list = await saveList(tree(), [generalSheet(INITIAL_SETTINGS), copy]);
+    expect(isSaved(list)).toBe(false);
+    expect(rowsOf(list)[1]).toEqual([['brings', 'Tree Pose', [0, 2], false]]);
+    const plan = await planSave(list, keys(list, copy.document.id));
+    expect(plan).toMatchObject({ changes: [{ do: 'add' }], into: [{ name: 'Your copy of sun' }], outOf: [] });
+    expect(stepsOf(textOf(plan, copy.document.id))).toHaveLength(3);
+    expect((await planSave(list, new Set())).changes).toEqual([]);
+  });
+
+  it('gets a variation in the place of its original', async () => {
+    const copy = await copyOf('sun', ['pose: vrksasana, side: left', 'pose: savasana']);
+    const draft = await draftOf({ text: bundledText('vrksasana') }, 40, { isMine: false });
+    const list = await saveList(await ofDraft(draft, undefined), [copy]);
+    expect(rowsOf(list)).toEqual([[['replaces', 'Tree Pose', [0], false]]]);
   });
 });
 
@@ -200,6 +224,30 @@ it('a list that is read again keeps the ticks, and does not take the asana out o
   const now = await saveList(tree(), [tuesday, await sheet('sunday', ['pose: vrksasana', 'pose: savasana'])]);
   const ticks = ticksAfter(before, now, keys(before, 'tuesday'));
   expect((await planSave(now, ticks)).changes).toMatchObject([{ do: 'replace', was: tuesday }]);
+});
+
+describe('General collects', () => {
+  const ticked = async (list: SaveList): Promise<SavePlan> => planSave(list, firstTicks(list));
+
+  it('a variation comes beside its original there, and takes its place in another sheet', async () => {
+    const draft = await draftOf({ text: bundledText('vrksasana') }, 40, { isMine: false });
+    const sheets = await Promise.all([sheet('general', ['pose: vrksasana']), sheet('tuesday', ['pose: vrksasana'])]);
+    const list = await saveList(await ofDraft(draft, undefined), sheets);
+    expect(rowsOf(list)).toEqual([[['adds', undefined, [], false]], [['replaces', 'Tree Pose', [0], false]]]);
+    const steps = stepsOf(textOf(await ticked(list), 'general'));
+    expect(steps).toHaveLength(2);
+    expect(steps[0]).toContain('vrksasana');
+  });
+
+  it('a newer version of the same variation takes the place of the older one there', async () => {
+    const stored = await recordOf(mine(stance(10)));
+    const draft = await draftOf({ text: stance(10) }, 40, { isMine: true });
+    const list = await saveList(await ofDraft(draft, stored), [await sheet('general', ['pose: savasana', STANCE])]);
+    expect(rowsOf(list)).toEqual([[['replaces', 'Short stance', [1], false]]]);
+    const text = textOf(await ticked(list), 'general');
+    expect(stepsOf(text)).toHaveLength(2);
+    expect(text).toContain('shinL: 40');
+  });
 });
 
 it('Undo is the way back in one step: the last change first, and the draft is there again', async () => {

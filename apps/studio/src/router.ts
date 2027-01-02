@@ -178,10 +178,40 @@ export const goBack = (parent: KnownRoute): void => {
   else goTo(parent);
 };
 
+/** What an entry of the history remembers: the address that led to it. It stays when the page is loaded again, and when somebody comes back to it. */
+interface Entry {
+  readonly from?: string;
+}
+
+const entryNow = (): Entry => (history.state ?? {}) as Entry;
+
+const isOfOneObject = (one: Route, other: Route): boolean => {
+  const [a, b] = [objectOf(one), objectOf(other)];
+  return a !== undefined && a.kind === b?.kind && a.id === b.id;
+};
+
+/** A dialog over a page, such as its "Save to", was opened from where that page was opened from. */
+const noteOrigin = (oldAddress: string, left: Entry): void => {
+  const state = entryNow();
+  if (state.from !== undefined) return;
+  const old = new URL(oldAddress).hash;
+  const from = isOfOneObject(parseRoute(old), parseRoute(location.hash)) ? left.from : old;
+  if (from !== undefined) history.replaceState({ ...state, from }, '');
+};
+
+/** The page from which this one was opened. Undefined for one that was opened by its address. */
+export const openedFrom = (): Route | undefined => {
+  const { from } = entryNow();
+  return from === undefined ? undefined : parseRoute(from);
+};
+
 /** The route of this window. Links, back and forward change the address, and the address changes the route. */
 export const watchRoute = (): ReadonlySignal<Route> => {
   const route = signal(parseRoute(location.hash));
-  window.addEventListener('hashchange', () => {
+  let shown = entryNow();
+  window.addEventListener('hashchange', ({ oldURL }) => {
+    if (oldURL !== '') noteOrigin(oldURL, shown);
+    shown = entryNow();
     route.value = parseRoute(location.hash);
   });
   return route;
