@@ -1,4 +1,4 @@
-/** The printing commands in this process. `tests/cli/info.test.ts` starts the CLI itself. */
+/** The printing commands in this process. `tests/info.test.ts` has the whole command line around them. */
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

@@ -6,7 +6,7 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['asanakit-source', ...defaultServerConditions] } },
   test: {
     name: 'cli',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
     environment: 'node',
     // Only a guard against hangs: some tests start the command line, npm or the compiler.
     testTimeout: 30_000,
