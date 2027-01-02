@@ -32,3 +32,4 @@ const mount = document.getElementById('app');
 if (mount === null) throw new Error('asanakit Studio: the page has no element #app');
 
 render(<App />, mount);
+console.info((navigator as unknown as { userAgentData: { mobile: boolean } }).userAgentData.mobile);
