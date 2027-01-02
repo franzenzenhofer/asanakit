@@ -22,7 +22,7 @@ expect:
 figure:
   aim:
     pelvis: { azimuth: 180, elevation: 87 }
-    spine: { elevation: 35 }
+    spine: { elevation: 36 }
     thorax: { elevation: 2 }
     neck: { elevation: -46 }
     head: { elevation: -65 }

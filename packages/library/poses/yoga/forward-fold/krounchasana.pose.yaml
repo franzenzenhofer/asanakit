@@ -42,7 +42,7 @@ figure:
     shinL: { twist: -4 }
     footL: { flex: 22, abduct: -3, twist: -2 }
     hipR: { flex: 9, abduct: 13, twist: 2 }
-    thighR: { flex: 73, abduct: 13, twist: -58 }
+    thighR: { flex: 73, abduct: 16, twist: -58 }
     shinR: { flex: 156, twist: -24 }
     footR: { flex: -83, abduct: -18, twist: -2 }
 props:

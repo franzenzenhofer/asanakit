@@ -24,7 +24,7 @@ figure:
   root:
     pitch: 4
   aim:
-    pelvis: { elevation: 62 }
+    pelvis: { elevation: 64 }
     spine: { elevation: 4 }
     thorax: { elevation: -27 }
     neck: { elevation: -25 }

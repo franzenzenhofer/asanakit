@@ -21,11 +21,11 @@ expect:
   - { stacked: [ ankleL, hipJointL ], within: 0.08 }
 figure:
   joints:
-    clavicleL: { flex: 12, abduct: -12, twist: -2 }
+    clavicleL: { flex: 12, abduct: -11, twist: -2 }
     upperArmL: { flex: 178, abduct: 39, twist: -20 }
     forearmL: { flex: 0, twist: -69 }
     handL: { flex: -34, abduct: 13, twist: -2 }
-    clavicleR: { flex: 12, abduct: -12, twist: -2 }
+    clavicleR: { flex: 12, abduct: -11, twist: -2 }
     upperArmR: { flex: 178, abduct: 39, twist: -20 }
     forearmR: { flex: 0, twist: -69 }
     handR: { flex: -34, abduct: 13, twist: -2 }

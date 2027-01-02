@@ -30,7 +30,7 @@ figure:
     pitch: 6
     roll: -9
   joints:
-    pelvis: { flex: 6, abduct: 17, twist: 4 }
+    pelvis: { flex: 6, abduct: 17, twist: 5 }
     spine: { flex: 24, abduct: 24, twist: -10 }
     thorax: { flex: 1, abduct: 21, twist: -34 }
     neck: { flex: 27, abduct: 29, twist: -40 }
