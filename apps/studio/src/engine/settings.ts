@@ -11,6 +11,14 @@ export interface Settings {
   readonly startSide: BodySide;
 }
 
+/** How figures are drawn and named on every screen. */
+export interface DrawingSettings {
+  readonly lines: 'fine' | 'medium' | 'strong';
+  /** The left side of the body, not the one that is further away. */
+  readonly left: 'grey' | 'black';
+  readonly names: 'english' | 'both' | 'sanskrit';
+}
+
 /** The first thing in a record that is no setting of this Studio. */
 export interface RefusedSetting {
   readonly field: string;
@@ -27,6 +35,18 @@ const { print: { style, paper }, startSide } = completeSheet(blankSheet());
 
 /** Of a device where nobody has chosen anything: what the engine takes for a sheet that says nothing. */
 export const INITIAL_SETTINGS: Settings = { style, paper, startSide };
+
+/** As the engine draws when it is asked for nothing. */
+export const INITIAL_DRAWING: DrawingSettings = { lines: 'medium', left: 'grey', names: 'both' };
+
+type Choices<Value extends string> = readonly { readonly value: Value; readonly label: string }[];
+
+/** What can be chosen, in the order in which it is offered. */
+export const DRAWING_CHOICES: { readonly [Field in keyof DrawingSettings]: Choices<DrawingSettings[Field]> } = {
+  lines: [{ value: 'fine', label: 'Fine' }, { value: 'medium', label: 'Medium' }, { value: 'strong', label: 'Strong' }],
+  left: [{ value: 'grey', label: 'Grey' }, { value: 'black', label: 'Black' }],
+  names: [{ value: 'english', label: 'English' }, { value: 'both', label: 'Both' }, { value: 'sanskrit', label: 'Sanskrit' }],
+};
 
 const isOneOf = (values: readonly string[]) => (value: unknown): boolean => typeof value === 'string' && values.includes(value);
 

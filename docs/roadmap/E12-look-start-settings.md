@@ -49,6 +49,7 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 - Steps: the three rows of switches go; Share, Export and Print into a menu. Front and back stay reachable with one tap.
 - Steps, left over from E12-06: a tap in a sheet opens the asana exactly as the sheet shows it, so with its side, camera, style and the drawing that the
   sheet means, also when only the sheet carries it. That needs an address with sheet, section and step.
+  The address is there, `#/sheet/<id>/asana/2-1`, and so is `openStep` in `engine/sheet-step.ts`, which opens the asana of a step; no page uses them yet.
   Save reads the three from the route of the page too: so "Your copy of <series>" is offered also after a reload or from a link, and exactly that
   step is ticked.
 - Proof: the figure takes the largest undivided area at 390x844 (measured); pictures looked at.
@@ -66,6 +67,9 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 - Files: `apps/studio/src/screens/settings/`, `src/engine/settings.ts`, `packages/engine/src/render/styles.ts`.
 - Steps: figure style, line strength, left side grey or black, lettering, muscles shown by default, names (English, Sanskrit, both), paper, start side with a small sheet. One rule: Settings counts for every screen; a sheet can keep its own style for print.
 - Why: today three rules for the style stand side by side, and a tap on an asana page changes the whole device.
+- Steps, done: `engine/settings.ts` has the options for lines, left side and names, with their choices and first values. Nothing stores or shows them yet.
+- Steps, left: the record of the settings gets them, each one required; then `remix/new-sheet.ts` and `remix/general.ts`, which take all but the side for the print of
+  a sheet, must name what they take, and `remix/settings-import.ts` must compare all of them. Show them and use them on every screen. Lines and left side need E13-20.
 - Proof: each choice changes the live figure, every screen and a new print; stored and restored.
 - Depends on: E12-02, E13-20. Size: M.
 
