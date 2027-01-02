@@ -716,6 +716,17 @@ went to the second, which the YJ list has under it.
   Form: Balance on the forearms, head lifted, back arched, knees bent, soles on the head.
   Note: LOY II (386/538) is the same from the handstand.
 
+### Of the Ashtanga Intermediate series, not drawn
+
+Not counted in the table above, because no figure of their own is planned.
+
+- `nakrasana` | Nakrasana | LOY p. 105, plate 71; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo
+  Form: Hops in chaturanga-dandasana, the whole body in the air.
+  Note: Waits: a figure of the library rests on something, and landed this is chaturanga-dandasana.
+- `supta-urdhva-pada-vajrasana` | Supta Urdhva Pada Vajrasana | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo
+  Form: Roll back with the right foot in half lotus and held, then come up into the bound twist that is held.
+  Note: Decided: a sheet of the series uses bharadvajasana-ii for the held end, and its step says that one rolls back with the foot held first. The passage is not drawn.
+
 ## The Primary Series, in order
 
 Order, count, state, gaze and breaths: OUT and COUNT. The AYCT photo chart shows the same order. "Count" is the full vinyasa
