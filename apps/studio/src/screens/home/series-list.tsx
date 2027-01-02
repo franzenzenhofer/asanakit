@@ -3,7 +3,7 @@ import type { FigureView } from '../../engine/render.js';
 import { allSeries, type Series } from '../../engine/series.js';
 import { formatRoute } from '../../router.js';
 import { Figure } from '../../ui/figure.js';
-import { Ground } from '../../ui/ground.js';
+import { GroundUnder } from '../../ui/ground.js';
 import { countWords } from '../words.js';
 
 /** The same objects at every call, so that no figure is drawn again. */
@@ -22,10 +22,14 @@ const SeriesCard = ({ series }: { readonly series: Series }): JSX.Element => {
   const sample = sampleOf(series);
   return (
     <li>
-      <Ground />
       <div class="series">
         <span class="series-figures" aria-hidden="true">
-          {sample.map((view) => <Figure key={view.pose.id} view={view} place="sample" caption="beside" beside={sample} />)}
+          {sample.map((view) => (
+            <span key={view.pose.id} class="series-figure">
+              <Figure view={view} place="sample" caption="beside" beside={sample} />
+              <GroundUnder view={view} />
+            </span>
+          ))}
         </span>
         <a class="home-name" href={formatRoute({ page: 'sheet', id: series.id })}>{series.name}</a>
         <span>{countWords(series.steps, 'step')}</span>

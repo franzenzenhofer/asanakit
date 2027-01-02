@@ -113,11 +113,18 @@ const drawnStep = async (name: string): Promise<Locator> => {
 };
 
 describe('the ground of a sheet', () => {
-  it.each(['Easy Pose', 'Downward-Facing Dog', 'Corpse Pose'])('is touched by %s, from wherever that is seen', async (name) => {
+  it.each(['Mountain Pose', 'Downward-Facing Dog', "Child's Pose"])('is touched by %s', async (name) => {
     await open(HATHA);
     const step = await drawnStep(name);
     const line = await step.locator('.ground').evaluate((ground) => { const { top, height } = ground.getBoundingClientRect(); return top + height / 2; });
     expect(Math.abs((await inkOf(step)).bottom - line)).toBeLessThan(5);
+  });
+
+  it('is not below a figure that is seen from above, which lies on its mat', async () => {
+    await open(HATHA);
+    const step = await drawnStep('Corpse Pose');
+    expect(await step.locator('.ground').count()).toBe(0);
+    expect(await step.locator('[data-prop="mat"]').count()).toBe(1);
   });
 
   it('goes from edge to edge, and a body that lies has less room above it than one that stands', async () => {
@@ -154,7 +161,12 @@ describe('a bundled sheet on a laptop', () => {
     await left.scrollIntoViewIfNeeded();
     await Promise.all([left, right].map((step) => step.locator('.figure-drawing > svg').waitFor()));
     expect(Math.abs((await inkOf(left)).bottom - (await inkOf(right)).bottom)).toBeLessThan(5);
-    expect(await Promise.all([left, right].map((step) => step.locator('.ground').isVisible()))).toEqual([true, false]);
+    const grounds = await Promise.all([left, right].map((step) => step.locator('.ground').evaluate((ground) => {
+      const { left: from, right: to, top } = ground.getBoundingClientRect();
+      return { from: Math.round(from), to: Math.round(to), top };
+    })));
+    expect(grounds).toMatchObject([{ from: 0, to: LAPTOP.width / 2 }, { from: LAPTOP.width / 2, to: LAPTOP.width }]);
+    expect(grounds[0]?.top).toBe(grounds[1]?.top);
     const tops = await Promise.all([left, right].map((step) => step.locator('.step-name').evaluate((name) => name.getBoundingClientRect().top)));
     expect(tops[0]).toBe(tops[1]);
   });

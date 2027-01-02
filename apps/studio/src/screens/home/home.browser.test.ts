@@ -4,6 +4,7 @@ import { add, bareSheet, button, LAPTOP, open, openForEachTest, page, said, stor
 import { addDraft, addFlow } from '../../../tests/browser/access/fixtures.js';
 import { insecureStudio } from '../../../tests/browser/studio.js';
 import { poseText } from '../../../tests/store-documents.js';
+import { looksAlongFloor } from '../../engine/render.js';
 import { allSeries } from '../../engine/series.js';
 
 openForEachTest();
@@ -46,12 +47,20 @@ describe('on a first visit', () => {
       await page.setViewportSize(size);
       await open('#/home');
       await page.locator('.series-figures svg').nth(2).waitFor();
-      const ground = await page.locator('.series-list .ground').first().boundingBox();
-      const foot = await page.locator('.series-figures [data-bone]').evaluateAll((all) => Math.max(...all.map((one) => one.getBoundingClientRect().bottom).slice(0, 40)));
-      expect(Math.abs(foot - ((ground?.y ?? 0) + (ground?.height ?? 0) / 2))).toBeLessThan(3);
-      expect(ground?.x).toBeLessThanOrEqual(0);
-      expect((ground?.x ?? 0) + (ground?.width ?? 0)).toBeGreaterThanOrEqual(size.width);
-      expect(await page.locator('.series-list .ground:visible').count()).toBe(size === LAPTOP ? Math.ceil(allSeries().length / 3) : allSeries().length);
+      const figures = await page.locator('.series-figure').evaluateAll((all) => all.map((one) => {
+        const ground = one.querySelector('.ground')?.getBoundingClientRect();
+        const feet = Math.max(...[...one.querySelectorAll('[data-bone]')].map((bone) => bone.getBoundingClientRect().bottom));
+        return ground && { left: ground.left, right: ground.right, above: ground.top + ground.height / 2 - feet };
+      }));
+      const standing = figures.filter((one) => one !== undefined);
+      // Whoever is seen from above lies on the own mat, and has no ground.
+      expect(standing.length).toBe(allSeries().flatMap(({ sample }) => sample).filter(looksAlongFloor).length);
+      expect(Math.min(...standing.map(({ left }) => left))).toBeLessThanOrEqual(0);
+      expect(Math.max(...standing.map(({ right }) => right))).toBeGreaterThanOrEqual(size.width);
+      // Those further down are not drawn yet.
+      const drawn = standing.filter(({ above }) => Number.isFinite(above));
+      expect(drawn.length).toBeGreaterThan(3);
+      expect(drawn.filter(({ above }) => Math.abs(above) >= 3)).toEqual([]);
     }
   });
 });

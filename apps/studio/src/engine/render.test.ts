@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { contentHash, mirrorPose, parsePose, STYLE_IDS, STYLES, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { AIR, contentOf, inTurnOf, standIn, togetherOf, type Size } from './frame.js';
 import { libraryPoses } from './library.js';
-import { figurePicture, lookOf, THINNEST_PEN } from './render.js';
+import { figurePicture, lookOf, looksAlongFloor, pictureOf, THINNEST_PEN, type StyledView } from './render.js';
 
 const TOKENS = readFileSync(new URL('../../../../docs/design/tokens.css', import.meta.url), 'utf8');
 const token = (name: string): string | undefined => new RegExp(`--${name}: ([^;]+);`).exec(TOKENS)?.[1];
@@ -244,4 +244,21 @@ it('a figure that stands on the ground of the page has none of its own, and is a
   expect(own).toContain('data-prop="mat"');
   expect(onPage).not.toContain('data-prop');
   expect(lookOf({ pose: warrior, style: 'stick', ground: 'page' }, size)).not.toBe(lookOf({ pose: warrior, style: 'stick' }, size));
+});
+
+it('a figure that is seen from above keeps its mat on the page too, because there the floor is no line', () => {
+  const above = { pose: warrior, style: 'stick', ground: 'page', camera: { azimuth: 0, elevation: 30, roll: 0 } } as const;
+  expect(looksAlongFloor(above)).toBe(false);
+  expect(looksAlongFloor({ pose: warrior })).toBe(true);
+  expect(figurePicture(above, { width: 96, height: 96 }).svg).toContain('data-prop="mat"');
+});
+
+it('on the line of the page, one that lies on its mat lifts none of the figures beside it', () => {
+  const size = { width: 96, height: 96 };
+  const [tree, resting] = ['vrksasana', 'savasana'].map((id) => ({ pose: poseCalled(id), style: 'stick', ground: 'page' } as const)) as [StyledView, StyledView];
+  const beside = [tree, resting];
+  const [standing, lying, alone] = [pictureOf(tree, size, { beside }), pictureOf(resting, size, { beside }), pictureOf(tree, size, {})].map(({ options: { stand } }) => stand);
+  expect(standing?.scale).toBe(lying?.scale);
+  expect(standing?.floor).toBeCloseTo(alone?.floor ?? Number.NaN, 6);
+  expect(lying?.floor).toBeLessThan(standing?.floor ?? 0);
 });

@@ -4,7 +4,7 @@ import { inLines, riseOf, type Rise } from '../../engine/rise.js';
 import type { ReadSection, ReadStep } from '../../engine/sheet-reading.js';
 import { readWords, roundsWords, spokenStep } from '../../engine/step-words.js';
 import { Figure } from '../../ui/figure.js';
-import { Ground } from '../../ui/ground.js';
+import { GroundUnder } from '../../ui/ground.js';
 import { useWide } from '../../ui/use-wide.js';
 import { noFigureWords } from '../words.js';
 import { SectionLinks } from './section-links.js';
@@ -15,7 +15,10 @@ const COLUMNS = { phone: 1, laptop: 2 } as const;
 
 /** Empty when there is none: the words below the ground say why. */
 const StepFigure = ({ step: { figure, words } }: { readonly step: ReadStep }): JSX.Element => (
-  <div class="step-figure">{'missing' in figure || <Figure view={{ ...figure, ground: 'page' }} place="step" caption={words} />}</div>
+  <div class="step-figure">
+    {'missing' in figure || <Figure view={{ ...figure, ground: 'page' }} place="step" caption={words} />}
+    <GroundUnder view={'missing' in figure ? undefined : figure} />
+  </div>
 );
 
 /** For a step without a figure, whose words would say the whole step to somebody who cannot see it. */
@@ -45,10 +48,8 @@ interface StepProps {
   readonly rise: Rise;
 }
 
-/** The ground lies in the list and not in the step, so that the steps of one line stand on one. */
 const Step = ({ step, rise }: StepProps): JSX.Element => (
   <li class="step" data-rise={rise}>
-    <Ground />
     <div class="step-place">
       <StepFigure step={step} />
       <StepText step={step} />

@@ -51,6 +51,8 @@
   --gap: 3px;
   /* As a margin: from edge to edge of the window, for what stands in the middle of it. */
   --bleed: calc(50% - 50vw);
+  /* From the middle of the window to its edge. */
+  --half: 50vw;
   --elevation: none;
   --state-time: 120ms;
   --ease: ease-out;

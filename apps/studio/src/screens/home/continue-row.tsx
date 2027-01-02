@@ -2,7 +2,7 @@ import type { ComponentChildren, JSX, RefObject } from 'preact';
 import type { FigureView } from '../../engine/render.js';
 import { formatRoute } from '../../router.js';
 import { Figure } from '../../ui/figure.js';
-import { Ground } from '../../ui/ground.js';
+import { GroundUnder } from '../../ui/ground.js';
 import { Icon } from '../../ui/icon.js';
 import { coverWords, useCover, type Work } from '../my-work/cover.js';
 import { viewOf } from '../object-route.js';
@@ -26,8 +26,8 @@ const Row = ({ href, name, view, place, children }: RowProps): JSX.Element => (
         <a class="home-name" href={href}>{name}</a>
         {children}
       </div>
+      <GroundUnder view={view} />
     </div>
-    <Ground />
   </li>
 );
 

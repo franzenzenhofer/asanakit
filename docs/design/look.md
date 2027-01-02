@@ -4,6 +4,7 @@ Base: direction B of the three mockups of 2027-01-01. Changed by these decisions
 
 1. **Ground line.** From direction A: where figures stand one under another (series, Continue) and on the asana page, the ground line runs the full width of the screen
    and is the only separator. In rows of three small figures the row shares one line.
+   It is the floor seen from eye level: a figure whose camera looks down on the floor lies on its mat, as the engine draws it, and has no ground line in its place.
 2. **Accent: deep leaf green**, start from #246440. Not madder: in this app red says "this muscle works" and blue "this muscle is stretched", and an error is red. Green is used for
    the one filled button, ticks and the current tab. Nothing else.
 3. **Type.** Names, titles, section names and the teacher's cue in a book serif with true italic and full diacritics (EB Garamond to be tried first, Source Serif 4 as the other candidate;

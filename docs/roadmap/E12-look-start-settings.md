@@ -47,6 +47,10 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 - Goal: one very large figure, its names, what to do, Save and Edit. Below the figure only Muscles, Back view and 3D.
 - Files: `apps/studio/src/screens/asana/`.
 - Steps: the three rows of switches go; Share, Export and Print into a menu. Front and back stay reachable with one tap.
+- Steps, left over from E12-06: a tap in a sheet opens the asana exactly as the sheet shows it, so with its side, camera, style and the drawing that the
+  sheet means, also when only the sheet carries it. That needs an address with sheet, section and step.
+  Save reads the three from the route of the page too: so "Your copy of <series>" is offered also after a reload or from a link, and exactly that
+  step is ticked.
 - Proof: the figure takes the largest undivided area at 390x844 (measured); pictures looked at.
 - Depends on: E12-06, E11-06. Size: M.
 

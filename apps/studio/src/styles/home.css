@@ -19,10 +19,9 @@
   font: var(--title);
 }
 
-/* A ground is placed against its list and not its item, so the items of one line of the list stand on one ground. */
+/* What stands in one line has one ground, and each figure has its piece of it. */
 .continue,
 .series-list {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   margin: var(--s4) 0 0;
@@ -38,10 +37,15 @@
   gap: var(--s16) var(--s8);
 }
 
-:is(.continue, .series-list) .ground {
+.home .ground {
   position: absolute;
-  left: 0;
+  margin: var(--flat);
   pointer-events: none;
+}
+
+.continue .ground {
+  bottom: calc(var(--s2) * -1);
+  left: var(--bleed);
 }
 
 /* At the end of it lies the ground, also below a name that is taller than the figure. */
@@ -105,10 +109,6 @@
   margin-top: var(--s4);
 }
 
-.series-list .ground {
-  margin-top: calc(var(--sample) - var(--s4));
-}
-
 .series {
   position: relative;
   display: grid;
@@ -119,8 +119,32 @@
 
 .series-figures {
   display: flex;
-  justify-content: space-around;
   justify-self: stretch;
+}
+
+.series-figure {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+
+.series-figure > .ground {
+  bottom: var(--s2);
+  left: 0;
+  width: 100%;
+}
+
+/* As far as the edge of the window, which cuts off the rest. */
+.series-figure:first-child > .ground {
+  right: 0;
+  left: auto;
+  width: var(--half);
+}
+
+.series-figure:last-child > .ground {
+  width: var(--half);
 }
 
 :is(.continue-row, .series):has(.home-name:active) {
@@ -136,9 +160,30 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  /* One ground for a line, and not the same one twice. */
-  .continue > :nth-child(2n) .ground,
-  .series-list > :not(:nth-child(3n + 1)) .ground {
-    display: none;
+  /* From the middle between two rows to the edge of the window. One that is alone in its line has all of it. */
+  .continue > :nth-child(odd) .ground {
+    right: calc(var(--s3) * -1);
+    left: auto;
+    width: var(--half);
+  }
+
+  .continue > :nth-child(odd):last-child .ground {
+    right: calc(var(--s3) * -1 - var(--half));
+    width: 100vw;
+  }
+
+  .continue > :nth-child(even) .ground {
+    left: calc(var(--s3) * -1);
+    width: var(--half);
+  }
+
+  /* Within a line as far as the middle between two series. */
+  .series-list > :not(:nth-child(3n + 1)) > .series > .series-figures > .series-figure:first-child > .ground,
+  .series-list > :not(:nth-child(3n), :last-child) > .series > .series-figures > .series-figure:last-child > .ground {
+    width: calc(100% + var(--s4));
+  }
+
+  .series-list > :last-child > .series > .series-figures > .series-figure:last-child > .ground {
+    width: 100vw;
   }
 }
