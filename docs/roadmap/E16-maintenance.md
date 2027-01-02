@@ -46,11 +46,15 @@ Two tickets of other epics change their place by this review:
 - Why: in the full run at `ca6ac641` two files failed by their time limit alone (`in-front.test.ts:95` after 300 s, `last-bit.test.ts:32`
   after 120 s). Nobody runs 36 minutes before every commit, so faults reach `main`.
 - Files: `vitest.config.ts`, `package.json`, `tests/render/`, `tests/sample.ts` (new), `CLAUDE.md`, `docs/roadmap/README.md`.
-- Steps: a test in `tests/render` that walks the whole library gets the list of its asanas from one place. In the project `repo` that
-  list is a fixed sample: the eight of the golden sample, every asana on a list of known cases, and twelve more that are hard (bound,
-  folded, inverted). A second project `sweep` runs the same files over all asanas, without coverage, one file after the other in each
-  worker. `npm run check` is typecheck, lint, deps and `vitest run` without `sweep`. `npm run sweep` is the sweep. `npm run verify` is
-  both, then the builds. A time limit in the sweep counts for one asana, not for all.
+- Steps: every expensive walk over the whole library in `tests/render` and `tests/pdf` gets the list of its asanas from one place. In the
+  project `repo` that list is a fixed sample: the eight of the golden sample, every asana on a list of known cases, and twelve more that
+  are hard (bound, folded, inverted). The sweep runs the same files over all asanas, without coverage. `npm run check` is typecheck, lint,
+  deps and `vitest run`. `npm run sweep` is the sweep. `npm run verify` is both, then the coverage and the builds. A time limit in the
+  sweep counts for one asana, not for all.
+- Nine cheap walks keep all asanas in the quick gate: `floor-line`, `font`, `gaps`, `limbs-at-head`, `line-crumbs`, `paint-order`,
+  `straight-limbs`, `teaching` and `text`. Together they took 150 of the 7,485 s of the folder in the full run, 2 %.
+- The sweep is a script, `scripts/sweep.ts`, that starts Vitest by its API, and not a second project in `vitest.config.ts`. With such a
+  project the quick gate would have to name its projects with `--project`, and then the coverage map is empty.
 - Docs that this makes untrue, changed in the same commit: step 5 of "How to work a ticket" in `docs/roadmap/README.md` (`npm run verify`
   for every ticket) and the block "Run and check" in `CLAUDE.md`. A ticket that changes a picture or the engine still runs the sweep.
 - Proof: `npm run check` under five minutes on this machine with four workers, measured and written into `CLAUDE.md`. A planted fault
@@ -66,9 +70,9 @@ Two tickets of other epics change their place by this review:
   would take about twice as long as the whole run today. A new asana cannot change the result of another one.
 - Files: `tests/render/`, `tests/sweep/` (new), `scripts/sweep.ts` (new), `.gitignore`.
 - Steps: one picture of (asana, camera, style, options) is drawn and read once for all checks of a run, as E16-01 showed to be worth it.
-  The result of (check, asana) is stored in a folder outside git under a key: the content hash of the asana, the hash of every file
-  under `packages/engine/src`, and the hash of the check and its helpers. No shortcut in the key: a stale green is worse than a slow
-  run. `npm run sweep -- --all` ignores the store. The run prints how many results were taken from the store.
+  The result of (check, asana) is stored in a folder outside git under a key with everything that can change it: the asana, the check and
+  its helpers, the source, fonts and settings of every package, the lock file, what npm installed (Vitest among it), and the version of
+  Node. No shortcut in the key: a stale green is worse than a slow run. An empty or broken store knows nothing, so everything runs. `npm run sweep -- --all` ignores the store. The run prints how many results were taken from the store.
 - Proof: after a full sweep, a sweep with one new asana computes only its rows (counted). A change of one character in any file of the
   engine computes everything. A planted fault is found with a full store. The default figure still draws in about 1 ms (a number in
   the output, compared with the 1.0 ms of the review).
@@ -85,8 +89,12 @@ Two tickets of other epics change their place by this review:
   Vitest 5. Repair or file each flaky one. Then: jobs side by side for `check`, for the browser tests and for the
   builds; the sweep as a matrix of eight parts by asana; the store of E16-03 kept between runs with the cache of GitHub. The workflow
   also runs for a pull request, as it does now.
+- `npm run deploy` trusts the green run of a commit (`scripts/green-run.ts`), so a run may be green only when the sweep covered every asana
+  for exactly that state. Each part writes down the keys of its green results. A last job, which always runs, works out every key again
+  and is red if one is missing: a part that was cancelled, skipped or lost cannot be green.
+- A run of `main` takes nothing from the store of a pull request unless the whole key is the same.
 - Proof: ten runs in a row are green without a repeat. The longest job is under 15 minutes. A part of the sweep names the asana of a
-  planted fault.
+  planted fault. With one part left out the run is red.
 - Depends on: E16-03. Size: M.
 - When: before the new look goes live. Touches: every branch, once it is rebased.
 
