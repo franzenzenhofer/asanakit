@@ -267,7 +267,7 @@ describe('what a collection holds', () => {
     await button('Select').click();
     await tick('Course');
     await button('Delete').click();
-    await said('Course is in Recently deleted. What was in it stays in My work.');
+    await said('Course deleted. What was in it stays in My work');
     expect((await store.list()).objects).toHaveLength(3);
     await button('Undo').click();
     await itemsAre('course', 'tree palm crow');

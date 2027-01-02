@@ -12,7 +12,7 @@ scenario('e', 'a series becomes one of their own with an easier asana in it', as
   const { page } = teacher;
   const openSeries = async (): Promise<string> => {
     await teacher.goTo('Home');
-    await teacher.tap(page.locator('.series-list .card').getByRole('link', { name: SERIES, exact: true }));
+    await teacher.tap(page.locator('.object-card').getByRole('link', { name: SERIES, exact: true }));
     return teacher.figuresOf(SERIES);
   };
   await teacher.open();

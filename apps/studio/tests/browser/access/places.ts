@@ -64,12 +64,20 @@ const selectMonday = async (): Promise<void> => {
 
 const openHome = async (): Promise<void> => {
   await open('#/home');
-  await drawn('.series-list .card-figure');
+  await drawn('.home-card');
 };
 
 const HOME: States = [
-  { name: 'on a first visit', reach: async () => { await openHome(); await shows('Start your own'); } },
-  { name: 'with work to continue', reach: async () => { await addWork(); await addDraft(); await openHome(); await drawn('.continue .card-figure'); } },
+  { name: 'on a first visit', reach: async () => { await openHome(); } },
+  { name: 'with work to continue', reach: async () => { await addWork(); await addDraft(); await openHome(); await shows('shared with you'); } },
+  {
+    name: 'sheets to select',
+    reach: async () => { await addWork(); await openHome(); await button('Select').click(); await page.locator('.check-row', { hasText: 'Monday' }).click(); await shows('1 chosen'); },
+    exceptions: [
+      { rule: 'no-logo', element: 'body', reason: 'A task has the window for itself, and Close leads back.' },
+      { rule: 'no-settings', element: 'body', reason: 'A task has the window for itself, and Close leads back.' },
+    ],
+  },
   { name: 'something that nobody can read', reach: async () => { await damage(await addFlow()); await openHome(); await said('Studio cannot read the sheet'); } },
   {
     name: 'when a backup is due',

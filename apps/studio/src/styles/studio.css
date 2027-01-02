@@ -7,6 +7,9 @@
 @import './container.css';
 @import './figure.css';
 @import './card.css';
+@import './round-button.css';
+@import './bars.css';
+@import './object-card.css';
 @import './page.css';
 @import './row.css';
 @import './owner-mark.css';

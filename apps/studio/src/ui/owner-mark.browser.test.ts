@@ -19,18 +19,12 @@ const original = (place = 'body'): Locator => page.locator(place).getByRole('lin
 
 const SIZES = [{ width: 390, height: 844 }, { width: 320, height: 640 }, LAPTOP];
 
-it.each(SIZES)('from Home to the list "Save to", at $width', async (size) => {
+it.each(SIZES)('from My work to the list "Save to", at $width', async (size) => {
   await page.setViewportSize(size);
   await addFlow();
   await addShort();
   await addDay('received');
   await addDraft();
-
-  await open('#/home');
-  expect(await markAt('.continue .card', 'Tuesday beginners')).toEqual(['Your copy of Hatha Beginner Flow']);
-  expect(await markAt('.continue .card', 'Day')).toEqual(['Shared with you']);
-  expect(await markAt('.continue .card', 'Tree Pose')).toEqual(['Draft']);
-  expect(await marks(page.locator('.series-list'))).toEqual([]);
 
   await open('#/home/asanas');
   expect(await markAt('.object-row', 'Short stance')).toEqual(['Your variation']);
@@ -62,7 +56,7 @@ it.each(SIZES)('from Home to the list "Save to", at $width', async (size) => {
   expect(await marks(page.locator('.editor-head'))).toEqual(['Your variation']);
   // A new name takes nothing away.
   await page.getByLabel('Name', { exact: true }).fill('For Anna');
-  await expect.poll(() => marks(page.locator('.editor-head'))).toEqual(['Draft']);
+  await expect.poll(() => marks(page.locator('.editor-head'))).toEqual(['Not finished']);
   expect(await original('.editor-head').getAttribute('href')).toBe('#/asana/short/origin');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   expect(await markAt('[role="dialog"], dialog', 'For Anna')).toEqual(['Your variation']);
@@ -86,7 +80,7 @@ it('an asana of the Library has no mark, and its draft leads back to it', async 
   await page.locator('.editor-stage svg').first().waitFor();
   expect(await marks(page.locator('.editor-head'))).toEqual([]);
   await page.getByLabel('Name', { exact: true }).fill('Low tree');
-  await expect.poll(() => marks(page.locator('.editor-head'))).toEqual(['Draft']);
+  await expect.poll(() => marks(page.locator('.editor-head'))).toEqual(['Not finished']);
   await original('.editor-head').click();
   await title('Tree Pose').waitFor();
   expect(await marks(page.locator('.asana-head'))).toEqual([]);

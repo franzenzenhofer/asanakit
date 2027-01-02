@@ -31,16 +31,16 @@ const PX_PER_PT = 96 / 72;
 const LIGHT = 0.8;
 
 /** The only things that are filled: the one main button with red, and with ink what is ticked, chosen or has just been done. */
-const FILLED = /\.(button-primary|owner-dot|well|message-done)\b/;
+const FILLED = /\.(button-primary|main-button|owner-dot|well|message-done)\b/;
 
 /** Red has four places: the main button, "Yours", the glyph Saved, and the logo. */
-const RED = /^\.(button-primary|owner-dot|brand-mark)\b|^\.save-button \.button-secondary \.icon$/;
+const RED = /^\.(button-primary|main-button|owner-dot|brand-mark)\b|^\.save-button \.button-secondary \.icon$/;
 
 const COLOUR_PROPERTY = /^(color|background(?!-clip)|border|outline|fill|stroke|text-decoration|box-shadow|text-shadow|caret-color|accent-color|-webkit-tap)/;
 
 /** Every bare word such a property may hold. A named colour is none of them. */
 const COLOURLESS = new Set(
-  'none transparent currentcolor inherit inset solid underline collapse separate round top right bottom left center no-repeat calc'.split(' '),
+  'none transparent currentcolor inherit inset solid underline collapse separate round top right bottom left center no-repeat calc linear-gradient'.split(' '),
 );
 
 const COLOUR = /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color|color-mix)a?\(/i;

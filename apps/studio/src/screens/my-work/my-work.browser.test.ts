@@ -145,22 +145,22 @@ describe('deleting', () => {
     await open('#/home/sheets');
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await selectAndDelete('Tree');
-    await said('Tree is in Recently deleted.');
+    await said('Tree deleted');
     expect(await store.read('pose', 'tree')).toBeUndefined();
     await button('Undo').click();
-    await said('Tree is back in My work.');
+    await said('Tree restored');
     expect(await store.read('pose', 'tree')).toEqual(tree);
 
     await rows().waitFor();
     await selectAndDelete('Tree');
-    await said('Tree is in Recently deleted.');
+    await said('Tree deleted');
     await page.getByRole('tab', { name: 'Sheets' }).click();
     await rows().getByRole('img', { name: 'Low tree, front view.' }).locator('svg').waitFor();
 
     await link('Recently deleted').click();
     await rows().filter({ hasText: 'Deleted today, 30 days left' }).waitFor();
     await button('Restore Tree').click();
-    await said('Tree is back in My work.');
+    await said('Tree restored');
     await page.getByText('Nothing is here now.').waitFor();
     expect(await store.read('pose', 'tree')).toEqual(tree);
     await button('Back').click();
@@ -177,10 +177,10 @@ describe('deleting', () => {
     await page.getByRole('searchbox').fill('tree');
     await page.getByText('2 selected').waitFor();
     await button('Delete').click();
-    await said('2 asanas are in Recently deleted.');
+    await said('2 deleted');
     expect((await store.list()).objects.map(({ name }) => name)).toEqual(['Palm']);
     await button('Undo').click();
-    await said('2 asanas are back in My work.');
+    await said('2 restored');
     expect((await store.list()).objects).toHaveLength(3);
   });
 
@@ -193,7 +193,7 @@ describe('deleting', () => {
     await said("My work has 'Tree again' again, in another version.");
     expect((await store.list()).objects).toEqual([present]);
     await button('Exchange').click();
-    await said('Tree is back in My work.');
+    await said('Tree restored');
     expect((await store.list()).objects).toEqual([tree]);
     await button('Restore Tree again').waitFor();
   });
@@ -214,9 +214,9 @@ describe('deleting', () => {
     await button('Select').click();
     await pick(/^Big/);
     await button('Delete').click();
-    await said('This device has no room left to keep this for 30 days. Nothing was deleted.');
+    await said('This device has no room left to keep this for 30 days. Nothing was deleted');
     await button('Delete for good').click();
-    await said('gone for good.');
+    await said('deleted for good');
     expect((await store.list()).objects).toHaveLength(objects.length - 1);
     expect(await store.deleted()).toEqual([]);
   });
@@ -245,11 +245,11 @@ describe('what goes wrong', () => {
     await said("Studio cannot read the asana 'Old one'. It stays on this device as it is.");
     await said('is format 3');
     await page.locator('.message', { hasText: 'Old one' }).getByRole('button', { name: 'Delete' }).click();
-    await said('Old one is in Recently deleted.');
+    await said('Old one deleted');
     await link('Recently deleted').click();
     await rows().filter({ hasText: 'Studio cannot read this asana' }).waitFor();
     await button('Restore Old one').click();
-    await said('Old one is back in My work.');
+    await said('Old one restored');
     expect(await askDatabase(other, 'get', ['pose', 'old'])).toEqual(record);
   });
 

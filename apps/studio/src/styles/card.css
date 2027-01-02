@@ -12,20 +12,10 @@
   background: var(--well);
 }
 
-.card-above,
-.card-beside {
-  position: relative;
-}
-
 .card-above {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-}
-
-.card-beside {
-  display: flex;
-  align-items: end;
-  gap: var(--s4);
 }
 
 .card-words {

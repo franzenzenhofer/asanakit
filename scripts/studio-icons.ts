@@ -17,6 +17,7 @@ type Shape = readonly [tag: string, attributes: Readonly<Record<string, string>>
 
 /** Our name, which says what the icon is for, and the name in Lucide. */
 const FROM_LUCIDE = {
+  home: 'house',
   settings: 'settings',
   back: 'chevron-left',
   forward: 'chevron-right',
@@ -30,6 +31,7 @@ const FROM_LUCIDE = {
   share: 'share',
   'add-home': 'square-plus',
   grip: 'equal',
+  delete: 'trash',
   notice: 'triangle-exclamation-point',
 } as const;
 
@@ -40,8 +42,13 @@ const LIST: readonly Shape[] = [
   ['path', { d: 'M11 4h10.5M11 9.5h10.5M15 18h6.5' }],
 ];
 
-/** What Lucide lacks. */
+/** What Lucide lacks. Asanas is Warrior II on a ground line, from the points of the engine. */
 const OWN: Readonly<Record<string, readonly Shape[]>> = {
+  asanas: [
+    ['path', { class: 'icon-bold', d: 'M1.5 7.6L9.7 7.6L11.9 7.6L14.1 7.7L22.3 7.7M11.9 7.6L12 13.6M12 13.6L10.4 13.8L5 13.8L5 19.3M12 13.6L13.5 13.4L18 16.3L22.5 19.2' }],
+    ['circle', { cx: '11.9', cy: '4.8', r: '2', class: 'icon-dot' }],
+    ['path', { d: 'M2.5 21.6h19' }],
+  ],
   saved: [...LIST, ['path', { class: 'icon-bold', d: 'M1.85 18.6l3 3.1 5.3-7.1' }]],
 };
 

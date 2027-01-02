@@ -1,4 +1,5 @@
 import { completeSheet, expandSheet, type PoseSpec, type SearchablePose, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { evenly, MOST_FIGURES } from './evenly.js';
 import { bundledLibrary } from './library.js';
 import type { StyledView } from './render.js';
 
@@ -6,7 +7,7 @@ import type { StyledView } from './render.js';
 export interface Series extends SearchablePose {
   /** The first figure, as for every other sheet. */
   readonly cover: StyledView | undefined;
-  /** Three figures from all over it: the first ones of most series are alike. */
+  /** Figures from all over it: the first ones of most series are alike. */
   readonly sample: readonly StyledView[];
   readonly steps: number;
 }
@@ -16,9 +17,6 @@ interface Graded {
   /** The mean of its asanas, from 1 to 5. */
   readonly difficulty: number;
 }
-
-/** From the middle of each third. */
-const PLACES = [1 / 6, 3 / 6, 5 / 6] as const;
 
 const meanOf = (numbers: readonly number[]): number => numbers.reduce((sum, one) => sum + one, 0) / Math.max(numbers.length, 1);
 
@@ -36,7 +34,7 @@ const grade = (sheet: SheetSpecInput): Graded => {
     series: {
       id, name, aliases: [], tags: [],
       cover: shown.slice(0, 1).map(viewOf)[0],
-      sample: PLACES.flatMap((place) => different[Math.floor(place * different.length)] ?? []).map(viewOf),
+      sample: evenly(different, MOST_FIGURES).map(viewOf),
       steps: sections.reduce((sum, { steps }) => sum + steps.length, 0),
     },
   };

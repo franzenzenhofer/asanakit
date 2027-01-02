@@ -11,8 +11,6 @@ html {
   font: var(--label);
   font-synthesis: none;
   overflow-wrap: anywhere;
-  /* What gets the focus must not end up under the dock. */
-  scroll-padding-bottom: calc(var(--dock) + var(--safe));
 }
 
 body {
@@ -74,20 +72,20 @@ h1 {
 
 /* The first line of every screen. */
 .top-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--hit) minmax(0, 1fr) var(--hit);
   align-items: center;
-  gap: var(--s4);
   min-height: var(--top);
   padding-inline: var(--side);
 }
 
 .logo {
   display: flex;
-  flex: none;
+  grid-column: 2;
+  justify-self: center;
   align-items: center;
   gap: var(--s2);
   min-height: var(--hit);
-  margin-right: auto;
   color: var(--ink);
   text-decoration: none;
 }
@@ -100,6 +98,8 @@ h1 {
   width: var(--hit);
   height: var(--hit);
   margin-right: calc(var(--s2) * -1);
+  margin-left: auto;
+  border-radius: var(--round);
   color: var(--ink);
   transition: background-color var(--press-time) var(--ease);
 }
@@ -129,18 +129,10 @@ h1 {
   letter-spacing: var(--space-wordmark);
 }
 
-/* Sticky, not fixed: the dock keeps its own room at the end of the page, also when its words wrap. */
+/* The two places on a laptop. */
 .navigation {
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s4);
-  /* The room above and below a link holds its focus ring. */
-  padding: calc((var(--dock) - var(--hit)) / 2) var(--side);
-  padding-bottom: calc((var(--dock) - var(--hit)) / 2 + var(--safe));
-  background: var(--paper);
+  display: flex;
+  gap: var(--s8);
 }
 
 .navigation a {
@@ -150,45 +142,21 @@ h1 {
   color: var(--ink);
   font: var(--word-tab);
   text-decoration: none;
-  transition: background-color var(--press-time) var(--ease);
-}
-
-.navigation a:active {
-  background: var(--well);
-}
-
-/* The mark is as wide as the word, and as near to it as a line that is drawn below. */
-.navigation span {
-  padding-bottom: var(--s1);
-  border-bottom: var(--stroke) solid transparent;
-}
-
-.navigation a[aria-current] > span {
-  border-color: var(--ink);
 }
 
 @media (min-width: var(--bp-laptop)) {
-  html {
-    scroll-padding-bottom: 0;
-  }
-
   main {
     padding: var(--s6) max(var(--side), calc((100% - var(--page)) / 2));
   }
 
   .top-bar {
+    display: flex;
+    gap: var(--s8);
     padding-inline: max(var(--side), calc((100% - var(--page)) / 2));
   }
 
   /* What fills the window has its first line from edge to edge, too. */
   .shell:has(.editor, .builder-panes, .desk) .top-bar {
     padding-inline: var(--side);
-  }
-
-  .navigation {
-    position: static;
-    display: flex;
-    gap: var(--s8);
-    padding: 0;
   }
 }

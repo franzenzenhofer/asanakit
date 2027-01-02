@@ -14,7 +14,7 @@ interface MessageAction {
 }
 
 export interface Message {
-  /** Names the object: "Tuesday beginners deleted." */
+  /** Names the object: "Tuesday beginners deleted" */
   readonly text: string;
   /** `done` reports a change, `decision` asks for one, `warning` says what is not right and stops nothing, `error` says what failed. */
   readonly tone: 'done' | 'decision' | 'warning' | 'error';

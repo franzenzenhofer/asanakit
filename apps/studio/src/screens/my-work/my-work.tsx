@@ -2,8 +2,7 @@ import type { JSX } from 'preact';
 import type { DocumentKind } from '../../engine/documents.js';
 import { listWork } from '../../engine/listed-work.js';
 import { formatRoute, goTo, pageOf, type WorkTab } from '../../router.js';
-import { lastBackup } from '../../store/backup.js';
-import { backupState, type BackupState } from '../../store/backup-age.js';
+import type { BackupState } from '../../store/backup-age.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { lastChangedFirst, type UnreadableObject } from '../../store/record.js';
 import { Button } from '../../ui/button.js';
@@ -15,6 +14,7 @@ import { makeCollection } from '../collection/open-collection.js';
 import { useStored } from '../use-stored.js';
 import { faultWords } from '../words.js';
 import { BackupLine } from './backup-line.js';
+import { backupOf } from './backup-state.js';
 import { makeSheet } from './make-sheet.js';
 import { openTab, Panel, query, type Works } from './panel.js';
 import { Unreadable } from './unreadable.js';
@@ -23,19 +23,18 @@ import { useChanges, type Changes } from './use-changes.js';
 interface Shelf {
   readonly works: Works;
   readonly unreadable: readonly UnreadableObject[];
-  /** Missing when there is nothing that a backup could hold. Somebody with a draft alone has something to lose too. */
   readonly backup: BackupState | undefined;
 }
 
 const readShelf = async (store: ObjectStore): Promise<Shelf> => {
-  const { objects, unreadable, drafts } = await store.work();
-  const isNothing = [objects, unreadable, drafts.drafts, drafts.unreadable].every(({ length }) => length === 0);
+  const work = await store.work();
+  const { objects, unreadable } = work;
   const works = objects.toSorted(lastChangedFirst).map((object) => listWork(object));
   const of = (kind: DocumentKind): Works['sheets'] => works.filter(({ object }) => object.kind === kind);
   return {
     works: { sheets: of('sheet'), asanas: of('pose'), collections: of('collection') },
     unreadable,
-    backup: isNothing ? undefined : backupState(objects, await lastBackup(), new Date()),
+    backup: await backupOf(work),
   };
 };
 

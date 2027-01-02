@@ -3,128 +3,173 @@ import { describe, expect, it } from 'vitest';
 import { add, bareSheet, button, LAPTOP, open, openForEachTest, page, said, store, title } from '../../../tests/browser/builder-tab.js';
 import { addDraft, addFlow } from '../../../tests/browser/access/fixtures.js';
 import { insecureStudio } from '../../../tests/browser/studio.js';
-import { poseText } from '../../../tests/store-documents.js';
-import { looksAlongFloor } from '../../engine/render.js';
 import { allSeries } from '../../engine/series.js';
 
 openForEachTest();
 
-const link = (name: string): Locator => page.getByRole('link', { name, exact: true });
+const PHONE = { width: 390, height: 844 };
 
-const rowOf = (name: string): Locator => page.locator('.continue .card', { hasText: name });
+const link = (name: string): Locator => page.getByRole('link', { name, exact: true });
 
 const heading = (name: string): Locator => page.getByRole('heading', { level: 2, name, exact: true });
 
-const continued = (): Promise<string[]> => page.locator('.continue .card-name').allTextContents();
+/** The one card below the painting. */
+const first = (): Locator => page.locator('.home-card .object-card');
 
-const topOf = async (place: Locator): Promise<number> => (await place.boundingBox())?.y ?? Number.NaN;
+const firstName = async (): Promise<string | null> => first().locator('.card-name').textContent();
+
+const listOf = (name: string): Locator => page.locator('section', { has: heading(name) });
+
+const namesIn = (name: string): Promise<string[]> => listOf(name).locator('.card-name').allTextContents();
+
+const boxOf = async (place: Locator): Promise<{ readonly x: number; readonly y: number; readonly width: number; readonly height: number }> => {
+  const box = await place.boundingBox();
+  if (box === null) throw new Error('it is not on the page');
+  return box;
+};
+
+/** Five sheets, of which Class 5 and then Class 2 were opened. */
+const openWithFive = async (): Promise<void> => {
+  for (let n = 1; n <= 5; n += 1) await add(bareSheet(`class-${n}`, `Class ${n}`));
+  for (const n of [5, 2]) {
+    await open(`#/sheet/class-${n}`);
+    await title(`Class ${n}`).waitFor();
+    await page.waitForTimeout(50);
+  }
+  await open('#/home');
+  await first().waitFor();
+};
 
 describe('on a first visit', () => {
-  it('a new sheet is one tap away, and so is every series, the easiest first', async () => {
+  it('the card offers the easiest series, and every other one stands below', async () => {
     await open('#/');
-    await heading('Or begin with a series').waitFor();
-    expect(await page.locator('.series-list .card-name').allTextContents()).toEqual(allSeries().map(({ name }) => name));
-    expect(await page.locator('.series-list .card-name').first().getAttribute('href')).toBe(`#/sheet/${allSeries()[0]?.id ?? ''}`);
-    expect(await heading('Continue').count()).toBe(0);
-    expect(await link('All sheets').count()).toBe(0);
+    await first().waitFor();
+    const [easiest = '', ...others] = allSeries().map(({ name }) => name);
+    expect(await firstName()).toBe(easiest);
+    expect(await namesIn('Series')).toEqual(others);
+    expect([await heading('Your sheets').count(), await heading('Not finished').count()]).toEqual([0, 0]);
+    await first().click({ position: { x: 8, y: 8 } });
+    await title(easiest).waitFor();
+  });
+
+  it('a new sheet is one tap away', async () => {
+    await open('#/home');
     await button('New sheet').click();
     await title('New sheet').waitFor();
     const { objects: [sheet] } = await store.list();
     expect(sheet).toMatchObject({ kind: 'sheet', name: 'New sheet', origin: 'made-here' });
     expect(new URL(page.url()).hash).toBe(`#/sheet/${sheet?.id ?? ''}/edit`);
     await page.goBack();
-    await rowOf('New sheet').getByText('No steps yet').waitFor();
+    await first().getByText('No asanas yet').waitFor();
   });
 
-  it('a file can be brought in, and what was deleted can be found', async () => {
-    await open('#/home');
-    expect(await link('Import').getAttribute('href')).toBe('#/import');
-    expect(await link('Recently deleted').getAttribute('href')).toBe('#/home/deleted');
-  });
-
-  it('all figures of a line stand on one ground, which goes from edge to edge', async () => {
-    for (const size of [{ width: 390, height: 844 }, LAPTOP]) {
+  it('a phone shows the painting, the whole card and the next heading without scrolling', async () => {
+    for (const size of [PHONE, { width: 320, height: 568 }]) {
       await page.setViewportSize(size);
       await open('#/home');
-      await page.locator('.series-list .card-figure svg').nth(2).waitFor();
-      const figures = await page.locator('.series-figure').evaluateAll((all) => all.map((one) => {
-        const ground = one.querySelector('.ground')?.getBoundingClientRect();
-        const feet = Math.max(...[...one.querySelectorAll('[data-bone]')].map((bone) => bone.getBoundingClientRect().bottom));
-        return ground && { left: ground.left, right: ground.right, above: ground.top + ground.height / 2 - feet };
-      }));
-      const standing = figures.filter((one) => one !== undefined);
-      // Whoever is seen from above lies on the own mat, and has no ground.
-      expect(standing.length).toBe(allSeries().flatMap(({ sample }) => sample).filter(looksAlongFloor).length);
-      expect(Math.min(...standing.map(({ left }) => left))).toBeLessThanOrEqual(0);
-      expect(Math.max(...standing.map(({ right }) => right))).toBeGreaterThanOrEqual(size.width);
-      // Those further down are not drawn yet.
-      const drawn = standing.filter(({ above }) => Number.isFinite(above));
-      expect(drawn.length).toBeGreaterThan(3);
-      expect(drawn.filter(({ above }) => Math.abs(above) >= 3)).toEqual([]);
+      await first().locator('[data-bone]').first().waitFor();
+      const bar = await boxOf(page.locator('.tab-bar'));
+      const [painting, card, next] = [await boxOf(page.locator('.painting')), await boxOf(first()), await boxOf(heading('Series'))];
+      expect(painting.height).toBeGreaterThan(90);
+      expect(card.y).toBeGreaterThanOrEqual(painting.y + painting.height);
+      expect(next.y + next.height).toBeLessThanOrEqual(bar.y);
+      expect(bar.y + bar.height).toBeCloseTo(size.height, 0);
     }
+  });
+
+  it('a laptop has the painting beside the card, and the button in the middle of the right column', async () => {
+    await page.setViewportSize(LAPTOP);
+    await open('#/home');
+    await first().waitFor();
+    const [painting, card, main] = [await boxOf(page.locator('.painting')), await boxOf(first()), await boxOf(button('New sheet'))];
+    expect(painting.x + painting.width).toBeLessThan(card.x);
+    expect(Math.abs(main.x + main.width / 2 - (card.x + card.width / 2))).toBeLessThan(2);
+    expect(main.y + main.height).toBeLessThan(LAPTOP.height);
   });
 });
 
 describe('on a later visit', () => {
-  it('of 37 sheets the three that were opened last come first, and one tap leads to all of them', async () => {
-    for (let n = 1; n <= 37; n += 1) await add(bareSheet(`class-${n}`, `Class ${n}`));
-    for (const id of ['class-5', 'class-20', 'class-11']) {
-      await open(`#/sheet/${id}`);
-      await title(`Class ${id.slice(6)}`).waitFor();
-      await page.waitForTimeout(50);
-    }
-    await open('#/home');
-    await heading('Continue').waitFor();
-    expect(await continued()).toEqual(['Class 11', 'Class 20', 'Class 5']);
-    expect(await topOf(heading('Continue'))).toBeLessThan(await topOf(button('New sheet')));
-    expect(await topOf(button('New sheet'))).toBeLessThan(await topOf(heading('Series')));
-    await link('All sheets').click();
-    await title('My work').waitFor();
-    await page.getByText('37 sheets', { exact: true }).waitFor();
-    await button('Back').click();
-    await heading('Continue').waitFor();
-    await link('Class 20').click();
-    await title('Class 20').waitFor();
+  it('the card is the sheet that was opened last, and the others follow in that order', async () => {
+    await openWithFive();
+    expect(await firstName()).toBe('Class 2');
+    expect((await namesIn('Your sheets'))[0]).toBe('Class 5');
+    expect(await namesIn('Your sheets')).toHaveLength(4);
+    expect(await namesIn('Series')).toEqual(allSeries().map(({ name }) => name));
+    await link('Class 5').click();
+    await title('Class 5').waitFor();
     await page.goBack();
-    await expect.poll(continued).toEqual(['Class 20', 'Class 11', 'Class 5']);
+    await expect.poll(firstName).toBe('Class 5');
   });
 
-  it('a row says what it is: a version of a series, a length, what was shared, or a draft that goes on where it was begun', async () => {
+  it('the card is an asana that is not finished, and goes on where that was begun', async () => {
+    await addFlow();
+    await addDraft();
+    await open('#/home');
+    await first().getByText('Not finished', { exact: true }).waitFor();
+    await first().locator('.figure svg').waitFor();
+    expect(await link('Tree Pose').getAttribute('href')).toBe('#/asana/vrksasana/edit');
+    expect(await namesIn('Your sheets')).toEqual(['Tuesday beginners']);
+    await open('#/sheet/flow');
+    await title('Tuesday beginners').waitFor();
+    await open('#/home');
+    await listOf('Not finished').getByText('Changed today').waitFor();
+    expect(await firstName()).toBe('Tuesday beginners');
+  });
+
+  it('a card shows figures of its sheet, and says what was shared', async () => {
     await addFlow();
     await add(bareSheet('monday', 'Monday'), 'received');
-    await addDraft();
+    await open('#/sheet/flow');
+    await title('Tuesday beginners').waitFor();
     await open('#/home');
-    await rowOf('Tuesday beginners').getByText('Your copy of Hatha Beginner Flow').waitFor();
-    await rowOf('Monday').getByText('Shared with you').waitFor();
-    await rowOf('Tree Pose').getByText('Draft', { exact: true }).waitFor();
-    await rowOf('Tree Pose').locator('.figure svg').first().waitFor();
-    expect(await link('Tree Pose').getAttribute('href')).toBe('#/asana/vrksasana/edit');
-    expect((await continued()).at(-1)).toBe('Tree Pose');
+    await expect.poll(() => first().locator('.figure').count()).toBe(4);
+    await listOf('Your sheets').getByText('No asanas yet, shared with you').waitFor();
   });
 
-  it('the figure of each row stands on the ground of its row', async () => {
-    await addFlow();
-    await addDraft();
-    for (const size of [{ width: 390, height: 844 }, LAPTOP]) {
-      await page.setViewportSize(size);
-      await open('#/home');
-      for (const name of ['Tuesday beginners', 'Tree Pose']) await rowOf(name).locator('.figure svg').first().waitFor();
-      const above = await page.locator('.continue > li').evaluateAll((rows) => rows.map((row) => {
-        const ground = row.querySelector('.ground')?.getBoundingClientRect();
-        const feet = Math.max(...[...row.querySelectorAll('[data-bone]')].map((bone) => bone.getBoundingClientRect().bottom));
-        return ground === undefined ? Number.NaN : ground.top + ground.height / 2 - feet;
-      }));
-      expect(above.length).toBe(2);
-      expect(above.filter((distance) => !(Math.abs(distance) < 3))).toEqual([]);
+  it('eight sheets can be searched, and seven are seen', async () => {
+    for (let n = 1; n <= 7; n += 1) await add(bareSheet(`class-${n}`, `Class ${n}`));
+    await open('#/home');
+    await heading('Your sheets').waitFor();
+    expect(await page.getByRole('searchbox').count()).toBe(0);
+    await add(bareSheet('hips', 'Hips and twists'));
+    await add(bareSheet('last', 'Last'));
+    await page.getByRole('searchbox', { name: 'Search your sheets' }).fill('hip');
+    await expect.poll(() => namesIn('Your sheets')).toEqual(['Hips and twists']);
+    await page.getByRole('searchbox').fill('zzz');
+    await page.getByText('No sheet of this name').waitFor();
+  });
+});
+
+describe('sheets are selected', () => {
+  const pick = (name: string): Locator => page.getByRole('checkbox', { name: new RegExp(`^${name}`) });
+
+  it('to delete some together, which can be undone', async () => {
+    await openWithFive();
+    await button('Select').click();
+    await page.getByRole('heading', { name: '0 chosen' }).waitFor();
+    expect([await page.locator('.tab-bar').isVisible(), await page.locator('.top-bar').isVisible()]).toEqual([false, false]);
+    expect(await page.locator('.task .check-row').count()).toBe(5);
+    expect(await button('Delete').getAttribute('aria-disabled')).toBe('true');
+    await pick('Class 2').check();
+    await pick('Class 4').check();
+    await page.getByRole('heading', { name: '2 chosen' }).waitFor();
+    await button('Delete').click();
+    await said('2 deleted');
+    await expect.poll(async () => (await store.list()).objects.length).toBe(3);
+    await button('Undo').click();
+    await said('2 restored');
+    expect((await store.list()).objects).toHaveLength(5);
+  });
+
+  it('Close and Escape lead back, and nothing was changed', async () => {
+    await openWithFive();
+    for (const leave of [(): Promise<void> => button('Close').click(), (): Promise<void> => page.keyboard.press('Escape')]) {
+      await button('Select').click();
+      await pick('Class 1').check();
+      await leave();
+      await heading('Your sheets').waitFor();
     }
-  });
-
-  it('who has asanas and no sheet finds the way to them', async () => {
-    await add(poseText('tree', 'Tree'));
-    await open('#/home');
-    await heading('Start your own').waitFor();
-    await link('Your asanas').click();
-    await link('Tree').waitFor();
+    expect((await store.list()).objects).toHaveLength(5);
   });
 });
 
@@ -134,15 +179,15 @@ it('a backup that is due is asked for here, and what became of it is said here',
   await Promise.all([page.waitForEvent('download'), button('Back up now').click()]);
   await said('Your backup is the file');
   await page.reload();
-  await heading('Continue').waitFor();
+  await heading('Your sheets').waitFor();
   expect(await button('Back up now').count()).toBe(0);
 });
 
 it('without a store it says why, can be tried again, and has the series all the same', async () => {
   await page.goto(`${insecureStudio()}/#/home`);
   await said('Studio can keep your work only on a page whose address begins with https.');
-  await button('Retry').click();
+  await button('Try again').click();
   await said('Studio can keep your work only on a page whose address begins with https.');
-  expect(await page.locator('.series-list .card').count()).toBe(allSeries().length);
+  expect(await page.locator('.object-card').count()).toBe(allSeries().length);
   expect(await page.locator('nav a[aria-current]').allTextContents()).toEqual(['Home']);
 });

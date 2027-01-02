@@ -103,12 +103,16 @@
   --picker: 240px;
   --reading: 680px;
   --page: 1200px;
+  --column: 640px;
   --hit: 44px;
   --control: 48px;
   --field: 54px;
   --beside: 52px;
   --main: 70px;
   --tab-bar: 104px;
+  /* So far the round button stands out of the bar. */
+  --main-over: 22px;
+  --tab-mark: 22px;
   --dock: 56px;
   --safe: env(safe-area-inset-bottom, 0px);
   --icon: 24px;
@@ -117,13 +121,23 @@
   --icon-main: 28px;
   --tick: 30px;
   --thumb: 64px;
+  /* The room of a figure on a card. The drawing reaches so far beyond it, because the engine leaves air around each. */
+  --card-figure: 66px;
+  --card-figure-wide: 72px;
+  --row-figure: 72px;
+  --row-figure-wide: 92px;
+  --figure-air: 8px;
   --sample: 96px;
   --tile: 168px;
   --tile-wide: 216px;
   --step: 320px;
   --stage: 256px;
   --stage-wide: 520px;
-  --painting-limit: 356px;
+  --painting-limit: min(356px, 45dvh);
+  --painting-wide: 580px;
+  --start-card: 150px;
+  /* The next heading and a little of the card below it, seen without scrolling. */
+  --peek: 74px;
 
   /* Multiply by the projected length of the upright rig at the fitted scale. */
   --bone: 0.012;

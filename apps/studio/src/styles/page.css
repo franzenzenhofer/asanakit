@@ -37,15 +37,6 @@
   font: var(--label);
 }
 
-.section-large > .section-line {
-  margin-bottom: var(--s4);
-}
-
-.section-large > .section-line > h2 {
-  font: var(--title);
-  letter-spacing: var(--space-title);
-}
-
 .command-bar {
   position: sticky;
   bottom: 0;

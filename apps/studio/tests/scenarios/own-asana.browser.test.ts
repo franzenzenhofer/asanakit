@@ -29,7 +29,7 @@ scenario('d', 'an asana of the Library is made their own and saved to a new shee
   await teacher.sees(`Edit ${WARRIOR}`);
   await teacher.picture('01-editor');
   await teacher.pullDot('handL', { x: -20, y: -60 });
-  await teacher.reads('Draft');
+  await teacher.reads('Not finished');
   await teacher.picture('02-pulled');
   await teacher.tap(teacher.page.getByLabel('Name', { exact: true }));
   await teacher.write('Name', MINE);
@@ -45,7 +45,7 @@ scenario('d', 'an asana of the Library is made their own and saved to a new shee
   await teacher.picture('04-saved');
 
   await teacher.goTo('Home');
-  await teacher.page.locator('.continue').getByRole('link', { name: SHEET, exact: true }).waitFor();
+  await teacher.page.locator('.home').getByRole('link', { name: SHEET, exact: true }).waitFor();
   await teacher.goTo('Asanas');
   await teacher.sees('Asanas');
   expect(await openWarrior(teacher)).toBe(original);

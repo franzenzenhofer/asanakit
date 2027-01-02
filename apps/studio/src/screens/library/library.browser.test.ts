@@ -261,3 +261,12 @@ describe('what goes wrong', () => {
     await heading('Asanas');
   });
 });
+
+it('what the teacher made is one tap away, as soon as there is any', async () => {
+  await open('#/asanas');
+  await page.locator('.index-card').first().waitFor();
+  expect(await page.locator('.own-places').count()).toBe(0);
+  await add(poseText('tree', 'Tree'));
+  await page.getByRole('link', { name: 'Your asanas', exact: true }).click();
+  await page.getByRole('link', { name: 'Tree', exact: true }).waitFor();
+});

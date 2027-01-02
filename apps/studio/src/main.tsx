@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import type { JSX } from 'preact';
 import { placeOf, watchRoute } from './router.js';
+import { NewSheet } from './screens/my-work/new-sheet.js';
 import { Screen } from './screens/screen.js';
 import { SettingsTrouble } from './screens/settings/settings-trouble.js';
 import { watchSettings } from './store/chosen.js';
@@ -21,7 +22,7 @@ const App = (): JSX.Element => (
   <TypefaceGate>
     <Update />
     <Install route={route.value} />
-    <Shell route={route.value} place={placeOf(route.value, isOwn.value)}>
+    <Shell route={route.value} place={placeOf(route.value, isOwn.value)} newSheet={<NewSheet />}>
       <SettingsTrouble route={route.value} />
       <Screen route={route.value} />
     </Shell>

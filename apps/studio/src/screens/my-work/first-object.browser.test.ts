@@ -129,7 +129,7 @@ it.each([['on the home screen', true], ['in any other browser', undefined]])('%s
   await inBuilder();
   expect(await invitation().count()).toBe(0);
   await go('#/home');
-  await page.getByRole('heading', { name: 'Continue' }).waitFor();
+  await page.getByText('No asanas yet').waitFor();
   expect(await line().count()).toBe(0);
   await go('#/home/sheets');
   await line().getByText('No backup yet', { exact: true }).waitFor();

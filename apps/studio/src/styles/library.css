@@ -9,6 +9,12 @@
   min-width: 0;
 }
 
+.own-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s6);
+}
+
 .index-filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -74,7 +80,13 @@
 }
 
 @media (min-width: var(--bp-laptop)) {
-  .index-filters {
+  .own-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s6);
+}
+
+.index-filters {
     grid-template-columns: repeat(2, var(--filter));
   }
 

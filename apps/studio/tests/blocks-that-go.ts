@@ -33,20 +33,6 @@ export const BLOCKS_THAT_GO: Readonly<Record<string, { readonly ticket: string; 
       'ui/page-head.tsx',
     ],
   },
-  'top-bar': {
-    ticket: 'E17-15a',
-    users: [
-      'ui/dialog.tsx',
-      'ui/shell.tsx',
-    ],
-  },
-  navigation: {
-    ticket: 'E17-15a',
-    users: [
-      'ui/shell.tsx',
-      'ui/top-bar.tsx',
-    ],
-  },
   select: {
     ticket: 'E17-29',
     users: [
@@ -79,8 +65,6 @@ export const BLOCKS_THAT_GO: Readonly<Record<string, { readonly ticket: string; 
     ticket: 'E17-25',
     users: [
       'screens/asana/variations.tsx',
-      'screens/home/continue-row.tsx',
-      'screens/home/series-list.tsx',
       'screens/save/save-to.tsx',
       'screens/sheet/reading-list.tsx',
     ],

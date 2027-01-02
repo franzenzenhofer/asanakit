@@ -3,14 +3,14 @@ import { bundledLibrary } from './library.js';
 import { figurePicture } from './render.js';
 import { allSeries } from './series.js';
 
-it('every series is listed with its name, its steps and three different whole figures', () => {
+it('every series is listed with its name, its steps and four different whole figures', () => {
   const series = allSeries();
   expect(series.map(({ id }) => id).toSorted()).toEqual([...bundledLibrary().sheets.keys()].toSorted());
   for (const { id, name, steps, cover, sample } of series) {
     expect(name).toBe(bundledLibrary().sheets.get(id)?.name);
     expect(steps).toBeGreaterThan(4);
     expect(cover).toBeDefined();
-    expect(new Set(sample.map(({ pose }) => pose.id)).size).toBe(3);
+    expect(new Set(sample.map(({ pose }) => pose.id)).size).toBe(4);
     for (const view of sample) expect(figurePicture(view, { width: 96, height: 96 }).svg).toContain('<svg');
   }
 });

@@ -26,7 +26,7 @@ main:has(.editor) {
   min-height: calc(var(--base) * 2.9);
 }
 
-/* On the smallest phone "View original" is in a line of its own below "Draft". */
+/* On the smallest phone "View original" is in a line of its own below "Not finished". */
 @media (max-width: var(--bp-small)) {
   .editor-state {
     min-height: calc(var(--hit) + var(--base) * 2);

@@ -386,3 +386,15 @@ describe('the settings in a backup', () => {
     expect(await stored()).toMatchObject({ style: 'blueprint' });
   });
 });
+
+it('leads to what keeps the work: Import, what was deleted, and a backup as soon as there is something', async () => {
+  await go('#/settings');
+  const link = (name: string): Promise<string | null> => page.getByRole('link', { name, exact: true }).getAttribute('href');
+  expect([await link('Import'), await link('Recently deleted')]).toEqual(['#/import', '#/home/deleted']);
+  expect(await button('Back up now').count()).toBe(0);
+  await go('#/home');
+  await button('New sheet').click();
+  await page.waitForURL(/\/edit$/);
+  await go('#/settings');
+  await button('Back up now').waitFor();
+});

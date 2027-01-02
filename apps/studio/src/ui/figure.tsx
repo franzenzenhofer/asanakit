@@ -11,8 +11,8 @@ export const SheetStyle = createContext<StyleId | undefined>(undefined);
 
 interface FigureProps extends Company<FigureView> {
   readonly view: FigureView;
-  /** `step` on the ground of a sheet that is read, `thumb` in a row, `sample` in the row of a step and in a chooser, `tile` in the index, `stage` for the one figure a screen is about. */
-  readonly place: 'step' | 'thumb' | 'sample' | 'tile' | 'stage';
+  /** `step` on the ground of a sheet that is read, `card` in the row of figures on the card of a sheet, `row` beside the name of an asana on its card, `thumb` in a row, `sample` in the row of a step and in a chooser, `tile` in the index, `stage` for the one figure a screen is about. */
+  readonly place: 'step' | 'card' | 'row' | 'thumb' | 'sample' | 'tile' | 'stage';
   /** What stands beside the figure, or what a sheet says about it. Without it the figure says its name itself. */
   readonly caption?: FigureCaption;
   /** Which limbs are the right ones, on a line below the ground. A thumb is too small for it. */

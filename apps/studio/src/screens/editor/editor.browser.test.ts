@@ -161,7 +161,7 @@ describe('the figure', () => {
     await picture();
     expect(await page.locator('.editor-head .owner-mark').count()).toBe(0);
     await field(NAME).fill('Mine');
-    await page.getByText('Draft', { exact: true }).waitFor();
+    await page.getByText('Not finished', { exact: true }).waitFor();
     expect(await page.getByRole('link', { name: 'View original' }).getAttribute('href')).toBe('#/asana/virabhadrasana-b');
   });
 });

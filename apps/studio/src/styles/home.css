@@ -1,147 +1,119 @@
-/* Home: figures on a ground from edge to edge, with their names. Nothing else parts one row from the next. */
+/* The start screen: a painting, and below it one card, which is the button. The rest waits below. */
+main:has(> .home) {
+  padding-top: 0;
+}
+
+/* The ground that the painting is multiplied with. */
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s8);
+  padding-bottom: var(--s6);
+  background: var(--paper);
 }
 
-.home > section + section {
+/* The first view: the painting takes what the card, the next heading and a little of the next card leave. */
+.home-first {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: calc(100dvh - var(--top) - var(--tab-bar) - var(--peek));
+}
+
+.painting {
+  flex: 1;
+  width: 100%;
+  height: 0;
+  min-height: var(--sample);
+  max-height: var(--painting-limit);
+  margin-block: auto;
+  padding-block: var(--s4) var(--s2);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+/* Its room is there before anybody knows what was last. */
+.home-card {
+  min-height: var(--start-card);
+  align-content: end;
+}
+
+.home-below {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.home-below > :is(.message-place:has(.message), .backup) {
   margin-top: var(--s4);
 }
 
-/* Without a message it is out of the grid, which would give it a gap of its own. */
-.home > .message-place:not(:has(.message)) {
-  position: absolute;
-}
-
-/* What stands in one line has one ground, and each figure has its piece of it. */
-.continue,
-.series-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.continue {
-  gap: var(--s6);
-}
-
-.series-list {
-  gap: var(--s16) var(--s8);
-}
-
-.home .ground {
-  position: absolute;
-  margin: 0;
-  pointer-events: none;
-}
-
-.continue .ground {
-  bottom: 0;
-  left: var(--bleed);
-}
-
-/* At the end of it lies the ground, also below a name that is taller than the figure. */
-.continue > li {
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-}
-
-.continue .card {
-  flex: 1;
-}
-
-/* The place of a figure goes on below its floor, and there the ground lies. */
-.continue .card-figure {
-  flex: none;
-  width: var(--sample);
-  height: var(--sample);
-  margin-bottom: calc(var(--s2) * -1);
-}
-
-.continue .card-words {
-  align-self: center;
-  padding-block: var(--s2) var(--s4);
-}
-
-.home-start,
-.home-more {
-  display: flex;
-  flex-wrap: wrap;
+.home .section-line {
   align-items: center;
-  gap: var(--s2) var(--s6);
+  margin-block: var(--s4) var(--s2);
 }
 
-.series-list .card {
-  min-width: 0;
-  gap: var(--s1);
+.home .section-line > .button {
+  min-height: var(--hit);
 }
 
-.series-list .card-figure {
-  display: flex;
-}
-
-.series-figure {
-  position: relative;
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  min-width: 0;
-}
-
-.series-figure > .ground {
-  bottom: var(--s2);
-  left: 0;
-  width: 100%;
-}
-
-/* As far as the edge of the window, which cuts off the rest. */
-.series-figure:first-child > .ground {
-  right: 0;
-  left: auto;
-  width: var(--half);
-}
-
-.series-figure:last-child > .ground {
-  width: var(--half);
+.home .search {
+  margin-bottom: var(--s3);
 }
 
 @media (min-width: var(--bp-laptop)) {
-  .continue {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  main:has(> .home) {
+    padding-block: var(--s6) 0;
   }
 
-  .series-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .home {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--column));
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s16);
   }
 
-  /* From the middle between two rows to the edge of the window. One that is alone in its line has all of it. */
-  .continue > :nth-child(odd) .ground {
-    right: calc(var(--s3) * -1);
-    left: auto;
-    width: var(--half);
+  .home-first {
+    display: contents;
   }
 
-  .continue > :nth-child(odd):last-child .ground {
-    right: calc(var(--s3) * -1 - var(--half));
-    width: 100vw;
+  .painting {
+    position: sticky;
+    top: var(--s6);
+    grid-row: 1 / span 2;
+    align-self: start;
+    height: calc(100dvh - var(--top) - var(--s16));
+    max-height: var(--painting-wide);
+    margin: 0;
+    padding: 0;
   }
 
-  .continue > :nth-child(even) .ground {
-    left: calc(var(--s3) * -1);
-    width: var(--half);
+  .home-card,
+  .home-below {
+    grid-column: 2;
   }
 
-  /* Within a line as far as the middle between two series. */
-  .series-list > :not(:nth-child(3n + 1)) .series-figure:first-child > .ground,
-  .series-list > :not(:nth-child(3n), :last-child) .series-figure:last-child > .ground {
-    width: calc(100% + var(--s4));
+  .home .section-line {
+    margin-block: var(--s4) var(--s3);
   }
 
-  .series-list > :last-child .series-figure:last-child > .ground {
-    width: 100vw;
+  .toast-place {
+    max-width: var(--column);
+    margin-left: auto;
+  }
+
+  /* In the middle of its column. What is longer fades out below it, and can be tapped beside it. */
+  main .new-sheet {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--s4);
+    padding-block: var(--s8) var(--s6);
+    background: linear-gradient(transparent, var(--paper) var(--s16));
+    pointer-events: none;
+  }
+
+  main .new-sheet > * {
+    pointer-events: auto;
   }
 }

@@ -84,8 +84,8 @@ const Messages = (): JSX.Element => {
   const say = (text: string): void => setMessage({ text, tone: 'done', actions: [{ label: 'Undo', run: close }] });
   return (
     <>
-      <Button onClick={() => say('Tuesday beginners is in Recently deleted.')}>Say one</Button>
-      <Button onClick={() => say('Thursday slow is in Recently deleted.')}>Say another</Button>
+      <Button onClick={() => say('Tuesday beginners deleted')}>Say one</Button>
+      <Button onClick={() => say('Thursday slow deleted')}>Say another</Button>
       <MessagePlace message={message} onDismiss={close} />
       <MessagePlace message={BACKUP} />
       <MessagePlace message={OFF_FLOOR} />

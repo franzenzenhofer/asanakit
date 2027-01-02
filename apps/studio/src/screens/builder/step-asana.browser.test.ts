@@ -53,7 +53,7 @@ describe('an asana that is changed from a step of an own sheet', () => {
     await add(await flow({ steps }));
     await openFlow(4);
     await changeAt(1, 'Low tree');
-    await page.getByText('Draft', { exact: true }).waitFor();
+    await page.getByText('Not finished', { exact: true }).waitFor();
     expect(await textOf('flow')).not.toContain('Low tree');
     await button('Save').click();
     await tick('General').waitFor();
@@ -200,7 +200,7 @@ it('fits on every screen', async () => {
 });
 
 describe('a draft that was begun at a step, on Home', () => {
-  const draft = (): Locator => page.locator('.continue .card', { hasText: 'Draft' }).getByRole('link');
+  const draft = (): Locator => page.locator('.object-card', { hasText: /Not finished|Changed today/ }).getByRole('link');
 
   it('goes on at that step, and Save changes the step', async () => {
     await add(await flow());

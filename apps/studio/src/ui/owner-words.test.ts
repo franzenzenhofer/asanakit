@@ -4,7 +4,7 @@ import { ownerWords, type Marked } from './owner-words.js';
 const sheet = { kind: 'sheet', origin: 'made-here', name: 'Tuesday' } as const;
 
 it.each<[string, Marked, string | undefined, string | undefined]>([
-  ['what nobody has saved', 'draft', 'Draft', 'Draft'],
+  ['what nobody has saved', 'draft', 'Not finished', 'Not finished'],
   ['the Library', { kind: 'pose', origin: 'library', name: 'Tree Pose' }, undefined, undefined],
   ['what somebody sent', { ...sheet, origin: 'received', from: 'Flow' }, 'Shared with you', 'Shared with you'],
   ['an own asana', { kind: 'pose', origin: 'made-here', name: 'Tree Pose', from: 'Tree Pose' }, 'Your variation', 'Yours'],

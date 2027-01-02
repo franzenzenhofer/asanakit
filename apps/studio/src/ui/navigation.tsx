@@ -15,7 +15,7 @@ interface NavigationProps {
   readonly marked: Place | undefined;
 }
 
-/** The way between the two places: at the lower edge of a phone, beside the logo on a laptop. */
+/** The way between the two places on a laptop, beside the logo. */
 export const Navigation = ({ route, marked }: NavigationProps): JSX.Element => (
   <nav class="navigation" aria-label="Main">
     {PLACES.map((place) => (

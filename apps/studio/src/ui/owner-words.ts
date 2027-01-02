@@ -25,7 +25,7 @@ const ownWords = ({ kind, name, from }: Owned): string | undefined => {
 
 /** Undefined for what belongs to the Library. */
 export const ownerWords = (marked: Marked, form: MarkForm): string | undefined => {
-  if (marked === 'draft') return 'Draft';
+  if (marked === 'draft') return 'Not finished';
   if (marked.origin === 'library') return undefined;
   if (marked.origin === 'received') return 'Shared with you';
   return form === 'short' ? 'Yours' : ownWords(marked);

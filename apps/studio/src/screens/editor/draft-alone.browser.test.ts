@@ -17,7 +17,7 @@ const leaveAlone = async (origin: Origin): Promise<void> => {
 const saveFromHome = async (): Promise<void> => {
   await open('#/home');
   await page.getByRole('link', { name: 'Lower', exact: true }).click();
-  await page.locator('.editor-head').getByText('Draft', { exact: true }).waitFor();
+  await page.locator('.editor-head').getByText('Not finished', { exact: true }).waitFor();
   await button('Save').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
   await said('Saved to General.');

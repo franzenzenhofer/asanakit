@@ -4,11 +4,9 @@ import { forEachChild, createSourceFile, isJsxAttribute, isNoSubstitutionTemplat
 /** The classes a block puts together from a beginning and one of its variants. */
 const VARIANTS: Readonly<Record<string, readonly string[]>> = {
   'button-': ['primary', 'secondary', 'quiet', 'destructive', 'link'],
-  'card-': ['above', 'beside'],
-  'figure-': ['sample', 'step', 'thumb', 'tile'],
+  'figure-': ['card', 'row', 'sample', 'step', 'thumb', 'tile'],
   'message-': ['decision', 'done', 'error', 'warning'],
   'sample-': ['action', 'body', 'cue', 'label', 'name', 'sanskrit', 'section', 'soft', 'title'],
-  'section-': ['large', 'plain'],
   'side-by-side-': ['sample', 'tile'],
 };
 

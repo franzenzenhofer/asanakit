@@ -1,7 +1,8 @@
-// Written by `npm run studio:icons`. Do not edit. From Lucide (ISC, https://lucide.dev/license), but for saved.
+// Written by `npm run studio:icons`. Do not edit. From Lucide (ISC, https://lucide.dev/license), but for asanas and saved.
 
 /** Elements of SVG in a square of 24 units, each with its attributes. */
 export const ICON_SHAPES = {
+  "home": [["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],
   "settings": [["path",{"d":"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"}],["circle",{"cx":"12","cy":"12","r":"3"}]],
   "back": [["path",{"d":"m15 18-6-6 6-6"}]],
   "forward": [["path",{"d":"m9 18 6-6-6-6"}]],
@@ -15,6 +16,8 @@ export const ICON_SHAPES = {
   "share": [["path",{"d":"M12 2v13"}],["path",{"d":"m16 6-4-4-4 4"}],["path",{"d":"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"}]],
   "add-home": [["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M8 12h8"}],["path",{"d":"M12 8v8"}]],
   "grip": [["line",{"x1":"5","x2":"19","y1":"9","y2":"9"}],["line",{"x1":"5","x2":"19","y1":"15","y2":"15"}]],
+  "delete": [["path",{"d":"M10 11v6"}],["path",{"d":"M14 11v6"}],["path",{"d":"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}],["path",{"d":"M3 6h18"}],["path",{"d":"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]],
   "notice": [["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]],
+  "asanas": [["path",{"class":"icon-bold","d":"M1.5 7.6L9.7 7.6L11.9 7.6L14.1 7.7L22.3 7.7M11.9 7.6L12 13.6M12 13.6L10.4 13.8L5 13.8L5 19.3M12 13.6L13.5 13.4L18 16.3L22.5 19.2"}],["circle",{"cx":"11.9","cy":"4.8","r":"2","class":"icon-dot"}],["path",{"d":"M2.5 21.6h19"}]],
   "saved": [["circle",{"cx":"6","cy":"4","r":"1.5","class":"icon-dot"}],["circle",{"cx":"6","cy":"9.5","r":"1.5","class":"icon-dot"}],["path",{"d":"M11 4h10.5M11 9.5h10.5M15 18h6.5"}],["path",{"class":"icon-bold","d":"M1.85 18.6l3 3.1 5.3-7.1"}]],
 } as const;

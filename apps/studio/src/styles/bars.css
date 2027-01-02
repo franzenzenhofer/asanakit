@@ -1,0 +1,125 @@
+/* The bars of a window: the two places at the lower edge of a phone, the first line of a task, and the commands of a page. */
+
+/* Sticky, not fixed: it keeps its own room at the end of the page. */
+.tab-bar {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: var(--s2);
+  min-height: var(--tab-bar);
+  padding: 0 var(--s3) max(var(--s6), var(--safe));
+  border-radius: var(--corner-bar) var(--corner-bar) 0 0;
+  background: var(--card);
+  box-shadow: var(--lift-bar);
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  padding-top: var(--main-over);
+  color: var(--ink);
+  font: var(--word-tab);
+  text-align: center;
+  text-decoration: none;
+}
+
+.tab > span,
+.navigation span {
+  position: relative;
+}
+
+/* A short line below the middle of the word. */
+.tab[aria-current] > span::after,
+.navigation a[aria-current] > span::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--s2) - var(--stroke));
+  right: 0;
+  left: 0;
+  width: var(--tab-mark);
+  margin-inline: auto;
+  border-top: var(--chosen);
+}
+
+/* It stands out of the bar, and what it has to say stands above it. */
+.tab-bar > .new-sheet {
+  margin-top: calc(var(--main-over) * -1);
+}
+
+.tab-bar > .new-sheet > .message-place {
+  position: absolute;
+  right: var(--side);
+  bottom: calc(100% + var(--s8));
+  left: var(--side);
+}
+
+html:has(.tab-bar) {
+  scroll-padding-bottom: calc(var(--tab-bar) + var(--main-over) + var(--s2));
+}
+
+/* A task has the window for itself. */
+.shell:has(.task) > :is(header, .tab-bar) {
+  display: none;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-content: space-between;
+  flex: 1;
+  width: 100%;
+  max-width: var(--column);
+  margin-inline: auto;
+}
+
+.task > .cards {
+  align-content: start;
+}
+
+main:has(> .task) {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0;
+}
+
+.task-bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: var(--hit) minmax(0, 1fr) var(--hit);
+  align-items: center;
+  min-height: var(--top);
+  margin-inline: calc(var(--s2) * -1);
+  background: var(--paper);
+}
+
+.task-bar > h1 {
+  font: var(--section);
+  letter-spacing: var(--space-section);
+  text-align: center;
+}
+
+.dock {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--s8);
+  margin-top: var(--s4);
+  padding-block: var(--s2) max(var(--s6), var(--safe));
+  background: var(--paper);
+}
+
+/* A message that lies over the page, clear of the round button. */
+.toast-place {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(var(--tab-bar) + var(--s8));
+}

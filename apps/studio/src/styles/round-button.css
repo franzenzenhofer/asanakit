@@ -1,0 +1,75 @@
+/* The round buttons with a word below: one in red for what is to do now, and white ones beside it. */
+.round-button {
+  display: inline-grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--s2);
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: var(--word-round);
+  text-align: center;
+}
+
+.round-disc {
+  display: grid;
+  place-items: center;
+  width: var(--beside);
+  height: var(--beside);
+  border: var(--outline);
+  border-radius: var(--round);
+  background: var(--card);
+  transition: background-color var(--press-time) var(--ease), scale var(--press-time) var(--ease);
+}
+
+/* The ring is round the disc, not round the word as well. */
+.round-button:focus-visible {
+  outline: none;
+}
+
+.round-button:focus-visible > .round-disc {
+  outline: var(--focus);
+  outline-offset: var(--gap);
+}
+
+.round-button:active > .round-disc {
+  background: var(--well);
+  scale: var(--press-scale);
+}
+
+.main-button > .round-disc {
+  width: var(--main);
+  height: var(--main);
+  border-color: var(--red);
+  background: var(--red);
+  box-shadow: var(--lift-main);
+  color: var(--card);
+}
+
+.main-button .icon {
+  width: var(--icon-main);
+  height: var(--icon-main);
+  stroke-width: var(--stroke);
+}
+
+.main-button:active > .round-disc {
+  border-color: var(--red-down);
+  background: var(--red-down);
+  box-shadow: none;
+}
+
+.round-button[aria-disabled='true'] {
+  color: var(--off);
+}
+
+.round-button[aria-disabled='true'] > .round-disc {
+  border-color: var(--well);
+  background: var(--well);
+  scale: none;
+}
+
+@media (forced-colors: active) {
+  .round-button[aria-disabled='true'] {
+    color: graytext;
+  }
+}

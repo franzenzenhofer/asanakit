@@ -6,7 +6,7 @@ import { objectStore } from '../../store/opened.js';
 import type { StoredObject, UnreadableObject } from '../../store/record.js';
 import type { WhenTaken } from '../../store/trash.js';
 import type { Message } from '../../ui/message.js';
-import { countWords, faultWords, kindWord, nameOf } from '../words.js';
+import { faultWords, nameOf } from '../words.js';
 
 type AnyObject = StoredObject | UnreadableObject;
 
@@ -26,18 +26,16 @@ export interface Changes {
   readonly run: (work: (store: ObjectStore) => Promise<unknown>) => void;
 }
 
-/** "Tree is", or "3 sheets are", or "2 things are" for a sheet and an asana. */
-const theyAre = (objects: readonly AnyObject[]): string => {
+/** "Tree", or "3" when there are several. */
+const namesOf = (objects: readonly AnyObject[]): string => {
   const [first, ...more] = objects;
-  if (first !== undefined && more.length === 0) return `${nameOf(first)} is`;
-  const kinds = new Set(objects.map(({ kind }) => kindWord(kind)));
-  return `${countWords(objects.length, kinds.size === 1 ? [...kinds].join('') : 'thing')} are`;
+  return first !== undefined && more.length === 0 ? nameOf(first) : String(objects.length);
 };
 
 /** Nobody has to fear for the sheets when only what kept them together goes. */
 const goneWords = (objects: readonly AnyObject[]): string => {
-  const rest = objects.some(({ kind }) => kind === 'collection') ? ` What was in ${objects.length === 1 ? 'it' : 'them'} stays in My work.` : '';
-  return `${theyAre(objects)} in Recently deleted.${rest}`;
+  const rest = objects.some(({ kind }) => kind === 'collection') ? `. What was in ${objects.length === 1 ? 'it' : 'them'} stays in My work` : '';
+  return `${namesOf(objects)} deleted${rest}`;
 };
 
 const done = (text: string, ...actions: Message['actions']): Message => ({ text, tone: 'done', actions });
@@ -66,12 +64,12 @@ export const useChanges = (): Changes => {
 
   const bringBack = (deleted: Restorable, whenTaken: WhenTaken): Promise<void> => attempt(async (store) => {
     await store.restore(deleted.numbers, whenTaken);
-    return done(`${theyAre(deleted.objects)} back in My work.`);
+    return done(`${namesOf(deleted.objects)} restored`);
   }, failedToRestore(() => void bringBack(deleted, 'exchange')));
 
   const erase = (objects: readonly AnyObject[]): Promise<void> => attempt(async (store) => {
     await store.change(objects.map((was) => ({ do: 'erase', was })));
-    return done(`${theyAre(objects)} gone for good.`);
+    return done(`${namesOf(objects)} deleted for good`);
   });
 
   const remove = (objects: readonly AnyObject[]): Promise<void> => attempt(async (store) => {

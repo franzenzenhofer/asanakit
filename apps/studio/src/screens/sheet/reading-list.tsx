@@ -57,7 +57,7 @@ interface StepProps {
 
 const Step = ({ step, ownerOf, rise }: StepProps): JSX.Element => (
   <li class="step" data-rise={rise}>
-    <Card layout="above" figure={<StepFigure step={step} />}><StepText step={step} ownerOf={ownerOf} /></Card>
+    <Card figure={<StepFigure step={step} />}><StepText step={step} ownerOf={ownerOf} /></Card>
   </li>
 );
 

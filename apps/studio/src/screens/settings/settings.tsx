@@ -16,6 +16,7 @@ import { Section } from '../../ui/section.js';
 import { Segmented } from '../../ui/segmented.js';
 import { faultWords } from '../words.js';
 import { stillToChooseWords } from './words.js';
+import { YourWork } from './your-work.js';
 
 /** It shows arms, legs, trunk and floor in every style. */
 const SAMPLE = libraryPose('virabhadrasana-b');
@@ -110,6 +111,7 @@ export const Settings = (): JSX.Element => {
       {fault !== undefined && <MessagePlace message={{ text: faultWords(fault), tone: 'error', actions: [{ label: 'Retry', run: retrySettings }] }} />}
       <div role="status">{picked && wholeSettings(picked) === undefined && <p>{stillToChooseWords(picked)}</p>}</div>
       {picked && <Choices picked={picked} onChoose={choose} />}
+      <YourWork />
     </>
   );
 };

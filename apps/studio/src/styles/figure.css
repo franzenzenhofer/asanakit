@@ -25,6 +25,29 @@
   height: var(--thumb);
 }
 
+.figure-card {
+  flex: none;
+  width: var(--card-figure-wide);
+}
+
+.figure-card > .figure-drawing {
+  height: calc(var(--card-figure) + var(--figure-air) * 2);
+}
+
+.figure-row {
+  flex: none;
+  width: var(--row-figure-wide);
+}
+
+.figure-row > .figure-drawing {
+  height: calc(var(--row-figure) + var(--figure-air) * 2);
+}
+
+:is(.figure-card, .figure-row) > .figure-drawing {
+  width: calc(100% + var(--figure-air) * 2);
+  margin: calc(var(--figure-air) * -1);
+}
+
 .figure-sample {
   flex: none;
   width: var(--sample);
