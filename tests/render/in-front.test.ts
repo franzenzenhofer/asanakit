@@ -74,15 +74,10 @@ const disagreements = ({ whole, filled, lines, unit }: Pictures): string[] => {
 };
 
 /**
- * Where the outline says something else than its own precedence. At the hip a thigh and the trunk are one body, and there the skin decides. In
- * others the two parts touch and are equally deep, up to 0.002 of the height. The trunk does not lie in quite the same place in every style, and that
- * hair decides. In marichyasana-b it is the shin that leans on the side of the trunk, in utpluthih the shin that lies folded on its own thigh, and
- * in dwi-pada-sirsasana-b the upper arm that is pressed against the trunk by the thigh.
+ * Where the outline says something else than the filled body, looked at, and right. In utpluthih the shin lies folded on its own thigh: the two
+ * touch and are equally deep, up to 0.002 of the height. The trunk does not lie in quite the same place in every style, and that hair decides.
  */
-const KNOWN: readonly string[] = [
-  'urdhva-prasarita-padasana: thighR over torso', 'janu-sirsasana-c: torso over shinR', 'janu-sirsasana-c: torso over footR',
-  'baddha-padmasana: forearmL over torso', 'marichyasana-b: shinR over torso', 'utpluthih: shinR over thighR', 'dwi-pada-sirsasana-b: upperArmR over torso',
-];
+const KNOWN: readonly string[] = ['utpluthih: shinR over thighR'];
 
 const poses = [...bundledLibrary().poses.values()];
 const NAMED: readonly CameraInput[] = ['front', 'back', 'left', 'right', 'three-quarter', 'top'];
