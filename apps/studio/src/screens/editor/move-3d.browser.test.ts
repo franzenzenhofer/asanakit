@@ -1,8 +1,7 @@
-import { LANDMARK_IDS, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import type { CDPSession, Locator } from 'playwright';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { add, button, field, open, openForEachTest, openMove, page, store, storedAtRest } from '../../../tests/browser/builder-tab.js';
-import { apart, placeOf } from '../../../tests/pose-places.js';
+import { movedBy, placeOf } from '../../../tests/pose-places.js';
 import { bundledText, poseOf } from '../../../tests/store-documents.js';
 import type { PartId } from '../../engine/drag.js';
 
@@ -94,9 +93,9 @@ const pull = async (part: PartId, [right, up]: readonly [number, number], body: 
  * a hundredth of the body height away, which is a pixel and a half in 3D, and all that is not a number of the figure is the same.
  */
 const expectSameAsana = (text: string, other: string): void => {
-  const [one, two] = [text, other].map(poseOf) as [PoseSpec, PoseSpec];
+  const [one, two] = [poseOf(text), poseOf(other)];
   expect({ ...one, figure: undefined }).toEqual({ ...two, figure: undefined });
-  expect(LANDMARK_IDS.filter((id) => apart(one, two, id) > 0.01)).toEqual([]);
+  expect(movedBy(one, two, 0.01)).toEqual([]);
 };
 
 describe('a finger on a dot in 3D', () => {
