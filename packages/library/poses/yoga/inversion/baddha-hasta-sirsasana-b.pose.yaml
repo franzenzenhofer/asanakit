@@ -1,14 +1,13 @@
 asanakit: 4
 kind: pose
 id: baddha-hasta-sirsasana-b
-name: Bound-Hand Headstand
+name: Bound-Hand Headstand B
 extends:
   id: sirsasana
 sanskrit: Baddha Hasta Śīrṣāsana B
 aliases: null
 description: A headstand on the crown and the folded forearms. The elbows stand shoulder-width apart, the forearms cross in front of the face, and each hand holds the other upper arm near the elbow.
 tags: [ balance, bind ]
-breath: inhale
 cues:
   - Fold the arms first, then set the crown behind them
   - Press the forearms down to take weight off the head
@@ -33,8 +32,6 @@ figure:
     upperArmR: { flex: 139, abduct: 12, twist: -73 }
     forearmR: { flex: 95, twist: -95 }
     handR: { flex: -14, abduct: 13, twist: -2 }
-muscles:
-  engaged: [ deltoid, triceps, trapezius, rectusAbdominis, quadriceps ]
 camera: null
 review:
   status: reviewed

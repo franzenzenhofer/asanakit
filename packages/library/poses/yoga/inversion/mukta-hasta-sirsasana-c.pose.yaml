@@ -7,7 +7,6 @@ extends:
 sanskrit: Mukta Hasta Śīrṣāsana C
 aliases: null
 description: A headstand on the crown with the straight arms spread wide out to the sides and the palms on the floor.
-breath: inhale
 cues:
   - Spread the arms in line with the head
   - Press the palms and fingers down
@@ -30,8 +29,6 @@ figure:
     upperArmR: { flex: 178, abduct: 39, twist: -20 }
     forearmR: { flex: 0, twist: -69 }
     handR: { flex: -34, abduct: 13, twist: -2 }
-muscles:
-  engaged: [ deltoid, triceps, trapezius, rectusAbdominis, quadriceps ]
 camera: null
 review:
   status: reviewed

@@ -1,13 +1,12 @@
 asanakit: 4
 kind: pose
 id: mukta-hasta-sirsasana-b
-name: Free-Hand Headstand
+name: Free-Hand Headstand B
 extends:
   id: sirsasana
 sanskrit: Mukta Hasta Śīrṣāsana B
 aliases: null
 description: A headstand on the crown with the arms straight. They reach forward in front of the face, shoulder-width apart, and the backs of the hands lie on the floor with the palms up.
-breath: inhale
 cues:
   - Keep the elbows straight and the shoulders lifted
   - Press the backs of the hands into the floor
@@ -30,9 +29,6 @@ figure:
     upperArmR: { flex: 110, abduct: 11, twist: -18 }
     forearmR: { flex: 0, twist: -133 }
     handR: { flex: 20, abduct: 5, twist: -2 }
-muscles:
-  engaged: [ deltoid, triceps, trapezius, rectusAbdominis, quadriceps ]
-camera: null
 review:
   status: reviewed
   date: 2027-01-02

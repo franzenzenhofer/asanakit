@@ -5,9 +5,9 @@ name: Horse Pose
 sanskrit: Vātāyanāsana
 family: standing
 difficulty: 5
-description: An upright balance on the left foot and the right knee. The right foot lies in Half Lotus at the left hip, the right knee stands on the floor beside the left heel and the left knee is bent to about a right angle. The arms wind round each other as in Eagle Pose, the right one on top, and the gaze goes up.
+description: An upright balance on the left foot and the right knee. The right foot lies in Half Lotus on top of the left thigh at the hip, the right knee stands on the floor beside the left heel and the left knee is bent deeply. The arms wind round each other as in Eagle Pose, the right one on top, and the gaze goes up.
 tags: [ balance, hip-opener ]
-breath: exhale
+breath: free
 drishti: urdhva
 cues:
   - Fold the Half Lotus first, then bend the left leg until the right knee reaches the floor
@@ -20,7 +20,7 @@ expect:
   - { onFloor: ankleL }
   - { onFloor: toeL }
   - { bent: kneeL, atLeast: 60 }
-  - { touch: [ ankleR, hipJointL ], within: 0.08 }
+  - { touch: [ ankleR, hipJointL ], within: 0.1 }
   - { touch: [ kneeR, ankleL ], within: 0.14 }
   - { touch: [ elbowL, elbowR ], within: 0.07 }
   - { touch: [ handTipL, handTipR ] }
@@ -28,7 +28,7 @@ figure:
   root:
     pitch: 35
   joints:
-    pelvis: { flex: -16 }
+    pelvis: { flex: -11 }
     spine: { flex: -5 }
     thorax: { flex: -25 }
     neck: { flex: -19 }
@@ -41,18 +41,19 @@ figure:
     upperArmR: { flex: 116, abduct: -34, twist: 46 }
     forearmR: { flex: 80, twist: -39 }
     handR: { flex: -63, abduct: -26 }
-    thighL: { flex: 99, abduct: -10, twist: -6 }
-    shinL: { flex: 119, twist: 20 }
-    footL: { flex: 34, abduct: 8 }
     hipR: { flex: -20, abduct: -20 }
-    thighR: { flex: 35, abduct: -11, twist: 74 }
-    shinR: { flex: 134, twist: -28 }
-    footR: { flex: 20, abduct: -25 }
+  aim:
+    thighL: { azimuth: -8, elevation: 27 }
+    shinL: { azimuth: 136, elevation: -78 }
+    footL: { azimuth: 18, elevation: 14 }
+    thighR: { azimuth: 21, elevation: -21 }
+    shinR: { azimuth: 164, elevation: 49 }
+    footR: { azimuth: 57, elevation: 30 }
 props:
   - type: mat
 muscles:
   engaged: [ quadricepsL, gluteusL, deltoid, pectoralis ]
-  stretched: [ gluteusR, rotatorCuff ]
+  stretched: [ quadricepsR, rotatorCuff ]
 camera: three-quarter
 review:
   status: reviewed

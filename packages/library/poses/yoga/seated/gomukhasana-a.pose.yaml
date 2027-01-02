@@ -7,7 +7,7 @@ family: seated
 difficulty: 3
 description: Sitting upright on the left heel with the right knee stacked on the left one. The arms are straight, both hands rest on the upper knee, and the chin comes down.
 tags: [ hip-opener ]
-breath: exhale
+breath: free
 drishti: nasagra
 cues:
   - Sit on the heel and bring the knees in line
@@ -30,31 +30,31 @@ figure:
     pitch: 9
   joints:
     pelvis: { flex: -22 }
-    spine: { flex: 15 }
+    spine: { flex: 17 }
     thorax: { flex: 1 }
-    neck: { flex: 8 }
-    head: { flex: 18 }
-    clavicleL: { flex: 7, abduct: 10 }
-    upperArmL: { flex: 49, abduct: -17, twist: -87 }
-    forearmL: { flex: 1, twist: -91 }
-    handL: { flex: -47, abduct: -26 }
-    clavicleR: { flex: 1, abduct: 28 }
-    upperArmR: { flex: 52, abduct: -29, twist: -90 }
-    forearmR: { flex: 0, twist: -76 }
-    handR: { flex: -39, abduct: 3 }
+    neck: { flex: 26 }
+    head: { flex: 16 }
+    clavicleL: { flex: 6, abduct: 9 }
+    upperArmL: { flex: 47, abduct: -17, twist: -90 }
+    forearmL: { flex: 1, twist: -92 }
+    handL: { flex: -39, abduct: -20 }
+    clavicleR: { flex: 6, abduct: 9 }
+    upperArmR: { flex: 47, abduct: -17, twist: -90 }
+    forearmR: { flex: 0, twist: -92 }
+    handR: { flex: -39, abduct: -20 }
     hipL: { flex: 7, abduct: 12 }
     thighL: { flex: 54, abduct: -22, twist: 50 }
     shinL: { flex: 142, twist: -28 }
     footL: { flex: -39, abduct: -25 }
     hipR: { flex: 3, abduct: 11 }
-    thighR: { flex: 85, abduct: -18, twist: 72 }
-    shinR: { flex: 122, twist: -27 }
-    footR: { flex: -59, abduct: -25 }
+    thighR: { flex: 77, abduct: -20, twist: 74 }
+    shinR: { flex: 122, twist: -26 }
+    footR: { flex: -59, abduct: -16 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, triceps ]
-  stretched: [ gluteus ]
+  stretched: [ gluteusR ]
 camera: side
 review:
   status: reviewed
