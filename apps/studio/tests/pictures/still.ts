@@ -20,9 +20,22 @@ export const stopClock = (context: BrowserContext): Promise<unknown> => context.
 
 const MOST_TRIES = 20;
 
-/** A figure is drawn when it comes near the screen, and a whole page brings all of them near: so it counts when two pictures in a row are equal. */
+/** The cards of the Library go on for more than this, all in one form. */
+const HIGHEST = 6000;
+
+/**
+ * Makes the window as high as what is in it. Playwright can take a picture of a whole page by itself, but it changes the window for each
+ * one and back, and then the edges of two pictures are rounded in two ways.
+ */
+export const showWhole = async (page: Page): Promise<void> => {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  const needed = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width, height: Math.min(Math.max(height, needed), HIGHEST) });
+};
+
+/** A figure is drawn a moment after its place is seen, so a picture counts when the next one is equal. */
 export const pictureAtRest = async (of: Page | Locator): Promise<Buffer> => {
-  const options = { animations: 'disabled', caret: 'hide', ...('goto' in of ? { fullPage: true } : {}) } as const;
+  const options = { animations: 'disabled', caret: 'hide' } as const;
   let last = await of.screenshot(options);
   for (let tries = 0; tries < MOST_TRIES; tries += 1) {
     await new Promise((resolve) => setTimeout(resolve, 100));
