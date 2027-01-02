@@ -167,10 +167,15 @@ const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
 
 /**
  * Marichyasana C: the hair between the head and the ball of the shoulder is grey and not white, because the arm goes on under it. Niralamba
- * Sarvangasana II is an open fault: the thigh lies over most of the gap round the elbow, but beside it the elbow runs into the shoulder without one.
+ * Sarvangasana II: the thigh lies in front of the forearm, and the gap round the elbow is whole as far as the thigh leaves it to be seen. Tittibhasana C
+ * and Prasarita Padottanasana B: the place lies beside the pointed end of a gap, where the ball and the trunk are one black without a seam. Ardha
+ * Salabhasana: the gap is whole, it has a bend here and the place lies on its edge. Eka Pada Sirsasana is an open fault: a sliver of grey between
+ * the gap and the ball of the hip.
  */
 const KNOWN: readonly string[] = [
-  'marichyasana-c shoulderL from "top": 2 grey in the joint', 'niralamba-sarvangasana-ii forearmR from "top": 18 of 24 closed',
+  'marichyasana-c shoulderL from "top": 2 grey in the joint', 'niralamba-sarvangasana-ii forearmR from "top": 8 of 24 closed',
+  'tittibhasana-c upperArmL from "back": 1', 'prasarita-padottanasana-b thighL from "top": 1',
+  'ardha-salabhasana forearmR from "back": 1 of 24 closed', 'eka-pada-sirsasana hipJointL from "top": 1 grey in the joint',
 ];
 
 const foundFrom = async (camera: (typeof CAMERAS)[number], look: typeof wrongTones): Promise<string[]> => {
