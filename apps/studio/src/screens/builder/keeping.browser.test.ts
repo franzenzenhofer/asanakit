@@ -107,6 +107,50 @@ describe('a sheet that is not the teacher\'s', () => {
     expect(await sections().count()).toBe(6);
   });
 
+  it('of a series becomes "Your copy of" it with the first change, and a line says so at once', async () => {
+    await open('#/sheet/hatha-beginner/edit');
+    await title('Hatha Beginner Flow').waitFor();
+    await page.getByText('A series of the Library. It stays as it is.').waitFor();
+    await newSection('More');
+    await title('Your copy of Hatha Beginner Flow').waitFor();
+    await page.getByText('This is your copy.').waitFor();
+    await button('Rename').click();
+    await field('Name of this sheet').fill('Morning');
+    await title('Morning').waitFor();
+    await expect.poll(async () => (await store.list()).objects.map(({ name }) => name)).toEqual(['Morning']);
+    await page.reload();
+    await title('Morning').waitFor();
+  });
+
+  it('of a series has the same name on its pages as above them, before the first change and after it', async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open('#/sheet/hatha-beginner/edit');
+    const onPaper = async (): Promise<string> => await page.locator('.paper-picture').first().textContent() ?? '';
+    await expect.poll(onPaper).toContain('Hatha Beginner Flow');
+    expect(await onPaper()).not.toContain('Your copy of');
+    await newSection('More');
+    await title('Your copy of Hatha Beginner Flow').waitFor();
+    await expect.poll(onPaper).toContain('Your copy of Hatha Beginner Flow');
+  });
+
+  it('can be renamed before anything else, and a second copy of the series is called 2', async () => {
+    const names = async (): Promise<readonly string[]> => (await store.list()).objects.map(({ name }) => name).toSorted();
+    await open('#/sheet/hatha-beginner/edit');
+    await newSection('More');
+    await expect.poll(names).toEqual(['Your copy of Hatha Beginner Flow']);
+    await open('#/home');
+    await open('#/sheet/hatha-beginner/edit');
+    await title('Hatha Beginner Flow').waitFor();
+    await newSection('More');
+    await expect.poll(names).toEqual(['Your copy of Hatha Beginner Flow', 'Your copy of Hatha Beginner Flow 2']);
+    await open('#/home');
+    await open('#/sheet/hatha-beginner/edit');
+    await button('Rename').click();
+    await field('Name of this sheet').fill('Evening');
+    await title('Evening').waitFor();
+    await expect.poll(names).toEqual(['Evening', 'Your copy of Hatha Beginner Flow', 'Your copy of Hatha Beginner Flow 2']);
+  });
+
   it('stays where it was on the screen when its copy gets the address, and keeps its name in the title of the window', async () => {
     await open('#/sheet/hatha-beginner/edit');
     await button('Floor').click();
@@ -145,14 +189,15 @@ describe('a sheet that is not the teacher\'s', () => {
   it('leads with Back to its page, and after a change to the copy', async () => {
     await open('#/sheet/hatha-beginner');
     await button('Edit').click();
-    await firstChange().waitFor();
+    await title('Hatha Beginner Flow').waitFor();
+    await page.getByText('A series of the Library. It stays as it is.').waitFor();
     await button('Back').click();
     await page.waitForFunction(() => location.hash === '#/sheet/hatha-beginner');
     await button('Edit').click();
     await newSection('More');
     await button('Back').click();
-    await page.waitForFunction(() => /^#\/sheet\/hatha-beginner-flow-[a-z2-9]{5}$/.test(location.hash));
-    await page.getByRole('heading', { name: 'Hatha Beginner Flow' }).waitFor();
+    await page.waitForFunction(() => /^#\/sheet\/your-copy-of-hatha-beginner-flow-[a-z2-9]{5}$/.test(location.hash));
+    await page.getByRole('heading', { name: 'Your copy of Hatha Beginner Flow' }).waitFor();
     expect((await store.list()).objects).toHaveLength(1);
   });
 });

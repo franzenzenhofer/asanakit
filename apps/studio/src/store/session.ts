@@ -245,11 +245,12 @@ const isOwn = (object: Source | StoredObject): object is StoredObject => 'origin
 /**
  * Opens an object for changes. One that was made here is changed in its place. A received one, or a text of the library,
  * stays as it is: the session works on a copy with the bases it brings, and the first change stores that. Opening alone stores nothing.
+ * `copyOf` makes that copy, where it gets a name of its own.
  */
 export const openSession = async <Kind extends DocumentKind>(
-  store: Pick<ObjectStore, 'change'>, kind: Kind, object: Source | StoredObject,
+  store: Pick<ObjectStore, 'change'>, kind: Kind, object: Source | StoredObject, copyOf: (work: Work<Kind>) => Promise<Work<Kind>> = ownCopy,
 ): Promise<Session<Kind>> => {
   const work = await readWork(kind, object);
   if (isOwn(object)) return new ObjectSession(store, kind, { work, stored: object });
-  return new ObjectSession(store, kind, { work: await ownCopy(work), stored: undefined });
+  return new ObjectSession(store, kind, { work: await copyOf(work), stored: undefined });
 };

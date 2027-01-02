@@ -14,6 +14,8 @@ export type Sheet = WorkingDocuments['sheet'];
 /** A sheet that somebody works on, with its asanas. */
 export interface Workbench {
   readonly session: Session<'sheet'>;
+  /** The name of the bundled series that the first change makes a copy of. Undefined for every other sheet. */
+  readonly series?: string;
   /** It had no step when it was opened. */
   readonly isBlank: boolean;
   /** The sheet at this moment. */

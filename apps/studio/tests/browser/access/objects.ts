@@ -83,6 +83,10 @@ const ASANA_PAGES = {
 
 const SHEET: States = [
   { name: 'of the Library', reach: async () => { await open(HATHA); await drawn('.step'); } },
+  {
+    name: 'of the Library, where Edit asks because a copy is there',
+    reach: async () => { await addFlow(); await open(HATHA); await button('Edit').click(); await button('Open your copy').waitFor(); await drawn('.step'); },
+  },
   { name: 'of my own', reach: async () => { await openFlow(); await drawn('.step'); } },
   { name: 'that was received', reach: async () => { await addDay('received'); await open('#/sheet/day'); await drawn('.step'); } },
   { name: 'with a newer drawing', reach: async () => { await addDay(); await open('#/sheet/day'); await button('Review').waitFor(); await drawn('.step'); } },

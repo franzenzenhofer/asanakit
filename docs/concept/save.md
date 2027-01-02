@@ -136,3 +136,10 @@ Made while the storage and the rules were built. Where the text above is silent 
 6. **A draft outlives its step.** When the step was moved, Home opens the draft where the step stands now. When the step was taken out, or the sheet deleted, the draft is an asana of its
    own: Home leads to its editor, Save ticks General, and nothing is said about the lost step. This works also when the original was in that sheet alone, because the draft has all of it.
 7. **The place for "Discard changes" is there from the start**, so the figure does not move under a finger at the first change.
+
+## Decisions of the copy of a series
+
+1. **The builder of a series shows its own name until something is changed.** Then the title is "Your copy of <series>", and the line under it says "This is your copy.". Opening alone stores nothing.
+2. **Edit asks only when a copy is there**, on the page of the series. The question names the copy as the teacher called it: the last changed one, when there are several. It is found by its
+   origin, so a new name does not hide it. Where nothing is stored yet, or nothing can be read, Edit opens the builder at once.
+3. **A received sheet keeps its name** in the copy that the first change makes. Only a bundled series is called "Your copy of".

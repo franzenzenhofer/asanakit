@@ -153,10 +153,10 @@ it('the versions of a sheet have its cover, and come back too', async () => {
   await open(`#/sheet/${copy.id}`);
   await link('Earlier versions').click();
   await expect.poll(() => rows().locator('.object-words p').allTextContents()).toEqual([
-    "The name is 'Hatha Beginner Flow' and not 'Tuesday'", 'Also different: footer',
+    "The name is 'Your copy of Hatha Beginner Flow' and not 'Tuesday'", 'Also different: footer',
   ]);
   await rows().locator('svg').waitFor();
   await rows().getByRole('button').click();
-  await said("'Hatha Beginner Flow' is as it was before.");
+  await said("'Your copy of Hatha Beginner Flow' is as it was before.");
   expect((await store.read('sheet', copy.id))?.text).toBe(copy.text);
 });

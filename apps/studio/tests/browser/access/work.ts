@@ -131,6 +131,8 @@ const explainScope = async (): Promise<void> => {
 
 const BUILDER: States = [
   { name: 'a new sheet', reach: async () => { await add(bareSheet('monday', 'Monday')); await open('#/sheet/monday/edit'); await shows('No asanas yet.'); } },
+  { name: 'a series of the Library', reach: async () => { await open('#/sheet/hatha-beginner/edit'); await shows('A series of the Library. It stays as it is.'); } },
+  { name: 'the copy of a series', reach: async () => { await open('#/sheet/hatha-beginner/edit'); await button('New section').click(); await shows('This is your copy.'); } },
   { name: 'two sections', reach: openBuilder },
   { name: 'the settings of a section', reach: async () => { await openBuilder(); await sections().getByRole('button', { name: /^Standing/ }).click(); await field('Name of this section').waitFor(); } },
   { name: 'a step that is open', reach: () => openStep('Tree Pose') },

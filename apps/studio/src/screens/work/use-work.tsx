@@ -77,12 +77,14 @@ interface OpenPage<Opened extends FollowedWork> extends Pick<OpenedWork<Opened>,
   readonly title: string;
 }
 
-/** Everything about work that a page needs which changes it: it is opened, followed, named, and left when the page goes. */
-export const useOpenWork = <Opened extends FollowedWork>(route: WorkRoute, desk: Desk<Opened>): OpenPage<Opened> => {
+/** Everything about work that a page needs which changes it: it is opened, followed, named, and left when the page goes. `nameOf` is for work that is shown under another name than its own. */
+export const useOpenWork = <Opened extends FollowedWork>(
+  route: WorkRoute, desk: Desk<Opened>, nameOf: (work: Opened) => string = ({ session }) => session.state.document.name,
+): OpenPage<Opened> => {
   const { answer, retry, holds } = useWork(route.id, desk);
   const work = answer && 'value' in answer ? answer.value : undefined;
   const state = useSession<Opened['session']['state']>(work?.session);
-  const name = state?.document.name;
+  const name = work && state && nameOf(work);
   useAddress(route, { name, storedAs: state?.stored?.id, isOpen: () => work !== undefined && holds(work) });
   return { answer, retry, open: work && state && { work, state }, title: name ?? pageOf(route).title };
 };

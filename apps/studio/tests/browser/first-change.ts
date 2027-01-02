@@ -31,19 +31,19 @@ const variationOn = async (page: Page): Promise<string> => {
   return wanted;
 };
 
-/** Of a sheet: the first change makes the copy, and Undo takes only that change back. */
+/** Of a sheet: the first change makes the copy, which has a name of its own where the sheet is a series. */
 const sheetCopyOn = async (page: Page, isThere: (name: string) => Promise<void>): Promise<string> => {
-  await firstChangeOn(page).waitFor();
   await page.getByRole('button', { name: 'Rename', exact: true }).click();
   const name = nameIn(page, 'Name of this sheet');
   const first = await name.inputValue();
   await name.fill(`${first} 2`);
   await isThere(`${first} 2`);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
-  return first;
+  await expect.poll(() => name.inputValue()).not.toBe(`${first} 2`);
+  return name.inputValue();
 };
 
-/** What Edit makes of what is at this address, as it is stored. An asana has " 2" at the end of its name, a sheet says the same as its original. */
+/** What Edit makes of what is at this address, as it is stored. It has " 2" at the end of its name. */
 export const copyOn = async ({ page, store }: Tab, address: string): Promise<StoredObject> => {
   const known = new Set((await store.refs()).map(({ id }) => id));
   const copyNamed = async (wanted: string): Promise<StoredObject | undefined> => (await store.list()).objects.find(({ id, name }) => !known.has(id) && name === wanted);

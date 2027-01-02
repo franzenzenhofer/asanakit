@@ -43,11 +43,22 @@ interface Renaming {
   readonly toggle: () => void;
 }
 
+/** Whose sheet it is. A series of the Library says that it stays, and from the first change on that this is the copy. */
+const Whose = ({ bench: { series }, state, state: { document, stored } }: OpenWork): JSX.Element => {
+  if (isUntouched(state)) return series === undefined ? <FirstChange /> : <p class="first-change">A series of the Library. It stays as it is.</p>;
+  return (
+    <>
+      {series !== undefined && <p class="sheet-fact">This is your copy.</p>}
+      <Facts origin="made-here" from={document.derivedFrom?.[0]} id={stored?.id} />
+    </>
+  );
+};
+
 /** Beside the title. The button stays when the field opens, so the focus has a place to go back to. */
-const About = ({ work: { state, state: { document, stored } }, renaming: { isOpen, toggle } }: { readonly work: OpenWork; readonly renaming: Renaming }): JSX.Element => (
+const About = ({ work, renaming: { isOpen, toggle } }: { readonly work: OpenWork; readonly renaming: Renaming }): JSX.Element => (
   <>
     <Button kind="link" onClick={toggle}>{isOpen ? 'Done' : 'Rename'}</Button>
-    {isUntouched(state) ? <FirstChange /> : <Facts origin="made-here" from={document.derivedFrom?.[0]} id={stored?.id} />}
+    <Whose {...work} />
   </>
 );
 

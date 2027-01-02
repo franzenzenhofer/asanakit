@@ -95,15 +95,15 @@ describe('the trail', () => {
   it('of a sheet is the same, and follows when a parent is deleted meanwhile', async () => {
     const { first, last } = await copyTwice('#/sheet/hatha-beginner');
     await open(`#/sheet/${last.id}`);
-    await link('From Hatha Beginner Flow').click();
-    const name = 'Hatha Beginner Flow';
-    await trailIs([`${name}: Made here today`, `${name}: In My work`, `${name}: asanakit library`]);
+    const name = 'Your copy of Hatha Beginner Flow';
+    await link(`From ${name}`).click();
+    await trailIs([`${name}: Made here today`, `${name}: In My work`, 'Hatha Beginner Flow: asanakit library']);
     await page.getByText(`Nothing is different from '${name}'.`).waitFor();
     expect(await page.locator('.version').count()).toBe(0);
     const stored = await store.read('sheet', first.id);
     if (stored === undefined) throw new Error('the first copy is gone');
     await store.change([{ do: 'remove', was: stored }]);
-    await trailIs([`${name}: Made here today`, `${name}: Not on this device`, `${name}: asanakit library`]);
+    await trailIs([`${name}: Made here today`, `${name}: Not on this device`, 'Hatha Beginner Flow: asanakit library']);
     await page.getByText(`The version of '${name}' that this was made from is not on this device`).waitFor();
   });
 

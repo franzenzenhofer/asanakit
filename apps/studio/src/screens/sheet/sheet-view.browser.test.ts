@@ -208,7 +208,7 @@ describe('a figure opens its asana', () => {
 describe('Edit', () => {
   it('opens the builder and stores nothing, and the first change makes a copy with all steps that names its original', async () => {
     const copy = await copyOf(HATHA);
-    expect(copy).toMatchObject({ kind: 'sheet', name: 'Hatha Beginner Flow', origin: 'made-here' });
+    expect(copy).toMatchObject({ kind: 'sheet', name: 'Your copy of Hatha Beginner Flow', origin: 'made-here' });
     expect(copy.text).toMatch(/derivedFrom:\n\s+- id: hatha-beginner\n\s+name: Hatha Beginner Flow\n/);
     await open(`#/sheet/${copy.id}`);
     await link('From Hatha Beginner Flow').waitFor();
@@ -218,6 +218,36 @@ describe('Edit', () => {
     await page.waitForURL(new RegExp(`#/sheet/${copy.id}/origin$`));
     await page.goBack();
     await link('From Hatha Beginner Flow').waitFor();
+  });
+
+  it('of a series that has a copy asks whether that one is meant', async () => {
+    const copy = await copyOf(HATHA);
+    const asked = page.getByText(`You have a copy of this series already, '${copy.name}'.`);
+    await open(HATHA);
+    await button('Edit').click();
+    await asked.waitFor();
+    await button('Close message').click();
+    await asked.waitFor({ state: 'detached' });
+    await button('Edit').click();
+    await button('Open your copy').click();
+    await page.waitForURL(new RegExp(`#/sheet/${copy.id}/edit$`));
+    await page.goBack();
+    await button('Edit').click();
+    await button('Make another copy').click();
+    await page.waitForURL(/#\/sheet\/hatha-beginner\/edit$/);
+    expect((await store.list()).objects).toHaveLength(1);
+  });
+
+  it('asks in view, also on a small phone', async () => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await copyOf(HATHA);
+    await open(HATHA);
+    await button('Edit').click();
+    await button('Make another copy').waitFor();
+    await expect.poll(async () => {
+      const box = await page.locator('.sheet-head .message').boundingBox();
+      return box !== null && box.y >= 0 && box.y + box.height <= 640;
+    }).toBe(true);
   });
 
   it('of a received sheet leaves that as it came, and keeps the bases of its variations', async () => {

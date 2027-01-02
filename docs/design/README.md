@@ -276,6 +276,9 @@ Lead with the verb on a command. Use the teacher's name for a body part. Say whi
 |---|---|
 | Change anything | Edit |
 | Before the first change | Your first change makes your own copy. The original stays. |
+| The same for a series | A series of the Library. It stays as it is. |
+| After the first change of a series | This is your copy. |
+| Edit on a series that has a copy | You have a copy of this series already, 'Morning'. Open your copy / Make another copy |
 | Add a pose | Add to sheet |
 | Borrow steps | Insert from a sheet |
 | Scope | Only in this sheet |

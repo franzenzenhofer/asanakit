@@ -460,7 +460,8 @@ by itself, at the second or third visit.
   names and how long in words. The names of its sections lead down to them. The pages for paper are in Print.
 - **Two places.** Asanas has every asana of the Library. Home has the series and your own work: sheets, asanas and collections, each stored
   as you go, with Undo, earlier versions, and thirty days to bring back what you deleted.
-- **"Make my own"** on any sheet or asana gives you a copy to change. It says where it came from, and the original stays as it is.
+- **A series becomes yours with the first change.** It is called "Your copy of Hatha Beginner Flow" then, until you rename it, and the series stays as it is.
+  When you have a copy already, Edit asks: "Open your copy" or "Make another copy".
 - **Save** puts an asana into your sheet General with one tap. "Other sheets" shows all of yours: tick as many as you like, name a new one on the spot,
   or take the asana out again. One Undo takes all of it back.
 - **Edit** changes an asana as a draft, its name too. Leave whenever you like: the page then says "Continue editing". Only Save puts the change into

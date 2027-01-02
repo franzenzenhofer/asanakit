@@ -1,10 +1,12 @@
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { SheetDraft } from '../../engine/sheet-draft.js';
 import { stepCount } from '../../engine/step-count.js';
 import { goTo, replaceRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Skip } from '../../ui/skip.js';
 import { useWide } from '../../ui/use-wide.js';
+import { isUntouched } from '../work/first-change.js';
 import { Unopened } from '../work/unopened.js';
 import { useOpenWork } from '../work/use-work.js';
 import { AsanaPicker } from './asana-picker.js';
@@ -27,7 +29,16 @@ import { useAdding, type Adding } from './use-adding.js';
 import { useAsanaPage } from './use-asana-page.js';
 import { useList, type ListProps as PlacedList, type UsedList } from './use-list.js';
 import { INSERT_TITLES } from './words.js';
-import type { OpenWork } from './workbench.js';
+import type { OpenWork, Workbench } from './workbench.js';
+
+/** A bundled series has its own name until it is changed, and is "Your copy of" it from then on. */
+const titleOf = ({ series, session: { state } }: Workbench): string => (series !== undefined && isUntouched(state) ? series : state.document.name);
+
+/** The sheet as it is printed, under the name that stands above it. */
+const usePrinted = (bench: Workbench): SheetDraft => {
+  const [draft, name] = [bench.look(), titleOf(bench)];
+  return useMemo(() => (draft.paper === undefined || draft.paper.name === name ? draft : { ...draft, paper: { ...draft.paper, name } }), [draft, name]);
+};
 
 interface PanesProps {
   readonly work: OpenWork;
@@ -40,6 +51,7 @@ interface PanesProps {
 /** On a laptop the Library, the list and the page stand side by side, and each scrolls by itself. */
 const Panes = ({ work: { bench }, adding, place, children }: PanesProps): JSX.Element => {
   const library = useRef<HTMLHeadingElement>(null);
+  const printed = usePrinted(bench);
   // Drawn again only when it changes itself, and not with each letter of a name.
   const picker = useMemo(() => <AsanaPicker purpose="add" place="sample" onPick={adding.add} />, [adding.add]);
   return (
@@ -55,7 +67,7 @@ const Panes = ({ work: { bench }, adding, place, children }: PanesProps): JSX.El
         <Skip label="Go to the Library" to={library} />
         {children}
       </div>
-      <LivePages draft={bench.look()} />
+      <LivePages draft={printed} />
     </div>
   );
 };
@@ -191,7 +203,7 @@ const BuilderPage = ({ title, work, children, ...body }: BuilderPageProps): JSX.
 
 /** Makes and changes a sheet of the teacher. One of the Library, or one that was received, stays as it is: the first change makes a copy. */
 export const SheetBuilder = ({ route }: { readonly route: BuilderRoute }): JSX.Element => {
-  const { answer, retry, open, title } = useOpenWork(route, sheetDesk);
+  const { answer, retry, open, title } = useOpenWork(route, sheetDesk, titleOf);
   const isWide = useWide();
   const work = open && { bench: open.work, state: open.state };
   const closed = answer && <Unopened kind="sheet" answer={answer} onRetry={retry} />;

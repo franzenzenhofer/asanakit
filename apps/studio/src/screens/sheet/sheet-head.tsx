@@ -8,6 +8,7 @@ import { EditButton } from '../work/edit-button.js';
 import type { OpenSheet } from './load-sheet.js';
 import { ObjectHead } from './object-head.js';
 import { hasPages, KeepScreenOn } from './sheet-commands.js';
+import { useEditSeries } from './use-edit-series.js';
 
 interface FactsProps extends Pick<OpenSheet, 'origin'> {
   readonly from: SheetReading['from'];
@@ -28,11 +29,12 @@ export const Facts = ({ origin, from, id }: FactsProps): JSX.Element => (
 interface CommandsProps {
   readonly sheet: OpenSheet;
   readonly id: string;
+  readonly onEditSeries: () => void;
 }
 
-const Commands = ({ sheet, id }: CommandsProps): JSX.Element => (
+const Commands = ({ sheet, id, onEditSeries }: CommandsProps): JSX.Element => (
   <>
-    <EditButton kind="sheet" id={id} />
+    {sheet.origin === 'library' ? <Button kind="primary" onClick={onEditSeries}>Edit</Button> : <EditButton kind="sheet" id={id} />}
     {hasPages(sheet) && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
     <Button onClick={() => goTo({ page: 'sheet-share', id })}>Share</Button>
     <KeepScreenOn />
@@ -47,13 +49,16 @@ interface SheetHeadProps {
   readonly message?: Message | undefined;
 }
 
-export const SheetHead = ({ title, sheet, id, message }: SheetHeadProps): JSX.Element => (
-  <ObjectHead
-    title={title}
-    facts={sheet && <><Facts origin={sheet.origin} from={sheet.reading.from} id={id} /><EarlierLink kind="sheet" source={sheet.source} /></>}
-    description={sheet?.reading.description}
-    commands={sheet && <Commands sheet={sheet} id={id} />}
-    message={message}
-    parent={{ page: sheet?.origin === 'library' ? 'asanas' : 'home' }}
-  />
-);
+export const SheetHead = ({ title, sheet, id, message }: SheetHeadProps): JSX.Element => {
+  const { onEdit, message: question, onDismiss } = useEditSeries(id);
+  return (
+    <ObjectHead
+      title={title}
+      facts={sheet && <><Facts origin={sheet.origin} from={sheet.reading.from} id={id} /><EarlierLink kind="sheet" source={sheet.source} /></>}
+      description={sheet?.reading.description}
+      commands={sheet && <Commands sheet={sheet} id={id} onEditSeries={onEdit} />}
+      {...(question === undefined ? { message } : { message: question, onDismiss, isAnswer: true })}
+      parent={{ page: sheet?.origin === 'library' ? 'asanas' : 'home' }}
+    />
+  );
+};
