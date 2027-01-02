@@ -1,0 +1,30 @@
+import { defaultServerConditions } from 'vite';
+import { defineConfig } from 'vitest/config';
+
+const resolve = { conditions: ['asanakit-source', ...defaultServerConditions] };
+
+const shares = Number(process.env['PICTURE_SHARES'] ?? 1);
+
+/**
+ * Takes the pictures that `npm run pictures:compare` compares. It is no test and belongs to no gate. The states are dealt out to
+ * several workers, each with a browser of its own.
+ */
+export default defineConfig({
+  test: {
+    globalSetup: ['tests/browser/setup.ts'],
+    maxWorkers: shares,
+    projects: Array.from({ length: shares }, (_, share) => ({
+      ssr: { resolve },
+      test: {
+        name: `share ${share + 1}`,
+        include: ['tests/pictures/take.pictures.ts'],
+        environment: 'node' as const,
+        testTimeout: 60_000,
+        hookTimeout: 60_000,
+        provide: { share, shares },
+      },
+    })),
+  },
+  ssr: { resolve },
+  environments: { __vitest__: { resolve } },
+});

@@ -33,7 +33,7 @@ export const buildStudio = async (outDir: string, plugins: readonly Plugin[] = [
     build: {
       outDir,
       rollupOptions: {
-        input: { index: inStudio('src/index.html'), ...MODULES },
+        input: { index: inStudio('src/index.html'), kit: inStudio('src/kit/index.html'), ...MODULES },
         preserveEntrySignatures: 'strict',
         output: { entryFileNames: ({ name }) => (name in MODULES ? '[name].js' : 'assets/[name]-[hash].js') },
       },

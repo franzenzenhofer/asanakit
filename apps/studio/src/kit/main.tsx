@@ -1,6 +1,6 @@
 /**
  * Every building block in its states, to look at: `npm run studio:dev`, then http://localhost:5183/kit/.
- * It is a page of its own that no build asks for, so it never leaves this machine.
+ * It is a page of its own that only the build for the browser tests asks for, so it is never deployed.
  */
 import { render } from 'preact';
 import type { JSX } from 'preact';
