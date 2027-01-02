@@ -35,8 +35,8 @@ const missingBase = ({ id, extends: { id: base } }: VariationSpec): never => {
 const listAsana = <Listed extends Source>(object: Listed, written: AnyPose): ListedWork<Listed> => {
   const base = object.base === undefined ? undefined : parseAuthoredPose(object.base);
   const pose = isVariation(written) ? completePose(applyVariation(base ?? missingBase(written), written)) : written;
-  const { name, sanskrit, translation, aliases, tags, derivedFrom } = pose;
-  return { object, id: NO_ID, name, sanskrit, translation, aliases, tags, pose, baseId: baseIdOf(written), ...fromOf(derivedFrom[0] ?? base) };
+  const { name, sanskrit, translation, aliases, family, tags, derivedFrom } = pose;
+  return { object, id: NO_ID, name, sanskrit, translation, aliases, family, tags, pose, baseId: baseIdOf(written), ...fromOf(derivedFrom[0] ?? base) };
 };
 
 /** For an object that the store could read. */

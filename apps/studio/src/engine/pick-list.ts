@@ -19,8 +19,8 @@ export interface Picks {
 }
 
 const listed = (asana: PickableAsana, id: string): ListedAsana => {
-  const { name, sanskrit, translation, aliases, tags } = asana.pose;
-  return { asana, id, name, sanskrit, translation, aliases, tags };
+  const { name, sanskrit, translation, aliases, family, tags } = asana.pose;
+  return { asana, id, name, sanskrit, translation, aliases, family, tags };
 };
 
 export const listBundled = (pose: HashedPose): ListedAsana => listed(bundledAsana(pose), pose.pose.id);
