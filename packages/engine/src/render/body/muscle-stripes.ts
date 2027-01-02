@@ -26,7 +26,13 @@ const LEAST_THICK = 0.4;
 const OF_BREADTH = 0.7;
 
 /** So many times as thick the stripes may become there, tried one after the other. */
-const THICKER = [1, 1.5, 2, 3] as const;
+const THICKER = [1.5, 2, 3] as const;
+
+/** Thicker stripes have to show so much of what the usual ones do. With less a clean row of stripes would become two blocks. */
+const LEAST_KEPT = 0.7;
+
+/** If they do not, the usual ones stay, unless a quarter of them are thinner than this, in line widths. */
+const HAIRLINE = 0.25;
 
 /** The least that is seen of a stripe, as a share of what would be seen of it if nothing lay over it. */
 const LEAST_OF_ONE = 0.2;
@@ -135,18 +141,33 @@ const bareOf = (stretches: Stretches, { stripe, unit, least }: Look): Bare[] => 
   });
 };
 
-const isThick = (stripes: readonly Bare[], { line, breadth }: Look): boolean => {
+/** How thick the stripe at a share of the way from the thinnest to the thickest one is. */
+const thicknessAt = (share: number, stripes: readonly Bare[]): number => {
   const widths = stripes.flatMap(({ rings }) => rings.map((ring) => measuresOf(ring).width)).sort((a, b) => a - b);
-  return (widths[Math.floor(widths.length / 2)] ?? 0) >= Math.min(LEAST_THICK * line, OF_BREADTH * breadth);
+  return widths[Math.floor(widths.length * share)] ?? 0;
 };
 
-/** Fewer and thicker stripes where the usual ones would be hairlines, and none where those would be too. */
-const readableOf = (stretches: Stretches, look: Look): Bare[] => {
+const isThick = (stripes: readonly Bare[], { line, breadth }: Look): boolean => thicknessAt(1 / 2, stripes) >= Math.min(LEAST_THICK * line, OF_BREADTH * breadth);
+
+const shownBy = (stripes: readonly Bare[]): number => stripes.reduce((sum, { rings }) => sum + sizeOf(rings), 0);
+
+/** The first of the thicker stripes that are thick enough. */
+const thickerOf = (stretches: Stretches, look: Look): Bare[] | undefined => {
   for (const times of THICKER) {
     const stripes = bareOf(stretches, { ...look, stripe: times * look.stripe });
     if (isThick(stripes, look)) return stripes;
   }
-  return [];
+  return undefined;
+};
+
+/** Fewer and thicker stripes where the usual ones would be hairlines, and none where those would be too. */
+const readableOf = (stretches: Stretches, look: Look): Bare[] => {
+  const usual = bareOf(stretches, look);
+  if (isThick(usual, look)) return usual;
+  const areHairlines = thicknessAt(1 / 4, usual) < HAIRLINE * look.line;
+  const thicker = thickerOf(stretches, look);
+  if (thicker !== undefined && (areHairlines || shownBy(thicker) >= LEAST_KEPT * shownBy(usual))) return thicker;
+  return areHairlines ? [] : usual;
 };
 
 const leftOf = ({ band, skins, rings: bare, whole }: Bare, isHidden: ((point: Vec3) => boolean) | null): Left => {

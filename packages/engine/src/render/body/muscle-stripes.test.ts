@@ -28,14 +28,21 @@ const box = ([left, right]: Vec2, [top, bottom]: Vec2): Vec2[] =>
 
 describe('the stripes of a stretched muscle that is turned away from the camera', () => {
   /** The muscle as it looks when its length is foreshortened to a share. */
-  const seenAt = (share: number): readonly Vec2[][] =>
-    stripesOf([{ strip, sight: { ...sight, inPicture: ([x, y, z]) => [-x * UNIT, -y * UNIT * share, -z * UNIT] } }], LOOK)([]).rings;
+  const seenAt = (share: number, least: number = LOOK.least): readonly Vec2[][] =>
+    stripesOf([{ strip, sight: { ...sight, inPicture: ([x, y, z]) => [-x * UNIT, -y * UNIT * share, -z * UNIT] } }], { ...LOOK, least })([]).rings;
 
   test('are fewer and thicker where the usual ones would be hairlines', () => {
     const rings = seenAt(0.4);
     expect(rings.length).toBeGreaterThan(1);
     expect(rings.length).toBeLessThan(all.rings.length);
     for (const ring of rings) expect(sizeOf(ring).width).toBeGreaterThan(0.4 * LOOK.line * 0.9);
+  });
+
+  test('stay as they are where they are thin and thicker ones would show much less of the muscle', () => {
+    // So short a stripe is a dot if it is thicker, and only the longest ones would be left.
+    const rings = seenAt(0.5, 2);
+    for (const ring of rings) expect(sizeOf(ring).width).toBeLessThan(0.4 * LOOK.line);
+    expect(rings.length).toBe(seenAt(1, 2).length);
   });
 
   test('are not drawn where thicker ones would be hairlines too', () => {

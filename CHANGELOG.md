@@ -435,7 +435,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - The abdominals reach down to the pubis, the obliques from the pelvis to the ribs, the chest muscle has its full width, and the serratus lies on the side of the ribs.
 - The lats are wider, the spinal erectors run up to the neck, and the trapezius runs down to the last rib.
 - In 3D the two sides of a muscle along the spine keep the gap they have in a picture, and a muscle of the trunk lies on the shoulders and the seat where they bulge, no longer partly inside the body.
-- In `anatomy` a stretched muscle that turns away from the camera has fewer and thicker stripes, and is left out where even those would be hairlines.
+- In `anatomy` a stretched muscle that turns away from the camera has fewer and thicker stripes where the usual ones would be hairlines and the thicker ones still show the muscle. Where no stripes can be read it is left out.
 - **Where two muscles overlap, the one nearer to the skin lies on top**, in the picture and in 3D. In the API every muscle of `MUSCLES` has a `layer`.
 - The Latin names of the rotator cuff and the spinal erectors are right, and `Shin` is called `Front of shin`.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine. The engine package
