@@ -63,6 +63,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
   they pass each other was compared with the old one, and these four were fitted again. Since then `tests/library/limb-order.test.ts` holds
   every asana whose limbs cross to the stored side (`npm run limb-order`). Left as they are: the clasped hands of `baddha-virabhadrasana`, and `dhanurasana` with its
   side form, where the hands now hold the ankles from the outside.
+- Of the 13 asanas of E14-11 and E14-12, four were fitted. In `parsva-halasana` the narrower hips alone had made the straight legs cross: the new test found it.
 - The test of the budget of a sheet file holds the 90 longest asanas now: the longest hundred are 251 KB, and a stored short link takes 250 KB. The budget is the same.
 
 ### E13-05 Shin: gastrocnemius and tibialis anterior

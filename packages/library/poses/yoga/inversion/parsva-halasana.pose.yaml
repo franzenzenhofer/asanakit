@@ -41,14 +41,14 @@ figure:
     upperArmR: { flex: -68, abduct: 5, twist: -29 }
     forearmR: { flex: 112, twist: -11 }
     handR: { flex: -45, abduct: -5, twist: 18 }
-    hipL: { flex: 11 }
-    thighL: { flex: 137, abduct: -18, twist: -20 }
-    shinL: { flex: 2 }
-    footL: { flex: 44, abduct: 8 }
-    hipR: { flex: 11 }
-    thighR: { flex: 139, abduct: 15, twist: -20 }
-    shinR: { flex: 2 }
-    footR: { flex: 44, abduct: 8 }
+    hipL: 11
+    thighL: { flex: 137, abduct: -15, twist: -20 }
+    shinL: 2
+    footL: { flex: 46, abduct: 8 }
+    hipR: 11
+    thighR: { flex: 139, abduct: 18, twist: -20 }
+    shinR: 2
+    footR: { flex: 41, abduct: 8 }
 props:
   - type: mat
 muscles:

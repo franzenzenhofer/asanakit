@@ -24,20 +24,20 @@ figure:
   root:
     pitch: 185
   joints:
-    pelvis: { flex: -14 }
-    spine: { flex: 35 }
-    thorax: { flex: 7 }
-    head: { flex: 19 }
-    clavicleL: { flex: -1, abduct: 10, twist: -3 }
-    upperArmL: { flex: 32, abduct: -13, twist: -31 }
+    pelvis: -14
+    spine: 35
+    thorax: 8
+    head: 18
+    clavicleL: { flex: -1, abduct: 10, twist: -2 }
+    upperArmL: { flex: 34, abduct: -13, twist: -31 }
     forearmL: { flex: 1, twist: -166 }
     handL: { flex: -22, abduct: -6, twist: 18 }
-    clavicleR: { flex: -1, abduct: 10, twist: -3 }
-    upperArmR: { flex: 32, abduct: -13, twist: -31 }
+    clavicleR: { flex: -1, abduct: 10, twist: -2 }
+    upperArmR: { flex: 34, abduct: -13, twist: -31 }
     forearmR: { flex: 1, twist: -166 }
     handR: { flex: -22, abduct: -6, twist: 18 }
-    thighL: { flex: 17, abduct: -7 }
-    thighR: { flex: 17, abduct: -7 }
+    thighL: { flex: 17, abduct: -4, twist: -2 }
+    thighR: { flex: 17, abduct: -4, twist: -2 }
 muscles:
   engaged: [ erectorSpinae, gluteus, rectusAbdominis, quadriceps ]
   stretched: [ trapezius ]
