@@ -126,6 +126,42 @@ const blackCorners = (pose: PoseSpec, camera: CameraInput): string[] => {
   });
 };
 
+/** Places just outside a ball that lies over the trunk, each with one inside it. */
+const OVER_ITS_RIM: readonly (readonly [outside: Point, inside: Point])[] = Array.from({ length: 24 }, (_, i) => {
+  const turn = (i * Math.PI) / 12;
+  const at = (radius: number): Point => [radius * Math.cos(turn), radius * Math.sin(turn)];
+  return [at(1.04), at(0.85)];
+});
+
+/** A ball that only touches the trunk round it. In a small picture the paper shines through between two edges that touch. */
+const seams = (pose: PoseSpec, camera: CameraInput): string[] => {
+  const { painted, seen } = pictureOf(pose, camera);
+  const order = painted.map(({ name }) => name);
+  const isInTrunk = (place: Point): boolean => windingAt(painted[order.indexOf('torso')]?.contours ?? [], place) !== 0;
+  return LEFT.map(seen).flatMap((one) => {
+    const own = one.limb.from === 'shoulderL' ? 'upperArmL' : 'thighL';
+    if (order.indexOf(own) < order.indexOf('torso')) return [];
+    const count = OVER_ITS_RIM.filter(([outside, inside]) => seenAt(painted, placeOn(one, outside)) === 'torso' && seenAt(painted, placeOn(one, inside)) === `${own}Cap` && !isInTrunk(placeOn(one, inside))).length;
+    return count > 0 ? [`${pose.id} ${own} from ${JSON.stringify(camera)}: ${count}`] : [];
+  });
+};
+
+/** In the middle of a limb over the trunk, past the place where its grey begins. */
+const MIDDLE: readonly Point[] = [1.3, 1.5, 1.7].map((out): Point => [out, 0]);
+
+/** A trunk that goes on under the grey of a limb too. Where the limb has a gap for a hand before it, black would show in the gap. */
+const trunksUnderGrey = (pose: PoseSpec, camera: CameraInput): string[] => {
+  const { painted, seen } = pictureOf(pose, camera);
+  const order = painted.map(({ name }) => name);
+  const trunk = painted[order.indexOf('torso')]?.contours ?? [];
+  return LEFT.map(seen).flatMap((one) => {
+    const own = one.limb.from === 'shoulderL' ? 'upperArmL' : 'thighL';
+    if (order.indexOf(own) < order.indexOf('torso') || one.length < 2 * one.radius) return [];
+    const count = MIDDLE.filter((at) => seenAt(painted, placeOn(one, at)) === own && windingAt(trunk, placeOn(one, at)) !== 0).length;
+    return count > 0 ? [`${pose.id} ${own} from ${JSON.stringify(camera)}: ${count}`] : [];
+  });
+};
+
 const poses = [...bundledLibrary().poses.values()];
 const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
 
@@ -148,6 +184,14 @@ describe.each(CAMERAS)('seen from %s', (camera) => {
 
   test('a limb under the trunk has no black corner beside the round end of the trunk', async () => {
     expect(await foundFrom(camera, blackCorners)).toEqual([]);
+  });
+
+  test('the trunk goes on under the ball of a limb that lies over it', async () => {
+    expect(await foundFrom(camera, seams)).toEqual([]);
+  });
+
+  test('the trunk ends where the grey of a limb over it begins', async () => {
+    expect(await foundFrom(camera, trunksUnderGrey)).toEqual([]);
   });
 
   test('what grows out of a limb that points at the camera has one whole gap round its beginning', async () => {

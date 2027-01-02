@@ -9,7 +9,7 @@ import { limbTaper, reversed } from './limbs.js';
 import { type Body, bodyOf, discOf, hullAt, type OutlinesAt, type PartId } from './parts.js';
 import type { IsOver, Pile } from './pile.js';
 import { type Cover, type Island, remainderOf, wholeIslands } from './remainder.js';
-import { beyondCap, isCut } from './root-cut.js';
+import { beyondCap, coveringBeyondCap, isCut } from './root-cut.js';
 import { type Disc, type Taper, taperBeyond, taperOutline } from './taper.js';
 
 /**
@@ -131,6 +131,13 @@ export const withCovers = (figure: Omit<Figure, 'coversFor'>, { clear, close }: 
   };
 };
 
+/** The same with other covers for the trunk, which goes on under the cap of the limb (`root-cut.ts`). */
+const overTrunk = (figure: Figure, close: readonly OutlinesAt[], isOver: IsOver, ctx: RenderContext): Figure => {
+  if (!figure.isCut) return figure;
+  const beyondIt = withCovers(figure, { clear: [], close: coveringBeyondCap(figure.part, close, isOver, ctx) });
+  return { ...figure, coversFor: (behind) => (behind.part === 'torso' ? beyondIt : figure).coversFor(behind) };
+};
+
 const toneOf = (part: PartId, { style }: RenderContext): string => (part.endsWith('L') ? style.figure.strokeLeft : style.figure.stroke);
 
 export const figuresOf = ({ parts, isOver }: Pile, ctx: RenderContext): Figure[] => {
@@ -143,7 +150,8 @@ export const figuresOf = ({ parts, isOver }: Pile, ctx: RenderContext): Figure[]
       outlines: beyondCap(part, body.pieces.map(({ at }, i) => outlineOf(at([own(i)])[0] as Corners)), isOver, ctx),
     };
     const apart = (at: OutlinesAt, i: number): OutlinesAt => (margins) => at(margins.map((margin) => margin + own(i)));
-    return withCovers(figure, { clear: body.cover.map(apart), close: (body.pieces.length > 0 ? body.pieces.map(({ at }) => at) : body.cover).map(apart) });
+    const close = (body.pieces.length > 0 ? body.pieces.map(({ at }) => at) : body.cover).map(apart);
+    return overTrunk(withCovers(figure, { clear: body.cover.map(apart), close }), close, isOver, ctx);
   });
 };
 

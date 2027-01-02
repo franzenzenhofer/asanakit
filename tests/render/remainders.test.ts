@@ -323,7 +323,7 @@ const lookedThrough = async (views: (typeof VIEWS)[number][1], look: typeof faul
 /** Looked at, and right: the hand in the crease of the hip, and a thigh, a shin and an arm in one knot. The gap becomes narrow where a third part ends it. The shade is a narrow moon, and its tip is one point wide. */
 const KNOWN: readonly string[] = [
   'sucirandhrasana forearmR from "front": 12 tight', 'astavakrasana upperArmR from "side": 59 tight',
-  'paschimottanasana-d torso from "front": 27 tight', 'garbha-pindasana upperArmL from "top": 96 tight', 'virabhadrasana-a occiput from "front": 1 scraps',
+  'paschimottanasana-d torso from "front": 27 tight', 'garbha-pindasana upperArmL from "top": 94 tight', 'virabhadrasana-a occiput from "front": 1 scraps',
 ];
 
 describe('what is left of a part behind another one', () => {
