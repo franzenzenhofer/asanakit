@@ -57,10 +57,10 @@ const upTo = (count: number): number[] => Array.from({ length: count }, (_, i) =
 
 /**
  * A pose that stands on its mat, in the default style. The camera must be at eye level: only
- * there is a height in the world a height in the picture.
+ * there is a height in the world a height in the picture. With `hand: 0` its lines are drawn under a ruler.
  */
-export const figureOf = (pose: PoseSpec, camera: CameraInput): Figure => {
-  const picture = pixelsOf(renderSvg(pose, { camera, width: SIZE, height: SIZE }));
+export const figureOf = (pose: PoseSpec, camera: CameraInput, styleOverride: { readonly hand?: number } = {}): Figure => {
+  const picture = pixelsOf(renderSvg(pose, { camera, width: SIZE, height: SIZE, styleOverride }));
   const tone = (x: number, y: number): number => toneAt(picture, x, y);
   const across = (y: number): Run[] => runsOf(upTo(SIZE).map((x) => tone(x, y)));
 

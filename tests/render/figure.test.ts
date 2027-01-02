@@ -51,7 +51,10 @@ const drawWhole = (id: string, options: RenderOptions): string => draw(id, { ...
 const drawRuled = (id: string, options: RenderOptions & { readonly style: StyleId }): string => {
   const skeleton = drawnSkeleton(poseOf(id), options.style);
   const joints = STYLES[options.style].figure.body === 'line' ? {} : { joints: 'dots', jointRadius: 0 } as const;
-  return renderSvg(asItLies(poseOf(id)), { ...options, width: SIZE, height: SIZE, skeleton, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0, ...joints } } });
+  return renderSvg(asItLies(poseOf(id)), {
+    ...options, width: SIZE, height: SIZE, skeleton,
+    styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0, ...joints, ...options.styleOverride?.figure } },
+  });
 };
 
 const pathOf = (paths: ReadonlyMap<string, Contours>, bone: string): Contours => {
@@ -115,6 +118,20 @@ const aboveIn = (drawn: ReadonlyMap<string, Contours>, upper: BoneId): { readonl
 const POSES = ['tadasana', 'balasana', 'bakasana', 'marichyasana-c', 'urdhva-dhanurasana', 'padmasana'];
 const CAMERAS: readonly CameraInput[] = ['front', 'side', 'back', 'top', { azimuth: 40, elevation: 25 }];
 
+/** What a collarbone or a hip carries. Where it is too short for a line, they begin at the spine instead (`line-joints.ts`). */
+const CARRIED = CHAINS.filter(([girdle]) => girdle !== undefined && SPINE_AT[girdle] !== undefined);
+
+/**
+ * The bare lines of the figure that was drawn. A ruled line is as wide as the style says and one of a hand is thinner, so a collarbone or a hip
+ * can be long enough for the hand and too short for the ruler. Such a limb is taken from the figure with dots, which has every line.
+ */
+const ruledLike = (drawn: ReadonlyMap<string, Contours>, id: string, options: RenderOptions & { readonly style: StyleId }): ReadonlyMap<string, Contours> => {
+  const ruled = bonePaths(drawRuled(id, options));
+  const lost = CARRIED.filter(([girdle = '']) => drawn.has(girdle) && !ruled.has(girdle)).flat();
+  const whole = lost.length === 0 ? ruled : bonePaths(drawRuled(id, { ...options, styleOverride: { figure: { joints: 'dots', jointRadius: 0 } } }));
+  return new Map([...ruled, ...lost.map((bone) => [bone, pathOf(whole, bone)] as const)]);
+};
+
 /** The width of the pen in a figure under a ruler, where every bone carries it as an attribute. */
 const penWidth = (svg: string): number => {
   const width = /<path data-bone="[^>]* stroke-width="([\d.]+)"/.exec(svg)?.[1];
@@ -143,7 +160,7 @@ describe.each(INKED)('the limbs in style %s', (style) => {
     for (const camera of CAMERAS) {
       const drawn = bonePaths(drawWhole(id, { style, camera }));
       const ruledSvg = drawRuled(id, { style, camera });
-      const ruled = bonePaths(ruledSvg);
+      const ruled = ruledLike(drawn, id, { style, camera });
       const radius = widthOf(style, ruledSvg) * OVERLAP;
       const apart = joints.filter(([upper, lower]) => {
         const joint = lineOf(ruled, lower)[0];
@@ -160,7 +177,7 @@ describe.each(INKED)('the limbs in style %s', (style) => {
     for (const camera of CAMERAS) {
       const drawn = bonePaths(drawWhole(id, { style, camera }));
       const ruledSvg = drawRuled(id, { style, camera });
-      const ruled = bonePaths(ruledSvg);
+      const ruled = ruledLike(drawn, id, { style, camera });
       for (const bone of CHAINS.flat().filter((id) => isDrawnAlone(style, id) && (drawn.has(id) || SPINE_AT[id] === undefined))) {
         const line = lineOf(ruled, bone);
         const furthest = Math.max(...pathOf(drawn, bone).flat().map((point) => distanceToLine(point, line)));

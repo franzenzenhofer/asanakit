@@ -81,26 +81,27 @@ describe('the body is lines, without volume', () => {
   });
 });
 
-/** How far the middle of a line strays from the straight way between its two ends. */
-const strayOf = (figure: Figure, lineAt: 0 | -1, [from, to]: readonly [number, number]): number => {
+/** The middle of the first or the last line in a row. */
+const middleIn = (figure: Figure, y: number, lineAt: 0 | -1): number => {
+  const run = figure.across(y).at(lineAt);
+  if (run === undefined) throw new Error(`No line in row ${y}`);
+  return (run.start + run.end) / 2;
+};
+
+/** How far a line strays at most from the same line of another figure, between two heights. */
+const strayFrom = (ruled: Figure, figure: Figure, lineAt: 0 | -1, [from, to]: readonly [number, number]): number => {
   const rows = Array.from({ length: figure.row(to) - figure.row(from) + 1 }, (_, i) => figure.row(from) + i);
-  const middles = rows.map((y) => {
-    const run = figure.across(y).at(lineAt);
-    if (run === undefined) throw new Error(`No line in row ${y}`);
-    return (run.start + run.end) / 2;
-  });
-  const [first = 0, last = 0] = [middles[0], middles.at(-1)];
-  const straight = (i: number): number => first + ((last - first) * i) / (middles.length - 1);
-  return Math.max(...middles.map((x, i) => Math.abs(x - straight(i)))) / figure.stature;
+  return Math.max(...rows.map((y) => Math.abs(middleIn(figure, y, lineAt) - middleIn(ruled, y, lineAt)))) / figure.stature;
 };
 
 test('the lines are drawn by hand: they stray a little from the ruler', () => {
+  const ruled = figureOf(poseOf('tadasana'), 'front', { hand: 0 });
   const thigh = [0.4, 0.3] as const;
   const shin = [0.24, 0.08] as const;
-  const strays = ([0, -1] as const).flatMap((leg) => [strayOf(tadasana, leg, thigh), strayOf(tadasana, leg, shin)]);
+  const strays = ([0, -1] as const).flatMap((leg) => [strayFrom(ruled, tadasana, leg, thigh), strayFrom(ruled, tadasana, leg, shin)]);
   // One of them may happen to come out straight, as with any hand; not all four.
-  expect(Math.max(...strays), 'stray of a leg from a straight line').toBeGreaterThan(WANDER.min);
-  expect(Math.max(...strays), 'stray of a leg from a straight line').toBeLessThan(WANDER.max);
+  expect(Math.max(...strays), 'stray of a leg from the ruler').toBeGreaterThan(WANDER.min);
+  expect(Math.max(...strays), 'stray of a leg from the ruler').toBeLessThan(WANDER.max);
 });
 
 describe('the head is an open oval', () => {
