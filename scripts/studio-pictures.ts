@@ -12,10 +12,12 @@ import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import { renderSvg } from '@franzenzenhofer/asanakit-engine';
 import { create, type Font } from 'fontkit';
+import type Logo from '../docs/design/logo.json';
 import { documentOf, placedAt, type Size, type Svg } from './nested-svg.js';
-import { DOT, HALF, HEAD, MARK_BOX, MIRROR, SMALL_HALF } from '../apps/studio/src/ui/mark-shape.js';
 
 export const PUBLIC_FOLDER = fileURLToPath(new URL('../apps/studio/public/', import.meta.url));
+
+const { box: MARK_BOX, dot: DOT, head: HEAD, mirror: MIRROR, half: HALF, smallHalf: SMALL_HALF } = JSON.parse(readFileSync(new URL('../docs/design/logo.json', import.meta.url), 'utf8')) as typeof Logo;
 
 const TOKENS = readFileSync(new URL('../docs/design/tokens.css', import.meta.url), 'utf8');
 
