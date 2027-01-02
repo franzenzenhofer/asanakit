@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, CDPSession, Locator, Page } from 'playwright';
 import { expect } from 'vitest';
 import type { PartId } from '../../src/engine/drag.js';
+import { isWebKit } from '../browser/engine.js';
 import { secureStudio } from '../browser/studio.js';
 
 export const DEVICES = ['phone', 'laptop'] as const;
@@ -34,6 +35,15 @@ type Role = Parameters<Page['getByRole']>[0];
 const pull = (session: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd', at?: Point): Promise<unknown> =>
   session.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [at] });
 
+/** WebKit lets no test read the clipboard, so what the page has really put there is kept beside it. */
+const rememberCopies = (): void => {
+  const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+  navigator.clipboard.writeText = async (text) => {
+    await write(text);
+    Object.assign(window, { copied: text });
+  };
+};
+
 export class Teacher {
   /** How often a finger or the mouse went down so far. */
   taps = 0;
@@ -43,7 +53,7 @@ export class Teacher {
   /** With a device of their own, which has never seen the Studio. */
   static async with(browser: Browser, device: Device, scenario: string): Promise<Teacher> {
     const context = await browser.newContext(SCREENS[device]);
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await (isWebKit ? context.addInitScript(rememberCopies) : context.grantPermissions(['clipboard-read', 'clipboard-write']));
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
     // No headless browser has a print dialog, so what is asked of it is counted.
@@ -136,7 +146,8 @@ export class Teacher {
     if (box === null) throw new Error(`no dot for ${part}`);
     const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const to = { x: from.x + x, y: from.y + y };
-    await (this.isOnPhone ? this.pullWithFinger(from, to) : this.pullWithMouse(from, to));
+    // Only Chromium can be given a finger that moves. In WebKit the mouse pulls on the phone too.
+    await (this.isOnPhone && !isWebKit ? this.pullWithFinger(from, to) : this.pullWithMouse(from, to));
   }
 
   private async pullWithFinger(from: Point, to: Point): Promise<void> {
@@ -160,7 +171,9 @@ export class Teacher {
   async save(command: string): Promise<SavedFile> {
     const [download] = await Promise.all([this.page.waitForEvent('download'), this.press(command)]);
     const path = await download.path();
-    return { name: download.suggestedFilename(), path, bytes: await readFile(path) };
+    // WebKit of Playwright writes an underscore for every space of a name.
+    const name = download.suggestedFilename();
+    return { name: isWebKit ? name.replaceAll('_', ' ') : name, path, bytes: await readFile(path) };
   }
 
   async printed(): Promise<number> {
@@ -170,7 +183,7 @@ export class Teacher {
   /** The link that Copy link has put on the clipboard. */
   async copied(): Promise<string> {
     await this.reads('The link is copied.');
-    return this.page.evaluate(() => navigator.clipboard.readText());
+    return this.page.evaluate((isKept) => (isKept ? (window as unknown as { copied: string }).copied : navigator.clipboard.readText()), isWebKit);
   }
 
   /** What the pages of a sheet say, or its list on a phone. R and L come with the figures, so it asks until nothing is added any more. */

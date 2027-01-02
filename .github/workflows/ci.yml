@@ -112,3 +112,17 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --only-shell chromium
       - run: npm run test:browser
+
+  webkit:
+    name: Ways of a teacher in WebKit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      - name: Install WebKit, and what it needs of the system
+        run: npx playwright install --with-deps webkit
+      - run: npm run test:webkit

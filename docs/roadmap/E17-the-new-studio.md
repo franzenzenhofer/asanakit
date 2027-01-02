@@ -109,8 +109,8 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
 ### E17-01b The browser suite in WebKit
 - Goal: what an iPhone runs is tested in every run, not at the end.
 - Why: the suite starts Chromium alone. The oldest system the Studio is built for is iOS 18; for an older one nothing is written.
-- Files: `apps/studio/tests/browser/chromium.ts` (gets the name of what it does), `vitest.browser.config.ts`, `.github/workflows/ci.yml`, `apps/studio/CLAUDE.md`.
-- Steps: the engine is a setting of the suite. WebKit runs `/kit/` and `tests/scenarios`, in the container of E17-01 and on GitHub. A fault that only WebKit has is
+- Files: `apps/studio/tests/browser/engine.ts` (new), `apps/studio/src/kit/kit.browser.test.ts` (new), `tests/scenarios/teacher.ts`, `vitest.browser.config.ts`, `.github/workflows/ci.yml`, `apps/studio/CLAUDE.md`.
+- Steps: the engine is a setting of the suite. WebKit runs `/kit/` and `tests/scenarios`, on a Mac and on GitHub. A fault that only WebKit has is
   repaired here when it is small, otherwise it gets a ticket; no test is left out without a line that says why.
 - Proof: both engines green on GitHub. A planted use of something that WebKit lacks fails there.
 - Depends on: E17-01. Size: S.
