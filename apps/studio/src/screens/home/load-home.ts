@@ -1,13 +1,14 @@
-import type { DocumentKind } from '../../engine/documents.js';
+import { checkedDocument, type DocumentKind } from '../../engine/documents.js';
 import { listWork } from '../../engine/listed-work.js';
 import type { FigureView } from '../../engine/render.js';
+import { draftPlace } from '../../remix/find-draft.js';
 import { formatRoute } from '../../router.js';
 import { lastBackup } from '../../store/backup.js';
 import { backupState, type BackupState } from '../../store/backup-age.js';
-import type { AsanaDraft } from '../../store/draft-record.js';
+import type { AsanaDraft, DraftSource } from '../../store/draft-record.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { lastOpenedFirst, openedTimes } from '../../store/recent.js';
-import type { UnreadableObject } from '../../store/record.js';
+import type { StoredObject, UnreadableObject } from '../../store/record.js';
 import type { Work } from '../my-work/cover.js';
 import { draftPageOf } from '../object-route.js';
 
@@ -33,10 +34,18 @@ export interface HomeWork {
 
 const MOST_SHEETS = 3;
 
-const listDraft = ({ id, name, source, now }: AsanaDraft): ListedDraft => {
+/** The steps of its sheet may have been moved since the draft was begun. */
+const sourceNow = ({ id, at }: DraftSource, objects: readonly StoredObject[]): Pick<DraftSource, 'id' | 'at'> => {
+  const sheet = objects.find((one) => one.kind === 'sheet' && one.id === at?.sheet);
+  const document = sheet && checkedDocument(sheet.text);
+  const place = at && document?.kind === 'sheet' ? draftPlace({ id, at }, document.sections) : undefined;
+  return at === undefined ? { id } : { id, at: { ...at, place: place ?? at.place } };
+};
+
+const listDraft = (objects: readonly StoredObject[]) => ({ id, name, source, now }: AsanaDraft): ListedDraft => {
   const { pose } = listWork(now);
   if (pose === undefined) throw new Error(`the draft "${id}" is no asana`);
-  return { id, name, href: formatRoute(draftPageOf(source)), view: { pose, ground: 'page' } };
+  return { id, name, href: formatRoute(draftPageOf(sourceNow(source, objects))), view: { pose, ground: 'page' } };
 };
 
 export const loadHome = async (store: ObjectStore): Promise<HomeWork> => {
@@ -44,7 +53,7 @@ export const loadHome = async (store: ObjectStore): Promise<HomeWork> => {
   const isNothing = [objects, unreadable, drafts.drafts, drafts.unreadable].every(({ length }) => length === 0);
   return {
     sheets: lastOpenedFirst(objects.filter(({ kind }) => kind === 'sheet'), times).slice(0, MOST_SHEETS).map((sheet) => listWork(sheet)),
-    drafts: drafts.drafts.map(listDraft),
+    drafts: drafts.drafts.map(listDraft(objects)),
     kinds: new Set(objects.map(({ kind }) => kind)),
     unreadable,
     backup: isNothing ? undefined : backupState(objects, backedUp, new Date()),

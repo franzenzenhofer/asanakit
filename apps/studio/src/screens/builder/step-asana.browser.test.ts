@@ -198,3 +198,44 @@ it('fits on every screen', async () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   }
 });
+
+describe('a draft that was begun at a step, on Home', () => {
+  const draft = (): Locator => page.locator('.continue-row', { hasText: 'Draft. Continue editing' }).getByRole('link');
+
+  it('goes on at that step, and Save changes the step', async () => {
+    await add(await flow());
+    await openFlow();
+    await changeAt(1, 'Low tree');
+    await button('Back').click();
+    await button('Continue editing').waitFor();
+    await open('#/home');
+    expect(await draft().textContent()).toBe('Low tree');
+    await draft().click();
+    await title('Edit Low tree').waitFor();
+    expect(await page.evaluate(() => location.hash)).toBe('#/sheet/flow/edit/asana/1-2');
+    await saveChanges();
+    await said('Saved to Flow.');
+    expect(await textOf('flow')).toContain('Low tree');
+    await open('#/home');
+    await page.getByRole('link', { name: 'Flow', exact: true }).waitFor();
+    expect(await draft().count()).toBe(0);
+  });
+
+  it('goes on at that step when it was moved meanwhile', async () => {
+    await add(await flow());
+    await openFlow();
+    await changeAt(1, 'Low tree');
+    await button('Back').click();
+    await button('Continue editing').waitFor();
+    await page.locator('.step-details summary').click();
+    await button('Move up').click();
+    await expect.poll(stepNames).toEqual(['1 Tree Pose', '2 Mountain Pose', '3 Corpse Pose']);
+    await open('#/home');
+    await draft().click();
+    await title('Edit Low tree').waitFor();
+    await saveChanges();
+    await said('Saved to Flow.');
+    await open('#/sheet/flow/edit');
+    await expect.poll(stepNames).toEqual(['1 Low tree', '2 Mountain Pose', '3 Corpse Pose']);
+  });
+});
