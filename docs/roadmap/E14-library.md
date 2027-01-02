@@ -178,3 +178,10 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Steps: in a balance on one leg the hip moves over the foot, in a squat the hips come forward between the feet. Correct the figure, keep its claims, take it off the list in the same commit.
 - Files: `scripts/balance.ts`, `tests/library/balance.test.ts`, the pose files, golden, revisions. Depends on: E14-01, E14-29. Size: M.
 - Proof: the test, and the pose-reviewer on every changed asana.
+
+### E14-31 Who lies, lies, also in a small picture
+- Goal: no lying figure reads as a standing one. Corpse Pose, the supine twist and Reclining Bound Angle did: seen from straight above, the mat is an upright strip.
+- Done: all seven that were seen from straight above are seen slantwise from 45 degrees: `savasana`, `supta-baddha-konasana`, `supta-virasana`,
+  `supta-padangusthasana-b`, `supta-matsyendrasana`, `jathara-parivartanasana` from azimuth -60, `makarasana` from -120. Rule 4 of "The camera" in `docs/library/README.md` says so now.
+- Files: the pose files, `docs/library/README.md`, `tests/library/cameras.test.ts`, golden, revisions. Depends on: E14-01. Size: S.
+- Proof: a test that no own camera looks down from more than 45 degrees, and the pictures at the size of a cell.

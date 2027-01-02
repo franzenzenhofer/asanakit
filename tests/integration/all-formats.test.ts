@@ -116,8 +116,10 @@ describe('eight varied poses, in every format', () => {
     );
     // ardha-matsyendrasana is folded on the floor, so it is seen from above.
     const fromAbove = { azimuth: -60, elevation: 30, roll: 0 };
-    expect(new Set(varied.map(({ pose }) => pose.camera))).toEqual(
-      new Set(['front', 'side', 'left', fromAbove, 'top']),
+    // Both that lie on the back are seen slantwise, so that they do not seem to stand.
+    const lying = { azimuth: -60, elevation: 45, roll: 0 };
+    expect(new Set(varied.map(({ pose }) => JSON.stringify(pose.camera)))).toEqual(
+      new Set(['front', 'side', 'left', fromAbove, lying].map((camera) => JSON.stringify(camera))),
     );
   });
 

@@ -83,23 +83,22 @@ describe('the own camera of a bundled pose', () => {
       'padmasana', 'sukhasana', 'baddha-konasana', 'agnistambhasana', 'gomukhasana', 'upavistha-konasana', 'kurmasana', 'siddhasana',
       'baddha-konasana-a', 'baddha-konasana-b', 'garbha-pindasana', 'supta-kurmasana', 'baddha-padmasana', 'parvatasana',
     ]],
+    ['limbs spread on the floor, lying on the back', { azimuth: -60, elevation: 45 }, [
+      'savasana', 'supta-baddha-konasana', 'supta-virasana', 'supta-padangusthasana-b', 'supta-matsyendrasana', 'jathara-parivartanasana',
+    ]],
   ] as const)('is the same for %s', (_group, view, ids) => {
-    const seated = poses.filter(({ id }) => (ids as readonly string[]).includes(id));
-    expect(seated).toHaveLength(ids.length);
-    expect(idsOf(seated.filter(({ camera }) => {
+    const group = poses.filter(({ id }) => (ids as readonly string[]).includes(id));
+    expect(group).toHaveLength(ids.length);
+    expect(idsOf(group.filter(({ camera }) => {
       const { azimuth, elevation } = resolveCamera(camera);
       return azimuth !== view.azimuth || elevation !== view.elevation;
     }))).toEqual([]);
   });
 
-  test('has the head at the top of the picture when it looks straight down', () => {
-    const fromAbove = poses.filter(({ camera }) => resolveCamera(camera).elevation === 90);
-    expect(fromAbove.length).toBeGreaterThan(0);
-    expect(idsOf(fromAbove.filter((pose) => {
-      const { landmarks: { headTop, hipCenter } } = solvePose(pose);
-      const azimuth = (resolveCamera(pose.camera).azimuth * Math.PI) / 180;
-      const up: Vec3 = [-Math.sin(azimuth), 0, -Math.cos(azimuth)];
-      return dot(minus(headTop, hipCenter), up) <= 0;
-    }))).toEqual([]);
+  /** From steeper above than this the mat is no floor any more, and a figure that lies on it stands in a small picture. */
+  const STEEPEST = 45;
+
+  test('never looks down so steeply that a lying figure seems to stand', () => {
+    expect(idsOf(poses.filter(({ camera }) => resolveCamera(camera).elevation > STEEPEST))).toEqual([]);
   });
 });

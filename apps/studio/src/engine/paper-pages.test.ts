@@ -81,7 +81,7 @@ describe('the pages of a sheet on the screen', () => {
   it('say on which paper they lie, and how many figures were put in a row', () => {
     const { pages, columns } = layPages({ ...hatha, print: { ...hatha.print, paper: 'letter', orientation: 'landscape', columns: { pages: 2 } } });
     expect(pages.map(({ format }) => format)).toEqual(['letter-landscape', 'letter-landscape']);
-    expect(columns).toBe(8);
+    expect(columns).toBe(7);
     expect(layPages(hatha).columns).toBe(hatha.print.columns);
   });
 

@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" data-pose="savasana" data-style="blueprint" role="img" aria-label="Corpse Pose (Śavāsana)">
   <rect data-layer="background" x="0" y="0" width="600" height="800" fill="#ffffff"/>
   <g data-layer="props">
-    <path data-prop="mat" d="M204.403,60.377L395.597,60.377L395.597,739.623L204.403,739.623Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="3.019" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-prop="mat" d="M45.024,354.114L116.313,266.803L554.976,445.886L483.687,533.197Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.251" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g data-layer="figure">
-    <path data-bone="handL" data-side="left" d="M416.228,404.861L427.921,429.85" fill="none" stroke="#5f7ea3" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="handR" data-side="right" d="M183.772,404.861L172.079,429.85" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="shinL" data-side="left" d="M343.829,522.52L356.714,645.041" fill="none" stroke="#5f7ea3" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="shinR" data-side="right" d="M256.171,522.52L243.286,645.041" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="forearmL" data-side="left" d="M385.4,338.979L416.228,404.861" fill="none" stroke="#5f7ea3" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="forearmR" data-side="right" d="M214.6,338.979L183.772,404.861" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="upperArmL" data-side="left" d="M350.314,264.151L385.4,338.979" fill="none" stroke="#5f7ea3" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="upperArmR" data-side="right" d="M249.686,264.151L214.6,338.979" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="hipL" data-side="left" d="M300,400L330.943,400" fill="none" stroke="#5f7ea3" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="hipR" data-side="right" d="M300,400L269.057,400" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="thighL" data-side="left" d="M330.943,400L343.829,522.52" fill="none" stroke="#5f7ea3" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="thighR" data-side="right" d="M269.057,400L256.171,522.52" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="pelvis" data-side="center" d="M300,400L300,349.686" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="clavicleL" data-side="left" d="M300,264.151L350.314,264.151" fill="none" stroke="#5f7ea3" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="clavicleR" data-side="right" d="M300,264.151L249.686,264.151" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="spine" data-side="center" d="M300,349.686L300,304.403" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="thorax" data-side="center" d="M300,304.403L300,264.151" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="footL" data-side="left" d="M356.714,645.041L385.725,674.432" fill="none" stroke="#5f7ea3" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="footR" data-side="right" d="M243.286,645.041L214.275,674.432" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
-    <path data-bone="neck" data-side="center" d="M300,264.151L300,226.415" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
+    <path data-bone="upperArmL" data-side="left" d="M231.028,340.013L292.434,343.565" fill="none" stroke="#5f7ea3" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="forearmL" data-side="left" d="M292.434,343.565L346.476,347.077" fill="none" stroke="#5f7ea3" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="handL" data-side="left" d="M346.476,347.077L366.974,349.454" fill="none" stroke="#5f7ea3" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="clavicleL" data-side="left" d="M212.267,360.845L231.028,340.013" fill="none" stroke="#5f7ea3" stroke-width="4.502" stroke-linecap="round"/>
     <g data-bone="head">
-      <path data-part="head" d="M325.157,201.258C325.157,215.152,313.894,226.415,300,226.415C286.106,226.415,274.843,215.152,274.843,201.258C274.843,187.364,286.106,176.101,300,176.101C313.894,176.101,325.157,187.364,325.157,201.258Z" fill="#ffffff" stroke="#1b3a5c" stroke-width="6.038"/>
-      <path data-part="occiput" d="M325.157,201.258L325.036,198.792L324.674,196.35L324.074,193.955L323.242,191.631L322.187,189.399L320.917,187.281L319.447,185.298L317.789,183.469L315.96,181.811L313.977,180.34L311.859,179.071L309.627,178.016L307.303,177.184L304.908,176.584L302.466,176.222L300,176.101L297.534,176.222L295.092,176.584L292.697,177.184L290.373,178.016L288.141,179.071L286.023,180.34L284.04,181.811L282.211,183.469L280.553,185.298L279.083,187.281L277.813,189.399L276.758,191.631L275.926,193.955L275.326,196.35L274.964,198.792L274.843,201.258L274.843,201.258L274.964,198.792L275.326,196.35L275.926,193.955L276.758,191.631L277.813,189.399L279.083,187.281L280.553,185.298L282.211,183.469L284.04,181.811L286.023,180.341L288.141,179.071L290.373,178.016L292.697,177.184L295.092,176.584L297.534,176.222L300,176.101L302.466,176.222L304.908,176.584L307.303,177.184L309.627,178.016L311.859,179.071L313.977,180.341L315.96,181.811L317.789,183.469L319.447,185.298L320.917,187.281L322.187,189.399L323.242,191.631L324.074,193.955L324.674,196.35L325.036,198.792L325.157,201.258Z" fill="#1b3a5c" opacity="0.12" stroke="none"/>
+      <path data-part="head" d="M190.411,332.877C190.411,343.187,182.012,351.544,171.651,351.544C161.29,351.544,152.891,343.186,152.89,332.876C152.89,322.567,161.289,314.21,171.65,314.21C182.011,314.21,190.41,322.568,190.411,332.877Z" fill="#ffffff" stroke="#1b3a5c" stroke-width="4.502"/>
+      <path data-part="occiput" d="M152.891,332.786L152.972,334.616L153.233,336.429L153.672,338.209L154.284,339.936L155.063,341.596L156.002,343.172L157.091,344.649L158.321,346.012L159.679,347.249L161.153,348.347L162.727,349.297L164.388,350.088L166.118,350.713L167.902,351.167L169.722,351.445L171.56,351.544L173.399,351.463L175.222,351.203L177.01,350.766L178.746,350.158L180.414,349.382L181.998,348.448L183.482,347.364L184.852,346.141L186.095,344.789L187.199,343.323L188.153,341.757L188.948,340.104L189.576,338.383L190.032,336.608L190.311,334.797L190.41,332.968L190.41,332.968L190.314,334.27L190.037,335.559L189.584,336.822L188.958,338.047L188.165,339.223L187.213,340.337L186.111,341.379L184.87,342.34L183.502,343.209L182.019,343.979L180.437,344.642L178.77,345.191L177.035,345.622L175.247,345.931L173.425,346.113L171.586,346.168L169.748,346.095L167.927,345.895L166.143,345.57L164.412,345.122L162.75,344.556L161.174,343.878L159.7,343.094L158.34,342.211L157.108,341.239L156.016,340.186L155.075,339.062L154.294,337.879L153.68,336.648L153.239,335.381L152.975,334.089L152.891,332.786Z" fill="#1b3a5c" opacity="0.12" stroke="none"/>
     </g>
+    <path data-bone="neck" data-side="center" d="M212.267,360.845L188.987,340.01" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="thorax" data-side="center" d="M238.262,370.915L212.267,360.845" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="clavicleR" data-side="right" d="M212.267,360.845L193.507,385.966" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="spine" data-side="center" d="M267.506,383.424L238.262,370.915" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="hipL" data-side="left" d="M300,398.806L311.537,383.372" fill="none" stroke="#5f7ea3" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="pelvis" data-side="center" d="M300,398.806L267.506,383.424" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="thighL" data-side="left" d="M311.537,383.372L395.467,411.094" fill="none" stroke="#5f7ea3" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="upperArmR" data-side="right" d="M193.507,385.966L228.75,421.561" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="hipR" data-side="right" d="M300,398.806L288.463,411.633" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="shinL" data-side="left" d="M395.467,411.094L479.396,437.512" fill="none" stroke="#5f7ea3" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="thighR" data-side="right" d="M288.463,411.633L362.783,451.123" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="forearmR" data-side="right" d="M228.75,421.561L259.803,453.229" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="footL" data-side="left" d="M479.396,437.512L509.194,421.655" fill="none" stroke="#5f7ea3" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="handR" data-side="right" d="M259.803,453.229L271.581,466.286" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="shinR" data-side="right" d="M362.783,451.123L437.103,489.31" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
+    <path data-bone="footR" data-side="right" d="M437.103,489.31L445.267,499.949" fill="none" stroke="#1b3a5c" stroke-width="4.502" stroke-linecap="round"/>
   </g>
 </svg>

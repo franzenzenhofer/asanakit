@@ -39,7 +39,9 @@ props:
   - type: mat
 muscles:
   stretched: [ adductors ]
-camera: top
+camera:
+  azimuth: -60
+  elevation: 45
 review:
   status: reviewed
   date: 2026-12-25

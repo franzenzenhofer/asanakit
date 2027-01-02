@@ -101,8 +101,9 @@ A teacher has to know the asana from its small default picture. One rule for all
 3. **A pose that is folded on the floor is seen from 30 degrees above**: a fold over a straight leg from `azimuth: -60`, all of
    them from the same place, so that a row of a sheet reads as one series. When a leg in half lotus would hide behind the raised
    one, `-30`. With a bind behind the back, as in yoga-mudra, `-120`: only from there one sees it. A seat with crossed legs and a fold between wide legs from `azimuth: 0`.
-4. **A lying pose whose limbs spread on the floor is seen from above with the head at the top**: `top` on the back,
-   `{ azimuth: 180, elevation: 90 }` on the front.
+4. **A lying pose whose limbs spread on the floor is seen from its right and from 45 degrees above, slantwise**: from `azimuth: -60` on the back,
+   from `-120` on the front, so that the head is always the far end and higher in the picture. Never from straight above: in a small picture
+   a figure seen so stands. The mat then is an upright strip and not a floor.
 5. When two views fit, take the one that shows more of the length of the limbs named in `expect`, and look at both.
 
 Why picture-right: the photo chart of the Ashtanga Yoga Centre of Toronto (AYCT in [references.md](references.md)) has its sun
