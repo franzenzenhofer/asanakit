@@ -1,0 +1,60 @@
+asanakit: 4
+kind: pose
+id: vatayanasana
+name: Horse Pose
+sanskrit: Vātāyanāsana
+family: standing
+difficulty: 5
+description: An upright balance on the left foot and the right knee. The right foot lies in Half Lotus at the left hip, the right knee stands on the floor beside the left heel and the left knee is bent to about a right angle. The arms wind round each other as in Eagle Pose, the right one on top, and the gaze goes up.
+tags: [ balance, hip-opener ]
+breath: exhale
+drishti: urdhva
+cues:
+  - Fold the Half Lotus first, then bend the left leg until the right knee reaches the floor
+  - Share the weight between the left foot and the right knee
+  - Lift the elbows and look up past the hands
+shows: right
+contact: [ kneeR, ankleL, toeL ]
+expect:
+  - { onFloor: kneeR }
+  - { onFloor: ankleL }
+  - { onFloor: toeL }
+  - { bent: kneeL, atLeast: 60 }
+  - { touch: [ ankleR, hipJointL ], within: 0.08 }
+  - { touch: [ kneeR, ankleL ], within: 0.14 }
+  - { touch: [ elbowL, elbowR ], within: 0.07 }
+  - { touch: [ handTipL, handTipR ] }
+figure:
+  root:
+    pitch: 35
+  joints:
+    pelvis: { flex: -16 }
+    spine: { flex: -5 }
+    thorax: { flex: -25 }
+    neck: { flex: -19 }
+    head: { flex: -22 }
+    clavicleL: { flex: 6, abduct: 22 }
+    upperArmL: { flex: 97, abduct: -33, twist: 34 }
+    forearmL: { flex: 86, twist: -112 }
+    handL: { flex: 12, abduct: -16 }
+    clavicleR: { flex: -16, abduct: 28 }
+    upperArmR: { flex: 116, abduct: -34, twist: 46 }
+    forearmR: { flex: 80, twist: -39 }
+    handR: { flex: -63, abduct: -26 }
+    thighL: { flex: 99, abduct: -10, twist: -6 }
+    shinL: { flex: 119, twist: 20 }
+    footL: { flex: 34, abduct: 8 }
+    hipR: { flex: -20, abduct: -20 }
+    thighR: { flex: 35, abduct: -11, twist: 74 }
+    shinR: { flex: 134, twist: -28 }
+    footR: { flex: 20, abduct: -25 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadricepsL, gluteusL, deltoid, pectoralis ]
+  stretched: [ gluteusR, rotatorCuff ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md (Light on Yoga, page 98, plate 58)

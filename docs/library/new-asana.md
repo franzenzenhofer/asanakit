@@ -31,7 +31,7 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
    - Is each stretched muscle on the long side? Does the description say only what the figure shows?
    - Does it differ clearly from its nearest neighbour? Correct and look again until every answer is yes, in every view.
 7. **Leave it out** when the rig cannot show what makes it this asana (fingers, a round single vertebra, a bind that only closes outside the joint
-   ranges), or when lint stays red. It stays in `to-make.json` with the reason in `"waits"`. A warning may stay only for a folded leg turned out as
+   ranges), when the source shows a passage and not a shape that is held (a hop, a way in), or when lint stays red. It stays in `to-make.json` with the reason in `"waits"`. A warning may stay only for a folded leg turned out as
    in Lotus, with a line in `docs/roadmap/E6-lint-findings.md`.
 
 ## A series

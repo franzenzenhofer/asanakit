@@ -15,6 +15,7 @@ const wholePose = (id: string): PoseSpec => {
 const VARIATIONS = {
   'ardha-sirsasana': ['sirsasana', 'footL'],
   'ardha-salabhasana-b': ['ardha-salabhasana', 'thighR'],
+  'baddha-hasta-sirsasana-b': ['sirsasana', 'thighL'],
   'baddha-konasana-a': ['baddha-konasana', 'thighL'],
   'baddha-konasana-b': ['baddha-konasana', 'thighL'],
   'baddha-utthita-parsvakonasana': ['utthita-parsvakonasana', 'shinR'],
@@ -24,6 +25,8 @@ const VARIATIONS = {
   'janu-sirsasana-c': ['janu-sirsasana-a', 'spine'],
   'maha-mudra': ['janu-sirsasana-a', 'thighR'],
   'marichyasana-c': ['marichyasana-a', 'thighL'],
+  'mukta-hasta-sirsasana-b': ['sirsasana', 'thighL'],
+  'mukta-hasta-sirsasana-c': ['sirsasana', 'thighL'],
   'parsva-dhanurasana': ['dhanurasana', 'thighL'],
   'parsva-sukhasana': ['sukhasana', 'shinR'],
   'parvatasana': ['padmasana', 'shinR'],

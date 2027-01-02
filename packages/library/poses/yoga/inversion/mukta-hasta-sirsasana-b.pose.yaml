@@ -1,0 +1,39 @@
+asanakit: 4
+kind: pose
+id: mukta-hasta-sirsasana-b
+name: Free-Hand Headstand
+extends:
+  id: sirsasana
+sanskrit: Mukta Hasta Śīrṣāsana B
+aliases: null
+description: A headstand on the crown with the arms straight. They reach forward in front of the face, shoulder-width apart, and the backs of the hands lie on the floor with the palms up.
+breath: inhale
+cues:
+  - Keep the elbows straight and the shoulders lifted
+  - Press the backs of the hands into the floor
+  - Hold the legs together above the hips
+contact: [ headTop, wristL, wristR, handTipL, handTipR ]
+expect:
+  - { straight: elbowL }
+  - { onFloor: wristL }
+  - { onFloor: handTipL }
+  - { apart: [ wristL, wristR ], atLeast: 0.17 }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+figure:
+  joints:
+    clavicleL: { flex: -5, abduct: 28, twist: -2 }
+    upperArmL: { flex: 110, abduct: 11, twist: -18 }
+    forearmL: { flex: 0, twist: -133 }
+    handL: { flex: 20, abduct: 5, twist: -2 }
+    clavicleR: { flex: -5, abduct: 28, twist: -2 }
+    upperArmR: { flex: 110, abduct: 11, twist: -18 }
+    forearmR: { flex: 0, twist: -133 }
+    handR: { flex: 20, abduct: 5, twist: -2 }
+muscles:
+  engaged: [ deltoid, triceps, trapezius, rectusAbdominis, quadriceps ]
+camera: null
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md (Light on Yoga, page 195, plate 201)

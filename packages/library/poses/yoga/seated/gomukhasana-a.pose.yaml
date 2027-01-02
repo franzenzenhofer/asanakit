@@ -1,0 +1,62 @@
+asanakit: 4
+kind: pose
+id: gomukhasana-a
+name: Cow Face Pose A
+sanskrit: Gomukhāsana A
+family: seated
+difficulty: 3
+description: Sitting upright on the left heel with the right knee stacked on the left one. The arms are straight, both hands rest on the upper knee, and the chin comes down.
+tags: [ hip-opener ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Sit on the heel and bring the knees in line
+  - Press the hands on the knee to lengthen the back
+  - Lift the chest toward the chin
+shows: right
+contact: [ kneeL, ankleL, toeL, ankleR, toeR ]
+expect:
+  - { stacked: [ kneeR, kneeL ], within: 0.08 }
+  - { onFloor: kneeL }
+  - { onFloor: ankleL }
+  - { touch: [ hipCenter, ankleL ], within: 0.13 }
+  - { touch: [ handTipL, kneeR ], within: 0.08 }
+  - { touch: [ handTipR, kneeR ], within: 0.08 }
+  - { straight: elbowL, within: 15 }
+  - { straight: elbowR, within: 15 }
+  - { stacked: [ chest, hipCenter ], within: 0.08 }
+figure:
+  root:
+    pitch: 9
+  joints:
+    pelvis: { flex: -22 }
+    spine: { flex: 15 }
+    thorax: { flex: 1 }
+    neck: { flex: 8 }
+    head: { flex: 18 }
+    clavicleL: { flex: 7, abduct: 10 }
+    upperArmL: { flex: 49, abduct: -17, twist: -87 }
+    forearmL: { flex: 1, twist: -91 }
+    handL: { flex: -47, abduct: -26 }
+    clavicleR: { flex: 1, abduct: 28 }
+    upperArmR: { flex: 52, abduct: -29, twist: -90 }
+    forearmR: { flex: 0, twist: -76 }
+    handR: { flex: -39, abduct: 3 }
+    hipL: { flex: 7, abduct: 12 }
+    thighL: { flex: 54, abduct: -22, twist: 50 }
+    shinL: { flex: 142, twist: -28 }
+    footL: { flex: -39, abduct: -25 }
+    hipR: { flex: 3, abduct: 11 }
+    thighR: { flex: 85, abduct: -18, twist: 72 }
+    shinR: { flex: 122, twist: -27 }
+    footR: { flex: -59, abduct: -25 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, triceps ]
+  stretched: [ gluteus ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

@@ -1,0 +1,42 @@
+asanakit: 4
+kind: pose
+id: baddha-hasta-sirsasana-b
+name: Bound-Hand Headstand
+extends:
+  id: sirsasana
+sanskrit: Baddha Hasta Śīrṣāsana B
+aliases: null
+description: A headstand on the crown and the folded forearms. The elbows stand shoulder-width apart, the forearms cross in front of the face, and each hand holds the other upper arm near the elbow.
+tags: [ balance, bind ]
+breath: inhale
+cues:
+  - Fold the arms first, then set the crown behind them
+  - Press the forearms down to take weight off the head
+  - Lift the shoulders
+shows: right
+contact: [ headTop, elbowL, elbowR ]
+expect:
+  - { onFloor: elbowL }
+  - { onFloor: elbowR }
+  - { bent: elbowL, atLeast: 60 }
+  - { touch: [ handTipL, elbowR ], within: 0.06 }
+  - { touch: [ handTipR, elbowL ], within: 0.06 }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+figure:
+  joints:
+    clavicleL: { flex: -1, abduct: 15, twist: -2 }
+    upperArmL: { flex: 148, abduct: 10, twist: -74 }
+    forearmL: { flex: 96, twist: -75 }
+    handL: { flex: 15, abduct: -8, twist: -2 }
+    clavicleR: { flex: -11, abduct: 24, twist: -2 }
+    upperArmR: { flex: 139, abduct: 12, twist: -73 }
+    forearmR: { flex: 95, twist: -95 }
+    handR: { flex: -14, abduct: 13, twist: -2 }
+muscles:
+  engaged: [ deltoid, triceps, trapezius, rectusAbdominis, quadriceps ]
+camera: null
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md (Light on Yoga, page 193, plate 198)

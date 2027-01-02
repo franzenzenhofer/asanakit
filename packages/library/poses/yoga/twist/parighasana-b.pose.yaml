@@ -1,0 +1,62 @@
+asanakit: 4
+kind: pose
+id: parighasana-b
+name: Gate Pose B
+sanskrit: Parighāsana B
+family: twist
+difficulty: 4
+description: A seated side bend. The right leg is folded back with the foot beside the right hip, the straight left leg reaches out to the side. The trunk bends over the left leg with the chest turned up, and both hands hold the left foot, the right arm coming over the head.
+tags: [ side-bend ]
+breath: exhale
+drishti: urdhva
+cues:
+  - Keep the right knee and the seat heavy
+  - Slide the left shoulder down the inside of the leg
+  - Turn the chest up before the right hand takes the foot
+shows: right
+contact: [ hipJointL, kneeL, ankleL, kneeR, ankleR, toeR ]
+expect:
+  - { straight: kneeL }
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { bent: kneeR, atLeast: 110 }
+  - { touch: [ ankleR, hipJointR ], within: 0.17 }
+  - { touch: [ handTipL, toeL ], within: 0.08 }
+  - { touch: [ handTipR, toeL ], within: 0.08 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.35 }
+figure:
+  root:
+    yaw: 40
+    pitch: 4
+    roll: -10
+  joints:
+    pelvis: { flex: 9, abduct: 16, twist: 5 }
+    spine: { flex: 22, abduct: 25, twist: -10 }
+    thorax: { flex: 3, abduct: 20, twist: -35 }
+    neck: { flex: 25, abduct: 29, twist: -40 }
+    head: { flex: 19, twist: -38 }
+    clavicleL: { flex: 2, abduct: 21 }
+    upperArmL: { flex: -17, abduct: 114, twist: 66 }
+    forearmL: { flex: 56, twist: -69 }
+    handL: { flex: 32, abduct: -28 }
+    clavicleR: { flex: -17, abduct: 28 }
+    upperArmR: { flex: 171, abduct: -19, twist: -52 }
+    forearmR: { flex: 0, twist: -98 }
+    handR: { flex: 21, abduct: 12 }
+    thighL: { flex: 119, abduct: 30, twist: -20 }
+    shinL: { flex: 0 }
+    footL: { flex: 15 }
+    hipR: { flex: 18, abduct: -8 }
+    thighR: { flex: 52, abduct: 59, twist: -3 }
+    shinR: { flex: 150, twist: 25 }
+    footR: { flex: -23 }
+props:
+  - type: mat
+    yaw: 90
+muscles:
+  engaged: [ quadricepsL, deltoidR ]
+  stretched: [ hamstringsL, adductors, obliquesR, latissimusR, quadricepsR ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

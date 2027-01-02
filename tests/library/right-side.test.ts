@@ -62,13 +62,13 @@ const RULES: readonly Rule[] = [
     ids: [
       'janu-sirsasana-a', 'janu-sirsasana-b', 'janu-sirsasana-c', 'ardha-baddha-padmottanasana', 'parivrtta-janu-sirsasana', 'triang-mukha-eka-pada-paschimottanasana',
       'ardha-baddha-padma-paschimottanasana', 'vrksasana', 'parighasana', 'skandasana', 'supta-matsyendrasana', 'camatkarasana',
-      'krounchasana', 'maha-mudra',
+      'krounchasana', 'maha-mudra', 'vatayanasana', 'parighasana-b',
     ],
   },
   {
     rule: 'the right knee is up, or on top',
     isRight: (at) => at('kneeR')[1] > at('kneeL')[1],
-    ids: ['marichyasana-a', 'marichyasana-b', 'marichyasana-c', 'marichyasana-d', 'ardha-matsyendrasana', 'gomukhasana', 'agnistambhasana'],
+    ids: ['marichyasana-a', 'marichyasana-b', 'marichyasana-c', 'marichyasana-d', 'ardha-matsyendrasana', 'gomukhasana', 'gomukhasana-a', 'agnistambhasana'],
   },
   {
     rule: 'the right foot was folded first and lies below the left one',
@@ -119,6 +119,7 @@ const RULES: readonly Rule[] = [
   { rule: 'the right arm goes across under the left one', isRight: (at) => at('wristR')[0] > at('shoulderL')[0], ids: ['parsva-balasana'] },
   { rule: 'the right hand is on top and holds the left wrist', isRight: (at) => at('handTipR')[1] > at('handTipL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['paschimottanasana-d'] },
   { rule: 'the right arm is crossed on top, further from the chest', isRight: (at) => at('elbowR')[1] > at('elbowL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['setu-bandhasana'] },
+  { rule: 'the right forearm is in front, further from the face', isRight: (at) => at('wristR')[2] > at('wristL')[2] && at('headCenter')[2] < at('wristL')[2], ids: ['baddha-hasta-sirsasana-b'] },
   { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
 ];
 

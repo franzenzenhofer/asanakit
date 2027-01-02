@@ -9,13 +9,13 @@ says whether a body can do it, and draws it from any side: as SVG, PNG or PDF, a
 - **To write an asana: [the authoring guide](docs/AUTHORING.md)**, from an empty file to a posture that is right.
 - **To read or write the files in your own program: [the format](docs/spec/format-v4.md)**, and [what we promise](docs/spec/PROMISE.md) for your files.
 
-176 asanas and eight practice sheets come with it, among them the whole
+182 asanas and eight practice sheets come with it, among them the whole
 [Ashtanga Primary Series](examples/ashtanga-primary-series.png).
 
 ## asanakit Studio
 
 **[asanakit.franzai.com](https://asanakit.franzai.com)** is the web app for yoga teachers, on a phone and on a laptop. Open one of the
-176 asanas or a ready sheet, change it, and it is your own; print it on A4 or Letter or save it as PDF, and send it to a colleague as a
+182 asanas or a ready sheet, change it, and it is your own; print it on A4 or Letter or save it as PDF, and send it to a colleague as a
 link or a file, who can change it again. Change an asana by a tap on a variation or a prop, by pulling a part of the body in the drawing
 or in 3D, or with exact numbers. There is no account: your work stays on your device, and after the first visit the Studio works without
 a connection. The app is [`apps/studio/`](apps/studio/README.md) in this repo (`npm run studio:dev`).

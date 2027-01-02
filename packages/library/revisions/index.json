@@ -69,6 +69,9 @@
   "astavakrasana": [
     "sha256:61bf5cf4182db1c57a2707b0040a2ba4255280865dd310a56ea3633e0972fd2a"
   ],
+  "baddha-hasta-sirsasana-b": [
+    "sha256:d0c9a2d6d35501d3403b3b25f16db3f5b6b3b084207f43a4d8886dd2caed6957"
+  ],
   "baddha-konasana": [
     "sha256:d1cde7a98022db1f31c64c6fe78412d321f132590ba76dc6448d310995b3cb83"
   ],
@@ -169,6 +172,9 @@
   "gomukhasana": [
     "sha256:8ab25df2e5add44669306b57c46a6df7a7cffb445181409b9b0a11a14ea5eb64"
   ],
+  "gomukhasana-a": [
+    "sha256:f3e7f63ce6e6880811daaf161137ea644d108dcfd2babde03f9661c9a9a5f138"
+  ],
   "halasana": [
     "sha256:4b3c41ef8d8656b00e443088457bd0afede5a2a699c6ebf0cb7599627f3d2d12"
   ],
@@ -258,6 +264,12 @@
   "mayurasana": [
     "sha256:566d619f7f2697658548182516a8081096dc91e3fcbaec3bd75ccdcd4ad252cc"
   ],
+  "mukta-hasta-sirsasana-b": [
+    "sha256:0c6b6c58a78a86782458a4bd0ab023128f21f9fda2237ed4e79da4e9de44f51f"
+  ],
+  "mukta-hasta-sirsasana-c": [
+    "sha256:50093370f56284bcb278945c1594858a9b1c6eedb37811315fdb48b72b4be9e9"
+  ],
   "natarajasana": [
     "sha256:18e8022b93edf52cfa974dce8e5461e84751848f8c30989d40eb6a5becb283ec"
   ],
@@ -275,6 +287,9 @@
   ],
   "parighasana": [
     "sha256:bff68d2a984303fce484428e3f0a9dacb1072f864cdc86ba7c3accf63390e663"
+  ],
+  "parighasana-b": [
+    "sha256:8ff0019c7a211388b7efc7de901e98d93d66b71628500f8d7886de3e5b5f5563"
   ],
   "parivrtta-janu-sirsasana": [
     "sha256:d1ca08fcd226db7555512e2529bf7e27e763d81539eb393d131f6adb39842bcc"
@@ -526,6 +541,9 @@
   ],
   "vasisthasana": [
     "sha256:b858e515cf90038eadf08f471efde6b10b8a15e68d39061eb5fd12b1aad06883"
+  ],
+  "vatayanasana": [
+    "sha256:6a609ea1d0fb27c64f6c094f0667a6435bb61f31af62d1f845c9f8fa82975176"
   ],
   "viparita-karani": [
     "sha256:d30a887b41fac1add26fb0f03b007f90f46adf563d95a41afcc8457dd519ae4a"

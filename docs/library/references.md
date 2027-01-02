@@ -20,9 +20,9 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 119 | 57 | 0 | 176 |
+| Bundled poses | 122 | 60 | 0 | 182 |
 | Missing postures | 6 | 0 | 0 | 6 |
-| All | 125 | 57 | 0 | 182 |
+| All | 128 | 60 | 0 | 188 |
 
 ## Sources
 
@@ -47,7 +47,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 
 ## Bundled poses
 
-### Family: standing (31)
+### Family: standing (32)
 
 - `tadasana` | Tadasana | LOY p. 61, plate 1; IYN plate 1; [Wikipedia](https://en.wikipedia.org/wiki/Tadasana) | **page**
   Form: Upright on both feet, legs straight, spine vertical.
@@ -139,6 +139,8 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `pranamasana` | Pranamasana | [Sivananda Bahamas](https://sivanandabahamas.org/daily-worship-of-sun-benefits-how-to-sun-salutations-surya-namaskar/), position 1 with a photo; [PharmEasy](https://pharmeasy.in/blog/health-fitness-benefits-of-pranam-asana-and-how-to-do-it/) | **source**
   Form: Upright, feet together, palms joined upright in front of the breastbone.
   Note: Same legs and trunk as samasthiti.
+- `vatayanasana` | Vatayanasana | LOY p. 98, plate 58; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
+  Form: Right foot in half lotus at the left hip, right knee on the floor beside the left heel, left foot flat and its knee bent; trunk upright, arms as in garudasana with the right one on top. Gaze: up (VS2).
 
 ### Family: forward-fold (31)
 
@@ -234,7 +236,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `tittibhasana-c` | Tittibhasana C | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
   Form: From B, heels nearer and toes out; arms behind the calves and round them, hands clasped in front of the ankles; head between the shins. Gaze: nose (VS2).
 
-### Family: seated (20)
+### Family: seated (21)
 
 - `dandasana` | Dandasana | LOY p. 112, plate 77; IYN plate 77; [AYD](https://ayd.yoga/primary-series/dandasana), AN p. 48 |
   **page** Form: Sit, legs straight and together, feet flexed; palms flat beside the hips, fingers forward, arms straight; spine
@@ -294,8 +296,10 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: The next count folds over the straight leg, which is the photo of AYCT2. Bundled is the upright one.
 - `dwi-pada-sirsasana` | Dwi Pada Sirsasana A | LOY p. 307, plates 392 to 394; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo; [Wikipedia](https://en.wikipedia.org/wiki/Yoganidrasana) | **page**
   Form: Balance on the seat; both shins crossed behind the neck, palms joined before the chest, head up. Gaze: nose (VS2).
+- `gomukhasana-a` | Gomukhasana A | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
+  Form: Sitting on the left heel, right knee on the left one; arms straight, both hands on the upper knee; chin down. Gaze: nose (VS2).
 
-### Family: twist (11)
+### Family: twist (12)
 
 - `marichyasana-c` | Marichyasana (C) | YM 18(C), p. 85; LOY p. 254, plate 304; IYN plate 303, 304;
   [AYD](https://ayd.yoga/primary-series/marichyasana-c) | **page** Form: One leg straight; other knee up, foot flat; trunk turns
@@ -330,6 +334,8 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `bharadvajasana-ii` | Bharadvajasana II | LOY p. 253, plate 300; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo; [Liforme](https://liforme.com/blogs/blog/how-to-do-bharadvaja-s-twist-bharadvajasana-ii); [Wikipedia](https://en.wikipedia.org/wiki/Bharadvajasana) | **page**
   Form: Left leg folded back as in virasana, right foot in half lotus; trunk turned right; right hand behind the back holds the right foot; left arm straight, its palm on the floor at the right knee. Gaze: side (VS2).
   Note: Liforme puts the left hand under the right knee. *Bundled:* the fingers reach the knee.
+- `parighasana-b` | Parighasana B | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
+  Form: Right leg folded back, foot beside the hip; left leg straight to the side; trunk bent sideways over it, chest turned up, both hands hold the left foot, the right arm over the head. Gaze: up (VS2).
 
 ### Family: core (6)
 
@@ -472,7 +478,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Baddha-padmasana bent back until the crown is on the floor; knees stay down, hands keep the toes. Gaze: nose (VS2).
   Note: In AYCT2 a helper holds the knees down. [Yogapedia](https://www.yogapedia.com/definition/8173/supta-vajrasana) gives the name to another pose: from vajrasana the back goes down to the floor.
 
-### Family: inversion (15)
+### Family: inversion (18)
 
 - `adho-mukha-svanasana` | Adho Mukha Svanasana | YM p. 33 ff. (Surya Namaskara); LOY p. 110, plate 75; IYN plate 75; [AYD](https://ayd.yoga/primary-series/surya-namaskara-a), AN p. 30-31 | **page**
   Form: Hands and feet on the floor, arms, trunk and legs straight, hips highest, heels down, head between the arms. Gaze: navel.
@@ -516,6 +522,12 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: On the crown and both palms, which make a triangle, hands shoulder-width; elbows at a right angle over the wrists; trunk and legs vertical.
 - `karandavasana` | Karandavasana | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
   Form: From the forearm stand the legs fold into lotus and come down until they rest on the upper arms; back round, head off the floor and looking forward. Gaze: nose (VS2).
+- `mukta-hasta-sirsasana-b` | Mukta Hasta Sirsasana B | LOY p. 195, plate 201; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
+  Form: On the crown, arms straight and forward in front of the face, shoulder-width, backs of the hands on the floor. Gaze: nose (VS2).
+- `mukta-hasta-sirsasana-c` | Mukta Hasta Sirsasana C | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
+  Form: As B, the straight arms wide out to the sides, palms down. Gaze: nose (VS2).
+- `baddha-hasta-sirsasana-b` | Baddha Hasta Sirsasana B | LOY p. 193, plate 198; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
+  Form: On the crown and the folded forearms in front of the face, each hand on the other upper arm near the elbow. Gaze: nose (VS2).
 
 ### Family: supine (7)
 
@@ -873,10 +885,12 @@ the figures. By analogy, "right" means:
 - right knee crossed over the left one, nearer to the trunk: supta-gomukhasana. My Yoga Zone begins so;
 - right knee bent: vrksasana, whose bent leg is also the lifted one, skandasana, camatkarasana, supta-matsyendrasana, and parighasana,
   which has the legs and the side bend of parivrtta-janu-sirsasana. Also maha-mudra, as in janu-sirsasana A;
-- right knee up or on top: ardha-matsyendrasana (as in marichyasana), gomukhasana, agnistambhasana. In makarasana the right forearm is on top;
+- right leg folded, as in the half lotus and in triang-mukha-eka-pada-paschimottanasana: vatayanasana and parighasana-b;
+- right knee up or on top: ardha-matsyendrasana (as in marichyasana), gomukhasana, gomukhasana-a, agnistambhasana. In makarasana the right forearm is on top;
 - right foot folded first, below the left one: padmasana, matsyasana, garbha-pindasana, kukkutasana, baddha-padmasana, yoga-mudra, parvatasana, supta-vajrasana and utpluthih; in urdhva-padmasana and pindasana,
   upside down, above it;
 - right hand on top, holding the left wrist: paschimottanasana-d. Our choice, no source read names a hand;
+- right forearm in front, further from the face: baddha-hasta-sirsasana-b. Our choice, no source read names an arm;
 - right arm crossed on top: setu-bandhasana. Our choice, no source read names an arm;
 - right foot folded last, on the left one: siddhasana. EverydayYoga folds the left heel in first, and the right shin is then in front, as in sukhasana;
 - right ankle crossed over the left thigh: sucirandhrasana. Both pages of Yogapedia begin so;
