@@ -292,3 +292,18 @@ dependency is named.
   has plain words, except the twist of the wrist, which gets no button; the CLI output of `lint` is unchanged but
   for two joint names: "shoulder girdle" is now "collarbone" and "half of the pelvis" is now "hip bone".
 - Depends on: E4-05. Size: S.
+
+## E4-16 A block that goes again leaves the arm as it was
+- Goal: `removeProp(addProp(pose, 'block'), 'block')` gives the figure back, also when the arm only just reaches the floor.
+- Why: the hand goes up onto the block and down again by two searches, and the second one does not know the way back. Where a straight arm reaches the
+  floor exactly, it takes another way down. Found in simhasana-ii (E14-13): with straight arms the right elbow was bent by 19 degrees afterwards. Its upper arms were
+  then turned by 2 degrees, so that the hands reach, and the elbows are bent by 2 degrees afterwards. Turned back by 1 or 2 degrees the fault is there again (20 and 19).
+- Measured on 2027-01-02 over the 42 asanas that take a block, in fractions of stature, the landmark that moves most: ardha-purvottanasana 0.074 (wrist),
+  ardha-baddha-padmottanasana 0.049 (elbow, bent 31 instead of 22 degrees), purvottanasana 0.038 (wrist), prasarita-padottanasana-c 0.035 (wrist), laghu-vajrasana 0.022
+  (hand), utthan-pristhasana 0.017 (hand). The other 36 move by 0.015 or less. `tests/edit/use-prop.test.ts` asks for 0.003, of the triangle alone.
+- Not meant: the claims and contacts that a block makes untrue do not come back, as `use-prop.ts` says.
+- Files: `packages/engine/src/edit/hand-block.ts`, `hand-down.ts`, `tests/edit/use-prop.test.ts`.
+- Steps: the test first, over every asana that takes a block. Then let the way down begin with the arm as it is and change as little as possible; where the hand does not
+  reach with the elbow as it was, the shoulder gives way before the elbow bends.
+- Proof: the test, with one limit for all of them.
+- Depends on: nothing. Size: M.
