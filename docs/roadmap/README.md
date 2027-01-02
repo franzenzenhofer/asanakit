@@ -4,10 +4,11 @@ asanakit becomes the best asana creation software: a yoga-only visualization eng
 the web app, built to be maintained for the next 30 to 40 years, and a Studio in which yoga teachers load,
 change, remix and share asanas and practice sheets.
 
-This folder is the single source of truth for the work. 247 tickets in 16 epics. One ticket is one AI
-session and one commit. E0 to E10 (172 tickets) are done except E10-07, the release, which the owner has put off:
+This folder is the single source of truth for the work. 280 tickets in 17 epics. One ticket is one AI
+session and one commit. E0 to E10 (175 tickets) are done except E10-07, the release, which the owner has put off:
 nothing is published on npm. **E11 to E14 are the work of today**, E15 waits for the owner. What the owner asked for on
-2027-01-01, line by line with its ticket, is in `wishes-2027-01.md`.
+2027-01-01, line by line with its ticket, is in `wishes-2027-01.md`. E16 is the review of 2027-01-02 for the next 25 years
+(`review-2027-01-02.md`) and its tickets; eleven of them come before the new look goes live.
 
 Written on 2026-12-25 at commit `eea40ef` (equal to `origin/main`), from six audits of the whole repo and one
 product concept. The audit reports are in `audit-2026-12-25/`, the concept in `../concept/`.
@@ -102,7 +103,7 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   printed, one scale per sheet, one layout system, fit to pages, insert, swap, compare, pins, PDF.
 - **E8 Studio concept** (`E8-studio-concept.md`, delivered). The decisions of the concept and the map from
   what the app needs (R1 to R30) to engine tickets.
-- **E9 Studio rebuild** (`E9-studio-rebuild.md`, 44 tickets). The app of the concept in the design of
+- **E9 Studio rebuild** (`E9-studio-rebuild.md`, 47 tickets). The app of the concept in the design of
   `docs/design/`, on public package exports only.
 - **E10 Release 1.0** (`E10-release-1-0.md`, 7 tickets). Generated docs, authoring guide, changelog, release
   script, the format promise, publish and deploy.
@@ -110,10 +111,13 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   "Your copy of Ashtanga Primary"; whose it is, always visible.
 - **E12 Start, look and settings** (`E12-look-start-settings.md`, 12 tickets). Start screen, logo, settings icon, the new look,
   all drawing options in one place.
-- **E13 Figures and muscles that are right** (`E13-figures-and-muscles.md`, 20 tickets). Measured against an open body model;
+- **E13 Figures and muscles that are right** (`E13-figures-and-muscles.md`, 21 tickets). Measured against an open body model;
   179 faults of the drawing.
 - **E14 The whole library** (`E14-library.md`, 30 tickets). 128 asanas, all of Light on Yoga, 15 series and more, by a fixed process.
 - **E15 The iPhone app** (`E15-iphone-app.md`, 3 tickets). Waits for the owner.
+- **E16 Maintenance for the next 25 years** (`E16-maintenance.md`, 27 tickets). What the launch freezes, a quick gate and a sweep by
+  asana, one address, the backup as the one bridge, tools and notices. Each ticket says whether it is due before the new look goes
+  live, before the iPhone app, or after.
 
 Sizes over the tickets of E0 to E10: 60 small, 103 medium, 9 large (each large one says how to split).
 
@@ -138,6 +142,10 @@ And since 2027-01-01 three tracks side by side, which touch different folders:
 - **Engine:** E13. The measures of the body (E13-04, E13-19) change every figure, so they come before the last look (E13-11), and no batch of
   asanas is made while they are under way.
 - **Library:** E14-01 to E14-03, then the batches in order, and each series as soon as its asanas are there.
+
+And since 2027-01-02, **E16** in ticket order. E16-01 to E16-11 come before E12-12, E16-12 to E16-24 before E15. E13-04 and E13-19
+change the rig, which is part of the format, so E15 does not start while one of them is open. Each ticket of E16 names the running
+work it touches and when it can be done without a conflict.
 
 Between tracks the only shared files are `src/model/schema.ts`, the files under `poses/` and
 `src/render/figure.ts`: two tickets that both name one of them never run at the same time.
