@@ -1,0 +1,44 @@
+asanakit: 4
+kind: pose
+id: salamba-sirsasana-iii
+name: Headstand III
+extends:
+  id: sirsasana
+sanskrit: Sālamba Śīrṣāsana III
+aliases: null
+difficulty: 5
+description: A headstand on the crown of the head and both palms. The hands lie close together in front of the face with the fingers pointing away from it, the forearms stand upright and the body rises in one vertical line.
+cues:
+  - Set the palms down close together in front of the face
+  - Keep the forearms upright and the elbows from spreading
+  - Press the palms down and lift the shoulders away from the floor
+contact: [ headTop, wristL, wristR, handTipL, handTipR ]
+expect:
+  - { onFloor: headTop }
+  - { offFloor: elbowL, atLeast: 0.1 }
+  - { stacked: [ elbowL, wristL ], within: 0.05 }
+  - { bent: elbowL, atLeast: 60 }
+  - { touch: [ wristL, wristR ], within: 0.08 }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+  - { straight: kneeL }
+figure:
+  root:
+    pitch: 181
+  joints:
+    clavicleL: { flex: 20, abduct: 28, twist: -2 }
+    upperArmL: { flex: 82, abduct: 2, twist: 25 }
+    forearmL: { flex: 95, twist: -5 }
+    handL: { flex: -88, abduct: 10, twist: -2 }
+    clavicleR: { flex: 20, abduct: 28, twist: -2 }
+    upperArmR: { flex: 82, abduct: 2, twist: 25 }
+    forearmR: { flex: 95, twist: -5 }
+    handR: { flex: -88, abduct: 10, twist: -2 }
+muscles:
+  engaged: [ triceps, deltoid, serratus, trapezius, rectusAbdominis, quadriceps ]
+  stretched: [ forearmFlexors ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 192, plate 195, https://pranayoga.co.in/asana/salamba-sirshasana-3-headstand-3/, https://en.wikipedia.org/wiki/Sirsasana and the form in docs/library/references.md

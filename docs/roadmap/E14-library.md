@@ -69,7 +69,7 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-10. Size: L (split: make, review, repair).
 
 ### E14-12 Asanas, batch 7
-- Goal: in the library and checked: `urdhva-mukha-paschimottanasana-ii`, `salamba-sirsasana-iii`, `urdhva-padmasana-in-sirsasana`, `salamba-sarvangasana-ii`, `niralamba-sarvangasana-i`, `niralamba-sarvangasana-ii`, `uttana-mayurasana`, `eka-pada-setu-bandha-sarvangasana`.
+- Goal: in the library and checked: `urdhva-mukha-paschimottanasana-ii`, `salamba-sirsasana-iii`, `urdhva-padmasana-in-sirsasana`, `salamba-sarvangasana-ii`, `niralamba-sarvangasana-i`, `niralamba-sarvangasana-ii`, `uttana-mayurasana`, `eka-pada-uttana-mayurasana`, `eka-pada-setu-bandha-sarvangasana`.
 - Hard to draw: 0 of 8. Needed by: light-on-yoga.
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-11. Size: L (split: make, review, repair).
 

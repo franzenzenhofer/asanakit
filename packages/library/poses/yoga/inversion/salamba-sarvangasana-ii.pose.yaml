@@ -1,0 +1,41 @@
+asanakit: 4
+kind: pose
+id: salamba-sarvangasana-ii
+name: Shoulderstand II
+extends:
+  id: salamba-sarvangasana
+sanskrit: Sālamba Sarvāṅgāsana II
+aliases: null
+description: A shoulderstand without the hands at the back. The straight arms lie on the floor behind the trunk with the fingers interlocked, and the body stands upright on the shoulders.
+tags: [ balance ]
+cues:
+  - Interlock the fingers and stretch the arms along the floor
+  - Press the arms down to lift the trunk
+  - Keep the weight in the shoulders, never on the neck
+contact: [ shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, headCenter ]
+expect:
+  - { touch: [ handTipL, handTipR ], within: 0.05 }
+  - { straight: elbowL }
+  - { onFloor: elbowL }
+  - { onFloor: handTipL }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+  - { straight: kneeL }
+figure:
+  root:
+    pitch: 198
+  joints:
+    pelvis: { flex: -15 }
+    clavicleL: { flex: -10, abduct: 28 }
+    upperArmL: { flex: -67, abduct: -19, twist: 25 }
+    forearmL: { flex: 2, twist: -145 }
+    handL: { flex: -6, abduct: 7, twist: -3 }
+    clavicleR: { flex: -10, abduct: 28 }
+    upperArmR: { flex: -67, abduct: -19, twist: 25 }
+    forearmR: { flex: 2, twist: -145 }
+    handR: { flex: -6, abduct: 7, twist: -3 }
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 214, plate 235, https://www.ihanuman.com/asana/salamba-sarvangasana-ii and the form in docs/library/references.md

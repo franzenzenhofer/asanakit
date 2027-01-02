@@ -1,0 +1,43 @@
+asanakit: 4
+kind: pose
+id: niralamba-sarvangasana-i
+name: Unsupported Shoulderstand I
+extends:
+  id: salamba-sarvangasana
+sanskrit: Nirālamba Sarvāṅgāsana I
+aliases: null
+difficulty: 4
+description: A shoulderstand with both arms stretched out on the floor beyond the head, palms up. Nothing supports the back, so the trunk holds itself upright.
+tags: [ balance ]
+cues:
+  - Lay one arm after the other on the floor beyond the head
+  - Lift the trunk with the muscles of the back
+  - Keep the legs straight and steady
+contact: [ shoulderL, shoulderR, headCenter, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { straight: elbowL }
+  - { onFloor: elbowL }
+  - { onFloor: handTipL }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+  - { straight: kneeL }
+figure:
+  root:
+    pitch: 197
+  joints:
+    pelvis: { flex: -14 }
+    clavicleL: { flex: 2, abduct: 21, twist: -3 }
+    upperArmL: { flex: 119, abduct: 14, twist: -58 }
+    forearmL: { flex: 1, twist: -124 }
+    handL: { flex: 0, abduct: -1, twist: 18 }
+    clavicleR: { flex: 2, abduct: 21, twist: -3 }
+    upperArmR: { flex: 119, abduct: 14, twist: -58 }
+    forearmR: { flex: 1, twist: -124 }
+    handR: { flex: 0, abduct: -1, twist: 18 }
+muscles:
+  engaged: [ erectorSpinae, gluteus, rectusAbdominis, quadriceps ]
+  stretched: [ trapezius, latissimus ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 214, plate 236, https://www.yogabox.de/en/blogs/yogablog/niralamba-sarvangasana-schulterstand and the form in docs/library/references.md

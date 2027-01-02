@@ -168,6 +168,9 @@
   "eka-pada-sarvangasana": [
     "sha256:4320427f441d3a379dcdf2223459829d9a0e9d461c1629f987286a377f327e58"
   ],
+  "eka-pada-setu-bandha-sarvangasana": [
+    "sha256:3b1e5699bd3715fce029b77e9918f7350ff85e72be321ff866524dbc5c685629"
+  ],
   "eka-pada-sirsasana": [
     "sha256:ad9ffedd45f73fbab8985d0d5a7e6a8116ce4e9108945c0ce88cc9f5f2e0c44e",
     "sha256:7134af85a68410b977c8fd39decb44263b334357abcb73d5396c3010dd4bd4cd"
@@ -299,6 +302,12 @@
   "navasana": [
     "sha256:8d51fcb97350d7e6a2ecd958541efe1bda581633fdd484b41dfead6403672c28"
   ],
+  "niralamba-sarvangasana-i": [
+    "sha256:80b11e93bd2800ea4ddf08091668703cbf89906455d637a8539a36069aa2ff86"
+  ],
+  "niralamba-sarvangasana-ii": [
+    "sha256:1cc7c5a84fec78d8564b218027661607d7a6fd9e10c07cad729da7887c3a1e64"
+  ],
   "padahastasana": [
     "sha256:7c8a35be8864c74a76552bc5740fbd599092e1c77cd2b808020b7f60cd6a4788"
   ],
@@ -421,8 +430,14 @@
   "salamba-sarvangasana": [
     "sha256:211ae0998af1d87a04e5f74fd9f11126be841b4e60a89503c47952f2233fa2e1"
   ],
+  "salamba-sarvangasana-ii": [
+    "sha256:4c3697ecbecfe9351b3e69f415669c7eeeb9415926ef9e205917e503e9b7d7a6"
+  ],
   "salamba-sirsasana-ii": [
     "sha256:2e1dd7fcc5f6db20c9a1e1de9905d44874e2689ead42da2d1c5dfcecb3c6858f"
+  ],
+  "salamba-sirsasana-iii": [
+    "sha256:26d92078cdeb5f91081e91c30f4b3fa57f394200263b1f3f93f00de1fcdf9170"
   ],
   "samasthiti": [
     "sha256:6d20f150564a0e0b637d606fc3f2868942e1e1eb3da96a32894c23cbf93c0860",
@@ -538,6 +553,9 @@
   "urdhva-padmasana": [
     "sha256:4c577f6218e406f765d8ac42524b1b4913d06a85e86346cd1f170c4ea3b6e5de",
     "sha256:987654911f4d6a667e38f7fb5bb2ed17f7f8e3e95009ab6b97e142ea9ecee8d0"
+  ],
+  "urdhva-padmasana-in-sirsasana": [
+    "sha256:e58c79ed32c6d0873ed4c341a38415fb304ceb31546ebaad1b4d067fa931dfed"
   ],
   "urdhva-prasarita-eka-padasana": [
     "sha256:ebfc273b9213c6ea170fa78123aaf91c362130cc0c1a47ff43dab00e335f5534",

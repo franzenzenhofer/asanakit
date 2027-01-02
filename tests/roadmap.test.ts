@@ -67,7 +67,7 @@ describe('the asanas to make', () => {
     const batches = epics.find(({ name }) => name.startsWith('E14-'))?.text.split('\n').filter((line) => line.startsWith('- Goal: in the library and checked')) ?? [];
     const named = batches.flatMap((line) => [...line.matchAll(/`([^`]+)`/g)].map(([, id = '']) => id));
     const waiting = new Set(toMake.map(({ id }) => id));
-    expect(named).toHaveLength(128);
+    expect(named).toHaveLength(129);
     expect(named.filter((id) => !waiting.has(id) && !inLibrary.has(id))).toEqual([]);
   });
 });

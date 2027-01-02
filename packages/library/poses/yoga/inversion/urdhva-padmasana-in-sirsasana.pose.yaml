@@ -1,0 +1,40 @@
+asanakit: 4
+kind: pose
+id: urdhva-padmasana-in-sirsasana
+name: Upward Lotus in Headstand
+extends:
+  id: sirsasana
+sanskrit: Ūrdhva Padmāsana in Śīrṣāsana
+aliases: null
+difficulty: 5
+description: From the headstand the legs fold into Lotus with the knees pointing up. Head, forearms and trunk stay as they were.
+tags: [ balance, hip-opener ]
+cues:
+  - Steady the headstand before you fold the legs
+  - Stretch the thighs up and move the hips forward
+  - Press the forearms down and lift the shoulders
+shows: right
+expect:
+  - { onFloor: headTop }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { level: [ kneeL, kneeR ] }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+figure:
+  joints:
+    hipL: { flex: -20, abduct: -20 }
+    thighL: { flex: 21, abduct: 33, twist: 75 }
+    shinL: { flex: 138, twist: 17 }
+    footL: { flex: -54, abduct: -3 }
+    hipR: { flex: -19, abduct: -20 }
+    thighR: { flex: 20, abduct: 34, twist: 75 }
+    shinR: { flex: 148, twist: 23 }
+    footR: { flex: -59, abduct: -13 }
+muscles:
+  engaged: [ serratus, deltoid, trapezius, rectusAbdominis, gluteus ]
+  stretched: [ hipFlexors, quadriceps, adductors ]
+camera: null
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 203, plate 211, https://yogaindailylife.org/system/en/level-8/urdhva-padmasana, https://en.wikipedia.org/wiki/Sirsasana and the form in docs/library/references.md

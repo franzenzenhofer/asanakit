@@ -1,0 +1,37 @@
+asanakit: 4
+kind: pose
+id: eka-pada-setu-bandha-sarvangasana
+name: One-Legged Bridge
+extends:
+  id: setu-bandha-sarvangasana
+sanskrit: Eka Pāda Setu Bandha Sarvāṅgāsana
+translation: null
+difficulty: 3
+description: From the bridge the straight right leg is raised until it points straight up. The left foot, the shoulders, the arms and the back of the head stay on the floor, and the hips stay high and level.
+breath: free
+cues:
+  - Press the left foot down before you lift the right leg
+  - Keep the hips high and level
+  - Stretch the raised leg up from the hip
+shows: right
+contact: [ headCenter, shoulderL, shoulderR, toeL, handTipL, handTipR ]
+expect:
+  - { offFloor: hipCenter, atLeast: 0.15 }
+  - { onFloor: shoulderL }
+  - { bent: kneeL, atLeast: 70 }
+  - { straight: kneeR }
+  - { stacked: [ ankleR, hipJointR ], within: 0.08 }
+  - { level: [ hipJointL, hipJointR ] }
+figure:
+  joints:
+    hipR: { flex: 13 }
+    thighR: { flex: 49, abduct: 10 }
+    shinR: { flex: 1 }
+    footR: { flex: -60 }
+muscles:
+  engaged: [ gluteus, hamstringsL, erectorSpinae, quadricepsR ]
+  stretched: [ hamstringsR, hipFlexorsL, pectoralis, trapezius ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://www.yogabasics.com/asana/one-leg-bridge/, https://www.everydayyoga.com/blogs/guides/how-to-do-one-legged-bridge-pose-in-yoga and the form in docs/library/references.md

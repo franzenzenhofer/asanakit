@@ -20,9 +20,9 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 133 | 64 | 0 | 197 |
+| Bundled poses | 138 | 65 | 0 | 203 |
 | Missing postures | 6 | 0 | 0 | 6 |
-| All | 139 | 64 | 0 | 203 |
+| All | 144 | 65 | 0 | 209 |
 
 ## Sources
 
@@ -418,7 +418,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `mayurasana` | Mayurasana | LOY p. 282, plate 354; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo; [Wikipedia](https://en.wikipedia.org/wiki/Mayurasana) | **page**
   Form: Balance on the hands, fingers toward the feet, elbows pressed into the abdomen; body straight and level, legs together, head lifted. Gaze: nose (VS2).
 
-### Family: backbend (27)
+### Family: backbend (28)
 
 - `purvottanasana` | Purvatanasana | YM 12, p. 71; LOY p. 176, plate 171; [AYD](https://ayd.yoga/primary-series/purvottanasana), AN p. 50 | **page**
   Form: Palms on the floor behind the hips, fingers to the feet, arms straight; hips lifted, body straight, legs together, soles to the floor, head back. Gaze: nose.
@@ -493,8 +493,11 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `makarasana-in-salabhasana` | Makarasana, the active form | LOY p. 100, plate 62; [Yogavastu](https://yogavastu.com/p/makarasana/); [iHanuman](https://www.ihanuman.com/asana/makarasana) | **page**
   Form: As salabhasana, chest and straight legs lifted; hands clasped behind the head, elbows out.
   Note: The sources call it Makarasana. That is the name of the resting form here, so the id and the Sanskrit line say that this one is of the locust.
+- `eka-pada-setu-bandha-sarvangasana` | Eka Pada Setu Bandha Sarvangasana | [Yoga Basics](https://www.yogabasics.com/asana/one-leg-bridge/), photos; [EverydayYoga](https://www.everydayyoga.com/blogs/guides/how-to-do-one-legged-bridge-pose-in-yoga); LOY p. 229, plate 260 (another form) | **source**
+  Form: From setu-bandha-sarvangasana the straight right leg is raised to the vertical; the left foot stays below its knee, hips high, arms straight on the floor.
+  Note: Both pages clasp the hands; EverydayYoga also has the arms beside the body with the palms down, as bundled and as in setu-bandha-sarvangasana. LOY's form, also called Eka Pada Uttana Mayurasana, holds the back with the hands and has the standing leg almost straight; it waits in to-make.json.
 
-### Family: inversion (28)
+### Family: inversion (33)
 
 - `adho-mukha-svanasana` | Adho Mukha Svanasana | YM p. 33 ff. (Surya Namaskara); LOY p. 110, plate 75; IYN plate 75; [AYD](https://ayd.yoga/primary-series/surya-namaskara-a), AN p. 30-31 | **page**
   Form: Hands and feet on the floor, arms, trunk and legs straight, hips highest, heels down, head between the arms. Gaze: navel.
@@ -563,6 +566,18 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: From salamba-sarvangasana the straight right leg, turned out, comes down to the side, toes on the floor in line with the trunk; the left leg stays vertical, hips level.
 - `parsva-halasana` | Parsva Halasana | LOY p. 222, plate 249; [iHanuman](https://www.ihanuman.com/asana/parsva-halasana) | **page**
   Form: From halasana both straight legs go to the right, ankles together, toes on the floor in line with the right shoulder; chest and shoulders stay, hands on the back.
+- `salamba-sirsasana-iii` | Salamba Sirsasana III | LOY p. 192, plate 195; [Pranayoga](https://pranayoga.co.in/asana/salamba-sirshasana-3-headstand-3/), photo; [Wikipedia](https://en.wikipedia.org/wiki/Sirsasana) | **page**
+  Form: On the crown and both palms, the palms in front of the face with the fingers away from the head; forearms upright and close together, elbows bent; trunk and legs vertical.
+  Note: Pranayoga says the fingers point "towards you": that is the one who kneels before going up, so away from the head, as its photo shows. It begins with the hands shoulder-width and brings them together with practice; the photo has them together.
+- `urdhva-padmasana-in-sirsasana` | Urdhva Padmasana in Sirsasana | LOY p. 203, plate 211; Asana Pranayama Mudra Bandha p. 287; [Yoga in Daily Life](https://yogaindailylife.org/system/en/level-8/urdhva-padmasana); [Wikipedia](https://en.wikipedia.org/wiki/Sirsasana), photo | **page**
+  Form: From sirsasana the legs fold into Lotus with the knees up; head, arms and trunk stay.
+- `salamba-sarvangasana-ii` | Salamba Sarvangasana II | LOY p. 214, plate 235; [iHanuman](https://www.ihanuman.com/asana/salamba-sarvangasana-ii) | **page**
+  Form: Shoulderstand with the arms straight along the floor behind the back, fingers interlocked; no hand supports the trunk.
+- `niralamba-sarvangasana-i` | Niralamba Sarvangasana I | LOY p. 214, plate 236; [yogabox](https://www.yogabox.de/en/blogs/yogablog/niralamba-sarvangasana-schulterstand) | **page**
+  Form: Shoulderstand with the straight arms on the floor beyond the head, palms up (yogabox).
+- `niralamba-sarvangasana-ii` | Niralamba Sarvangasana II | LOY p. 215, plate 237; [yogabox](https://www.yogabox.de/en/blogs/yogablog/niralamba-sarvangasana-schulterstand), photo | **page**
+  Form: Shoulderstand on shoulders, neck and back of the head, the straight arms raised along the body, hands on or near the knees (LOY).
+  Note: In the photo of yogabox the hands lie on the thighs and the legs lean over the head, which keeps the balance.
 
 ### Family: supine (7)
 
@@ -926,7 +941,7 @@ the figures. By analogy, "right" means:
 - right leg in front: ashva-sanchalanasana, viparita-virabhadrasana, baddha-virabhadrasana, baddha-utthita-parsvakonasana, high-lunge, anjaneyasana, utthan-pristhasana, hanumanasana, eka-pada-rajakapotasana,
   eka-pada-koundinyasana, eka-pada-koundinyasana-i, ardha-hanumanasana, sukhasana (the shin in front). Two stand on it after the back leg has left the floor: ardha-chandrasana comes
   from the triangle, and virabhadrasana-c has the stance of the other warriors;
-- right leg lifted: natarajasana, urdhva-prasarita-eka-padasana, ardha-salabhasana, ardha-salabhasana-b, dandayamana-bharmanasana, garudasana (it crosses over the standing one),
+- right leg lifted: eka-pada-setu-bandha-sarvangasana (EverydayYoga begins so), natarajasana, urdhva-prasarita-eka-padasana, ardha-salabhasana, ardha-salabhasana-b, dandayamana-bharmanasana, garudasana (it crosses over the standing one),
   svarga-dvijasana, and eka-pada-sirsasana A and B, whose right foot is behind the neck;
 - right leg folded back: krounchasana, as in triang-mukha-eka-pada-paschimottanasana;
 - right knee crossed over the left one, nearer to the trunk: supta-gomukhasana. My Yoga Zone begins so;
@@ -942,7 +957,7 @@ the figures. By analogy, "right" means:
 - in a headstand the right leg comes down: eka-pada-salamba-sirsasana and parsvaika-pada-sirsasana. Yogavastu begins so;
 - in a shoulderstand the right leg comes down: eka-pada-sarvangasana and parsvaika-pada-sarvangasana; or both legs go to the right: parsva-halasana. iHanuman begins so;
 - right ankle crossed over the left one: simhasana. Our choice, Nest Yoga gives both ways;
-- right foot folded first, so that it lies behind the left one: goraksasana, a lotus on the knees;
+- right foot folded first, so that the left shin lies in front of it: goraksasana, a lotus on the knees, and urdhva-padmasana-in-sirsasana;
 - right forearm in front, further from the face: baddha-hasta-sirsasana-b. Our choice, no source read names an arm;
 - right arm crossed on top: setu-bandhasana. Our choice, no source read names an arm;
 - right foot folded last, on the left one: siddhasana. EverydayYoga folds the left heel in first, and the right shin is then in front, as in sukhasana;

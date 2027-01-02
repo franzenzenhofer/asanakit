@@ -53,7 +53,7 @@ const RULES: readonly Rule[] = [
       'utthita-hasta-padangusthasana', 'utthita-hasta-padangusthasana-b', 'utthita-hasta-padangusthasana-c',
       'supta-padangusthasana', 'supta-padangusthasana-b', 'natarajasana',
       'urdhva-prasarita-eka-padasana', 'dandayamana-bharmanasana', 'garudasana', 'ardha-salabhasana', 'ardha-salabhasana-b', 'svarga-dvijasana',
-      'eka-pada-sirsasana', 'eka-pada-sirsasana-b',
+      'eka-pada-sirsasana', 'eka-pada-sirsasana-b', 'eka-pada-setu-bandha-sarvangasana',
     ],
   },
   {
@@ -122,7 +122,7 @@ const RULES: readonly Rule[] = [
   { rule: 'upside down, the hips turn to the right and the head stays', isRight: (at) => at('hipJointR')[2] < at('hipJointL')[2] && at('hipCenter')[1] > at('chest')[1], ids: ['parsva-sirsasana', 'parivrttaikapada-sirsasana'] },
   { rule: 'upside down, the right leg has come down', isRight: (at) => at('ankleR')[1] < at('hipJointR')[1] && at('ankleL')[1] > at('hipJointL')[1], ids: ['eka-pada-salamba-sirsasana', 'parsvaika-pada-sirsasana', 'eka-pada-sarvangasana', 'parsvaika-pada-sarvangasana'] },
   { rule: 'upside down, both legs have gone to the right', isRight: (at) => Math.min(at('ankleL')[0] * at('shoulderR')[0], at('ankleR')[0] * at('shoulderR')[0]) > 0, ids: ['parsva-halasana'] },
-  { rule: 'the right foot was folded first, and on the knees it lies behind the left one', isRight: (at) => at('ankleR')[2] < at('ankleL')[2], ids: ['goraksasana'] },
+  { rule: 'the right foot was folded first, and the left shin lies in front', isRight: (at) => at('kneeL')[2] + at('ankleL')[2] > at('kneeR')[2] + at('ankleR')[2], ids: ['goraksasana', 'urdhva-padmasana-in-sirsasana'] },
   { rule: 'the right forearm is in front, further from the face', isRight: (at) => at('wristR')[2] > at('wristL')[2] && at('headCenter')[2] < at('wristL')[2], ids: ['baddha-hasta-sirsasana-b'] },
   { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
 ];

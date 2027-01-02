@@ -1,0 +1,47 @@
+asanakit: 4
+kind: pose
+id: niralamba-sarvangasana-ii
+name: Unsupported Shoulderstand II
+extends:
+  id: salamba-sarvangasana
+sanskrit: Nirālamba Sarvāṅgāsana II
+aliases: null
+difficulty: 4
+description: A shoulderstand with the straight arms raised along the body and the palms on the thighs. Only the shoulders, the neck and the back of the head carry the weight, and the legs lean a little over the head to keep the balance.
+tags: [ balance ]
+cues:
+  - Raise one arm after the other and lay the palms on the thighs
+  - Let the legs lean over the head until the balance is steady
+  - Lift the trunk with the muscles of the back
+contact: [ shoulderL, shoulderR, headCenter ]
+expect:
+  - { straight: elbowL }
+  - { straight: kneeL }
+  - { offFloor: elbowL, atLeast: 0.1 }
+  - { touch: [ handTipL, kneeL ], within: 0.18 }
+  - { touch: [ handTipR, kneeR ], within: 0.18 }
+figure:
+  root:
+    pitch: 185
+  joints:
+    pelvis: { flex: -14 }
+    spine: { flex: 35 }
+    thorax: { flex: 7 }
+    head: { flex: 19 }
+    clavicleL: { flex: -1, abduct: 10, twist: -3 }
+    upperArmL: { flex: 32, abduct: -13, twist: -31 }
+    forearmL: { flex: 1, twist: -166 }
+    handL: { flex: -22, abduct: -6, twist: 18 }
+    clavicleR: { flex: -1, abduct: 10, twist: -3 }
+    upperArmR: { flex: 32, abduct: -13, twist: -31 }
+    forearmR: { flex: 1, twist: -166 }
+    handR: { flex: -22, abduct: -6, twist: 18 }
+    thighL: { flex: 17, abduct: -7 }
+    thighR: { flex: 17, abduct: -7 }
+muscles:
+  engaged: [ erectorSpinae, gluteus, rectusAbdominis, quadriceps ]
+  stretched: [ trapezius ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 215, plate 237, https://www.yogabox.de/en/blogs/yogablog/niralamba-sarvangasana-schulterstand and the form in docs/library/references.md
