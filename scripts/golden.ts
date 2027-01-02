@@ -96,16 +96,6 @@ const pngOf = (key: string, svg: string): GoldenRender => ({
 
 const printedPages = (sheet: SheetSpec): string[] => renderSheetPages(layoutSheet(sheet));
 
-/** PNG files have no tolerance: they are the same bytes on every machine, letters included. */
-const pngsOf = (library: Library): GoldenRender[] => [
-  ...[...library.poses.values()]
-    .filter(({ id }) => PNG_POSES.has(id))
-    .map((pose) => pngOf(`${pose.id}/title`, renderSvg(pose, { title: true }))),
-  ...[...library.sheets.values()].flatMap((sheet) =>
-    printedPages(sheet).slice(0, 1).map((page) => pngOf(`${sheet.id}/page-1`, page)),
-  ),
-];
-
 const pagesOf = (sheet: SheetSpec): GoldenRender[] =>
   printedPages(sheet).map((page, i) => pictureOf(`${sheet.id}/page-${i + 1}`, page));
 
@@ -125,12 +115,18 @@ const drawnFrom = async <Item>(items: Iterable<Item>, draw: (item: Item) => Gold
   return renders;
 };
 
+/** PNG files have no tolerance: they are the same bytes on every machine, letters included. */
+const pngsOf = async (library: Library): Promise<GoldenRender[]> => [
+  ...await drawnFrom([...library.poses.values()].filter(({ id }) => PNG_POSES.has(id)), (pose) => [pngOf(`${pose.id}/title`, renderSvg(pose, { title: true }))]),
+  ...await drawnFrom(library.sheets.values(), (sheet) => printedPages(sheet).slice(0, 1).map((page) => pngOf(`${sheet.id}/page-1`, page))),
+];
+
 /** Everything that is hashed: pictures, printed pages, PNG files and 3D scenes. */
 export const rendersOf = async (library: Library): Promise<GoldenRender[]> => [
   ...await drawnFrom(library.poses.values(), picturesOf),
   ...markedPictures(library),
   ...await drawnFrom(library.sheets.values(), pagesOf),
-  ...pngsOf(library),
+  ...await pngsOf(library),
   ...await drawnFrom(library.poses.values(), async (pose) => [await sceneOf(pose)]),
 ];
 

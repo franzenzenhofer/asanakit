@@ -5,6 +5,7 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, projectLandmarks, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { breathe } from './breathe.js';
 import type { Point } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
 import { boxOf, isFilled, type Paths, pathsIn } from './shapes.js';
@@ -48,15 +49,17 @@ const piecesOf = (places: ReadonlySet<number>): number[] => {
 };
 
 describe('the shade of a filled head', () => {
-  test.each(VIEWS)('from %s is never a loose patch', (view) => {
-    const patches = poses.flatMap((pose) => {
+  test.each(VIEWS)('from %s is never a loose patch', async (view) => {
+    const patches: string[] = [];
+    for (const pose of poses) {
+      await breathe();
       const { seen, isCut, head } = shadeIn(pathsIn(renderSvg(pose, { style: 'solid', camera: cameraOf(pose, view) })));
       // A few places are left over where a piece has a narrow neck.
       const small = isCut ? piecesOf(seen).filter((size) => size > 8 && size < LEAST * head) : [];
-      return small.length === 0 ? [] : [`${pose.id} ${small.join()} of ${head}`];
-    });
+      if (small.length > 0) patches.push(`${pose.id} ${small.join()} of ${head}`);
+    }
     expect(patches).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });
 
 /** In statures: how far below the middle of the hips is looked, and how far the places are apart. */
