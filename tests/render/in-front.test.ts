@@ -6,6 +6,7 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { once } from './once.js';
 import { nearbyIn, type Point } from './path-points.js';
@@ -87,7 +88,7 @@ const disagreements = ({ whole, filled, lines, unit }: Pictures): string[] => {
  */
 const KNOWN: readonly string[] = ['utpluthih: shinR over thighR'];
 
-const poses = [...bundledLibrary().poses.values()];
+const poses = asanasFor(import.meta.url, KNOWN);
 const NAMED: readonly CameraInput[] = ['front', 'back', 'left', 'right', 'three-quarter', 'top'];
 const VIEWS = [
   ['its own camera', poses.map((pose) => [pose, pose.camera] as const)] as const,
@@ -102,8 +103,7 @@ describe('what is in front in a filled body is in front in an outlined one', () 
       await breathe();
     }
     expect(found).toEqual([]);
-    // Every pose drawn twice takes ten seconds, and many times that while all other tests run beside it.
-  }, 300_000);
+  });
 
   test('the hands and the left forearm of gomukhasana are behind the back', () => {
     const pose = bundledLibrary().poses.get('gomukhasana') as PoseSpec;

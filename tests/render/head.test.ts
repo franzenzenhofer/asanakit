@@ -1,17 +1,14 @@
 /** Where the neck meets the head, measured in the finished pictures of all bundled poses. */
-import { describe, expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { describe, expect, test } from 'vitest';
 import {
   type CameraInput, type PoseSpec, projectLandmarks, type RenderOptions, renderSvg, STYLE_IDS, type StyleId, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { pathContours, type Point, windingAt } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
 
-/** Every asana of the library: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
+const poses = asanasFor(import.meta.url);
 const CAMERAS: readonly CameraInput[] = [
   'front', 'side', 'back', 'top', 'three-quarter', { azimuth: 40, elevation: 60 }, { azimuth: -40, elevation: -35, roll: 20 },
 ];

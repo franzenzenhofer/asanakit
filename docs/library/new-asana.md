@@ -69,7 +69,8 @@ One test run at a time on one machine, and only the files below: several at once
 | `npm run golden:update` | 15 s | **only "(new)" and sheets you changed.** A changed asana you did not touch is a fault: find out why |
 | `npm run docs:update`, `npm run gallery` | 1 s, 5 s | look at the changed pictures in `docs/library/families` |
 | `npx vitest run tests/library tests/roadmap.test.ts` | 45 s | green |
-| `npx vitest run tests/edit/use-prop.test.ts tests/render/{floor-line,paint-order,hands-and-feet,remainders,muscles-in-sight,contour,in-front}.test.ts` | some minutes | green. They draw every asana: parts that float, hide or tie in depth, an outline that is open, a muscle that is missing. A case goes into the list of known ones of its test only after looking, with the reason |
+| `npx vitest run tests/edit/use-prop.test.ts tests/render/{floor-line,paint-order}.test.ts` | a minute | green. They draw every asana |
+| `npm run sweep` | some minutes: only the new and changed asanas run, if the sweep was green before them | green. It draws every asana: parts that float, hide or tie in depth, an outline that is open, a muscle that is missing. A case goes into the list of known ones of its test only after looking, with the reason |
 | `npx vitest run apps/studio/src/engine/search.test.ts` | seconds | green. Only when a name is new or changed: a new asana may be found before an old one |
 | `npm run typecheck`, `npm run lint` | 23 s, 42 s | only at the end |
 | all gates, `npm run verify` | over an hour on a busy machine | not per batch: whoever merges runs them once before landing. A batch is handed over when the rows above are green |

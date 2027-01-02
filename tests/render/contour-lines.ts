@@ -1,5 +1,6 @@
 /** What the tests of the outline measure in a finished picture: its lines, its papers, and the whole shape of every part. */
 import { type CameraInput, type PoseSpec, type RenderOptions, renderSvg, type StyleId } from '@franzenzenhofer/asanakit-engine';
+import { once } from './once.js';
 import { pathContours, type Point, windingAt } from './path-points.js';
 
 export type Segment = readonly [Point, Point];
@@ -49,7 +50,7 @@ const strokesIn = (tag: string): Stroke[] => {
 
 const tagsIn = (svg: string): string[] => [...svg.matchAll(/<path [^>]*>/g)].map(([tag]) => tag);
 
-export const outlinePicture = (pose: PoseSpec, camera: CameraInput, style: StyleId): OutlinePicture => {
+export const outlinePicture = once((pose: PoseSpec, camera: CameraInput, style: StyleId): OutlinePicture => {
   const bare: PoseSpec = { ...pose, props: [], annotations: [] };
   const options: RenderOptions = { camera, style, width: SIZE, height: SIZE };
   const tags = tagsIn(renderSvg(bare, options));
@@ -63,7 +64,7 @@ export const outlinePicture = (pose: PoseSpec, camera: CameraInput, style: Style
     papers: tags.filter((tag) => /data-part="(?:limb-inside|torso-inside|head)"/.test(tag)).flatMap(pathIn),
     shapes: whole.filter((tag) => isLine(tag) || tag.includes('data-part="head"')).map((tag) => ({ part: partOf(tag) ?? '', contours: pathIn(tag) })),
   };
-};
+});
 
 export const between = ([ax, ay]: Point, [bx, by]: Point, share: number): Point => [ax + (bx - ax) * share, ay + (by - ay) * share];
 

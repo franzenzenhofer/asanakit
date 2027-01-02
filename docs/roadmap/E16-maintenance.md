@@ -103,6 +103,7 @@ Two tickets of other epics change their place by this review:
 
   | Run | Commit | Red in | Cause | Repaired in |
   |---|---|---|---|---|
+  | 53278307319 | cc068a52 | tests | Vitest 3 gave up after 60 s, 9,943 of 9,943 tests passed | Vitest 5: worker and runner wait for each other without a limit |
   | 53248354226 | 5f1ffd18 | tests | Vitest 3 gave up after 60 s, every test passed | Vitest 5 |
   | 53208282508 | 5ad95bf5 | browser | a second asana came whose name begins like the one a test looks for, and a test that asked too early | 4667ac96 |
   | 53194693333 | bc0fbee4 | tests | Vitest 3 gave up after 60 s, every test passed | Vitest 5 |

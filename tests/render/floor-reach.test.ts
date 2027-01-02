@@ -1,16 +1,13 @@
 /** A mat seen along its plane is the line of the floor. It does not end under an arm or a leg: it reaches past the whole figure on both sides. */
-import { describe, expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { describe, expect, test } from 'vitest';
 import { HEAD_RADII, type PoseSpec, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { pathContours } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
 
-/** Every asana in four styles: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
-
 const SIZE = 800;
-const poses = [...bundledLibrary().poses.values()].filter(({ props }) => props.some(({ type }) => type === 'mat'));
+const poses = asanasFor(import.meta.url).filter(({ props }) => props.some(({ type }) => type === 'mat'));
 
 interface Reach {
   readonly left: number;

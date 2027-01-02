@@ -36,7 +36,8 @@ product concept. The audit reports are in `audit-2026-12-25/`, the concept in `.
 2. Check that the tickets it depends on are done (`git log --grep "E3-04"`).
 3. Write the failing test first. No mocks: real poses, real files, real browser storage.
 4. Make the change. Stay inside the files the ticket names; if more are needed, say why in the commit.
-5. Run the proof the ticket names, then all gates: `npm run verify`.
+5. Run the proof the ticket names, then the quick gate: `npm run check`. It looks at a sample of the asanas. If the ticket changes a
+   picture, a pose or the engine, also `npm run sweep`, which looks at all of them and remembers what was green.
 6. If pictures changed on purpose: `npm run look`, look at the sheets, `npm run golden:update`, and put the
    number of changed golden keys in the commit message. If pictures changed and the ticket did not intend
    it, the change is wrong. If a pose file changed: `npm run revisions:update`, again after a rebase.

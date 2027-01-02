@@ -46,6 +46,56 @@ jobs:
       - run: npm ci --engine-strict
       - run: npm run coverage
 
+  # Every check of the pictures on every asana, shared out by asana. The tests above look at a sample.
+  sweep:
+    name: Sweep ${{ matrix.part }} of 8
+    runs-on: ubuntu-latest
+    strategy:
+      # A red part does not stop the others: each names the asanas that it found.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      # Green results of earlier runs. Each is found only by the hash of all that it depends on, so an old one is never taken for a new one.
+      - uses: actions/cache@v4
+        with:
+          path: .git/asanakit-sweep
+          key: sweep-${{ matrix.part }}-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: sweep-${{ matrix.part }}-
+      - run: npm run sweep -- --share ${{ matrix.part }}/8 --proof proof-${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proof-${{ matrix.part }}
+          path: proof-${{ matrix.part }}
+          if-no-files-found: error
+          overwrite: true
+
+  # A deploy trusts a green run. So this job always runs, and is red when a part was cancelled, skipped or lost.
+  swept:
+    name: Every asana was swept
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: proof-*
+          path: proofs
+          merge-multiple: true
+      - run: npm run sweep -- --proven proofs
+
   browser:
     name: Tests in a browser
     runs-on: ubuntu-latest

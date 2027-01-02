@@ -2,20 +2,34 @@
  * Every line of an outlined body is right: in all bundled poses and from every side it is there where the body ends or one
  * part lies over another, and nowhere else.
  */
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type BoneId, type CameraInput, completePose, type PoseSpec, resolveCamera, type Skeleton, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor, casesOf } from '../sample.js';
 import { breathe } from './breathe.js';
 import { between, isDeepIn, isNear, lengthOf, outlinePicture, type OutlinePicture, type Segment, segmentsOf, type Stroke } from './contour-lines.js';
 import { type Point, windingAt } from './path-points.js';
 
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
+const { poses: library } = bundledLibrary();
 const VIEWS = ['own', 'front', 'back', 'left', 'right', 'three-quarter', 'top'] as const;
 type View = (typeof VIEWS)[number];
+type Known = Partial<Record<View, readonly string[]>>;
 
 const cameraOf = (pose: PoseSpec, view: View): CameraInput => (view === 'own' ? pose.camera : view);
+
+/** Looked at enlarged. Another open place in the same asana and view has the same name here, so each says what is seen there. */
+const KNOWN_OPEN: Known = {
+  // Right: the tip of the wedge of air between the arm and the thigh is closed, because the two lines there would be one blot.
+  own: ['maha-mudra: open at'],
+  // A fault: in Solid there is air between the upper arm, the waist and the thigh, and Outline has no line at the waist.
+  back: ['tittibhasana: open at'],
+  // A fault: in Solid there is air between the waist and the arm, almost twice as wide as a line, and Outline has the line of the arm alone.
+  top: ['salabhasana: open at'],
+  // A fault: the air between the lifted leg and the arm goes down to the hip, and the line closes it above that.
+  'three-quarter': ['supta-padangusthasana: open at'],
+};
+
+const poses = asanasFor(import.meta.url, Object.values(KNOWN_OPEN).flat());
 
 /** What is wrong in the pictures of all poses from one side. */
 const faultsFrom = async (view: View, faultsIn: (picture: OutlinePicture, pose: PoseSpec, camera: CameraInput) => string[]): Promise<string[]> => {
@@ -57,20 +71,8 @@ describe('the outer silhouette', () => {
       .map((place) => `open at ${written(place)}`);
   };
 
-  /** Looked at enlarged. Another open place in the same asana and view has the same name here, so each says what is seen there. */
-  const KNOWN: Partial<Record<View, readonly string[]>> = {
-    // Right: the tip of the wedge of air between the arm and the thigh is closed, because the two lines there would be one blot.
-    own: ['maha-mudra: open at'],
-    // A fault: in Solid there is air between the upper arm, the waist and the thigh, and Outline has no line at the waist.
-    back: ['tittibhasana: open at'],
-    // A fault: in Solid there is air between the waist and the arm, almost twice as wide as a line, and Outline has the line of the arm alone.
-    top: ['salabhasana: open at'],
-    // A fault: the air between the lifted leg and the arm goes down to the hip, and the line closes it above that.
-    'three-quarter': ['supta-padangusthasana: open at'],
-  };
-
   test.each(VIEWS)('is closed, seen from %s', async (view) => {
-    expect((await faultsFrom(view, openPlaces)).map(withoutPlace)).toEqual(KNOWN[view] ?? []);
+    expect((await faultsFrom(view, openPlaces)).map(withoutPlace)).toEqual(casesOf(poses, KNOWN_OPEN[view] ?? []));
   });
 
   test.each(VIEWS)('of a lying figure is closed, seen from %s', (view) => {
@@ -198,7 +200,7 @@ describe('a line that is covered', () => {
 
 describe('single pictures that were wrong', () => {
   const pictureOf = (id: string, camera?: CameraInput): OutlinePicture => {
-    const pose = poses.find((one) => one.id === id);
+    const pose = library.get(id);
     if (pose === undefined) throw new Error(`The bundled library has no pose "${id}"`);
     return outlinePicture(pose, camera ?? pose.camera, 'outline');
   };

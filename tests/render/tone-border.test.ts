@@ -2,15 +2,13 @@
  * Where the grey of a left arm or leg begins on a filled body: at the same place of the limb in every asana and from every side. The ball of
  * the shoulder or the hip has the tone of the trunk, also when the limb lies over the trunk and when it points at the camera.
  */
-import { describe, expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { describe, expect, test } from 'vitest';
 import { type CameraInput, type LandmarkId, LIMB_RADII, type PoseSpec, projectLandmarks, renderSvg, solvePose, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
+import { once } from './once.js';
 import { pathContours, type Point, windingAt } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
-
-/** Every asana from every side: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
 
 interface Limb {
   readonly start: number;
@@ -61,7 +59,7 @@ interface Picture {
   readonly seen: (limb: Limb) => Seen;
 }
 
-const pictureOf = (pose: PoseSpec, camera: CameraInput): Picture => {
+const pictureOf = once((pose: PoseSpec, camera: CameraInput): Picture => {
   const options = { style: 'solid', camera, skeleton: solvePose(pose) } as const;
   const bare = { ...pose, props: [], annotations: [] };
   const [places, unit] = [projectLandmarks(bare, options), unitsPerStature(bare, options, options.skeleton)];
@@ -74,7 +72,7 @@ const pictureOf = (pose: PoseSpec, camera: CameraInput): Picture => {
       return { limb, joint: [from.x, from.y], along: [(to.x - from.x) / length, (to.y - from.y) / length], length, radius: limb.start * unit, endRadius: limb.end * unit };
     },
   };
-};
+});
 
 /** So many radii along the limb from its joint, and so many across it. */
 const placeOn = ({ joint, along, radius }: Seen, [out, across]: Point): Point =>
@@ -162,9 +160,6 @@ const trunksUnderGrey = (pose: PoseSpec, camera: CameraInput): string[] => {
   });
 };
 
-const poses = [...bundledLibrary().poses.values()];
-const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
-
 /**
  * Marichyasana C: the hair between the head and the ball of the shoulder is grey and not white, because the arm goes on under it. Niralamba
  * Sarvangasana II: the thigh lies in front of the forearm, and the gap round the elbow is whole as far as the thigh leaves it to be seen. Tittibhasana C
@@ -177,6 +172,9 @@ const KNOWN: readonly string[] = [
   'tittibhasana-c upperArmL from "back": 1', 'prasarita-padottanasana-b thighL from "top": 1',
   'ardha-salabhasana forearmR from "back": 1 of 24 closed', 'eka-pada-sirsasana hipJointL from "top": 1 grey in the joint',
 ];
+
+const poses = asanasFor(import.meta.url, KNOWN);
+const CAMERAS = ['its own camera', 'front', 'back', 'side', 'top'] as const;
 
 const foundFrom = async (camera: (typeof CAMERAS)[number], look: typeof wrongTones): Promise<string[]> => {
   const found: string[] = [];

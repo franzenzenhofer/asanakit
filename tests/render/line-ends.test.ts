@@ -1,16 +1,10 @@
 /** Where the lines of an outlined body end, in all bundled poses: no hook in the middle of the trunk, and no far line that stops halfway beside a near one. */
-import { expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { expect, test } from 'vitest';
 import type { CameraInput, PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { between, isNear, lengthOf, outlinePicture, type OutlinePicture, type Segment, segmentsOf, type Stroke } from './contour-lines.js';
 import { type Point, windingAt } from './path-points.js';
-
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
-const VIEWS = ['own', 'front', 'back', 'right', 'three-quarter'] as const;
-const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => (view === 'own' ? pose.camera : view);
 
 /** Looked at enlarged, and right. Another fault of the same part has the same name here, so each says what is seen there. */
 const KNOWN: readonly string[] = [
@@ -23,6 +17,10 @@ const KNOWN: readonly string[] = [
   // The far thigh ends in the crotch, half under the near one, which runs on to the seat.
   'urdhva-mukha-paschimottanasana: thighL stops',
 ];
+
+const poses = asanasFor(import.meta.url, KNOWN);
+const VIEWS = ['own', 'front', 'back', 'right', 'three-quarter'] as const;
+const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => (view === 'own' ? pose.camera : view);
 
 /** The place of a fault moves with every change of a joint. */
 const withoutPlace = (fault: string): string => fault.replace(/ at \d+,\d+$/, '');

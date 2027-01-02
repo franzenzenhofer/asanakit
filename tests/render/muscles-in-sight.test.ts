@@ -1,18 +1,16 @@
 /** A muscle that a pose lists is in the picture wherever somebody at the camera would see it, also where it lies at the edge of the body. */
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
   type CameraInput, MUSCLE_IDS, type MuscleEntry, type MuscleId, muscleAndSide, muscleSheets, parsePose, type PoseSpec, renderSvg, setInPicture, type Skeleton, solvePose, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor, casesOf } from '../sample.js';
 import { breathe } from './breathe.js';
 import { bodyRounds, openPart, wayToCamera } from './open-skin.js';
 import { pathContours } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
 
-/** Every asana from every side: a busy computer needs longer than for other tests. */
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
+const { poses: library } = bundledLibrary();
 const STYLE = STYLES.anatomy;
 
 /** The camera of the pose itself is undefined. */
@@ -97,61 +95,6 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'uttana-padasana three-quarter hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
 };
 
-describe.each(['own', 'front', 'back', 'left', 'right', 'top', 'three-quarter'] as const)('from %s', (view) => {
-  test('every muscle of a pose that lies open along a third of its length is drawn', async () => {
-    const camera = view === 'own' ? undefined : view;
-    const missing: string[] = [];
-    for (const pose of poses) {
-      const drawn = drawnIn(pictureOf(pose, camera));
-      missing.push(...openMuscles(pose, camera).filter((id) => !drawn.has(muscleAndSide(id).muscle)).map((id) => `${pose.id} ${view} ${id}`));
-      await breathe();
-    }
-    expect(missing.sort()).toEqual(Object.keys(NOT_DRAWN).filter((key) => key.split(' ')[1] === view).sort());
-  });
-});
-
-/** Poses in which a part of the body is turned or folded so far that its muscle was lost, each looked at. */
-const TURNED_FAR: Readonly<Record<string, readonly string[]>> = {
-  deltoid: [
-    'utkata-konasana own', 'viparita-virabhadrasana own', 'utthita-parsvakonasana own', 'parsva-sukhasana own', 'parivrtta-janu-sirsasana own',
-    'vasisthasana own', 'hanumanasana back', 'ardha-salabhasana-b front',
-    'prasarita-padottanasana-b own',
-  ],
-  gluteus: [
-    'balasana back', 'adho-mukha-virasana back', 'paschimottanasana back', 'paschimottanasana-b back', 'paschimottanasana-d back',
-    'ananda-balasana front', 'apanasana front', 'parivrtta-utkatasana back',
-  ],
-};
-
-describe.each(Object.entries(TURNED_FAR))('%s', (entry, views) => {
-  const { muscle, side } = muscleAndSide(entry as MuscleEntry);
-
-  test.each(views)('is seen in %s', (view) => {
-    const [id = '', camera] = view.split(' ');
-    const pose = poses.find((each) => each.id === id) as PoseSpec;
-    // Alone in the picture, so that only the side that is meant can be what is drawn.
-    const listed = pose.muscles.stretched.some((each) => muscleAndSide(each).muscle === muscle) ? 'stretched' : 'engaged';
-    const alone = side === 'both' ? pose : { ...pose, muscles: { engaged: [], stretched: [], [listed]: [entry as MuscleEntry] } };
-    expect(drawnIn(pictureOf(alone, camera === 'own' ? undefined : (camera as CameraInput)))).toContain(muscle);
-  });
-});
-
-test.each(['upavistha-konasana-b', 'uttana-padasana'])('of a deep muscle that others cover nothing is drawn instead of crumbs: the hip flexors of %s', (id) => {
-  expect(drawnIn(pictureOf(poses.find((pose) => pose.id === id) as PoseSpec, undefined))).not.toContain('hipFlexors');
-});
-
-test.each(['agnistambhasana', 'sukhasana', 'utpluthih'])('where only the edge of the seat comes round to the front no stripes are drawn: the gluteus of %s', (id) => {
-  const pose = poses.find((each) => each.id === id) as PoseSpec;
-  expect(drawnIn(pictureOf(pose, undefined))).not.toContain('gluteus');
-  expect(drawnIn(pictureOf(pose, 'back'))).toContain('gluteus');
-});
-
-test.each(['dhanurasana', 'ustrasana'])('a muscle that works while it is stretched shows both: the quadriceps of %s', (id) => {
-  const svg = pictureOf(poses.find((pose) => pose.id === id) as PoseSpec, undefined);
-  expect([drawnIn(svg, 'engaged').has('quadriceps'), drawnIn(svg, 'stretched').has('quadriceps')]).toEqual([true, true]);
-  expect(svg.lastIndexOf('data-muscle="quadriceps" data-muscle-state="stretched"')).toBeGreaterThan(svg.indexOf('data-muscle="quadriceps" data-muscle-state="engaged"'));
-});
-
 /** Poses whose own camera sees nothing of what they stretch, with the side it is on. */
 const TURNED_AWAY: Readonly<Record<string, string>> = {
   agnistambhasana: 'gluteus: under the body, seen from the front',
@@ -174,13 +117,70 @@ const TURNED_AWAY: Readonly<Record<string, string>> = {
   utpluthih: 'gluteus: under the body, and the shins cover the thighs',
 };
 
+const poses = asanasFor(import.meta.url, [...Object.keys(NOT_DRAWN), ...Object.keys(TURNED_AWAY)]);
+
+describe.each(['own', 'front', 'back', 'left', 'right', 'top', 'three-quarter'] as const)('from %s', (view) => {
+  test('every muscle of a pose that lies open along a third of its length is drawn', async () => {
+    const camera = view === 'own' ? undefined : view;
+    const missing: string[] = [];
+    for (const pose of poses) {
+      const drawn = drawnIn(pictureOf(pose, camera));
+      missing.push(...openMuscles(pose, camera).filter((id) => !drawn.has(muscleAndSide(id).muscle)).map((id) => `${pose.id} ${view} ${id}`));
+      await breathe();
+    }
+    expect(missing.sort()).toEqual(casesOf(poses, Object.keys(NOT_DRAWN)).filter((key) => key.split(' ')[1] === view).sort());
+  });
+});
+
+/** Poses in which a part of the body is turned or folded so far that its muscle was lost, each looked at. */
+const TURNED_FAR: Readonly<Record<string, readonly string[]>> = {
+  deltoid: [
+    'utkata-konasana own', 'viparita-virabhadrasana own', 'utthita-parsvakonasana own', 'parsva-sukhasana own', 'parivrtta-janu-sirsasana own',
+    'vasisthasana own', 'hanumanasana back', 'ardha-salabhasana-b front',
+    'prasarita-padottanasana-b own',
+  ],
+  gluteus: [
+    'balasana back', 'adho-mukha-virasana back', 'paschimottanasana back', 'paschimottanasana-b back', 'paschimottanasana-d back',
+    'ananda-balasana front', 'apanasana front', 'parivrtta-utkatasana back',
+  ],
+};
+
+describe.each(Object.entries(TURNED_FAR))('%s', (entry, views) => {
+  const { muscle, side } = muscleAndSide(entry as MuscleEntry);
+
+  test.each(views)('is seen in %s', (view) => {
+    const [id = '', camera] = view.split(' ');
+    const pose = library.get(id) as PoseSpec;
+    // Alone in the picture, so that only the side that is meant can be what is drawn.
+    const listed = pose.muscles.stretched.some((each) => muscleAndSide(each).muscle === muscle) ? 'stretched' : 'engaged';
+    const alone = side === 'both' ? pose : { ...pose, muscles: { engaged: [], stretched: [], [listed]: [entry as MuscleEntry] } };
+    expect(drawnIn(pictureOf(alone, camera === 'own' ? undefined : (camera as CameraInput)))).toContain(muscle);
+  });
+});
+
+test.each(['upavistha-konasana-b', 'uttana-padasana'])('of a deep muscle that others cover nothing is drawn instead of crumbs: the hip flexors of %s', (id) => {
+  expect(drawnIn(pictureOf(library.get(id) as PoseSpec, undefined))).not.toContain('hipFlexors');
+});
+
+test.each(['agnistambhasana', 'sukhasana', 'utpluthih'])('where only the edge of the seat comes round to the front no stripes are drawn: the gluteus of %s', (id) => {
+  const pose = library.get(id) as PoseSpec;
+  expect(drawnIn(pictureOf(pose, undefined))).not.toContain('gluteus');
+  expect(drawnIn(pictureOf(pose, 'back'))).toContain('gluteus');
+});
+
+test.each(['dhanurasana', 'ustrasana'])('a muscle that works while it is stretched shows both: the quadriceps of %s', (id) => {
+  const svg = pictureOf(library.get(id) as PoseSpec, undefined);
+  expect([drawnIn(svg, 'engaged').has('quadriceps'), drawnIn(svg, 'stretched').has('quadriceps')]).toEqual([true, true]);
+  expect(svg.lastIndexOf('data-muscle="quadriceps" data-muscle-state="stretched"')).toBeGreaterThan(svg.indexOf('data-muscle="quadriceps" data-muscle-state="engaged"'));
+});
+
 test('a pose that stretches something shows it from its own camera, unless that is turned away', async () => {
   const silent: string[] = [];
   for (const pose of poses) {
     if (pose.muscles.stretched.length > 0 && drawnIn(pictureOf(pose, undefined), 'stretched').size === 0) silent.push(pose.id);
     await breathe();
   }
-  expect(silent.sort()).toEqual(Object.keys(TURNED_AWAY).sort());
+  expect(silent.sort()).toEqual(casesOf(poses, Object.keys(TURNED_AWAY)).sort());
 });
 
 describe.each(['L', 'R'] as const)('standing, a muscle of the side %s alone', (side) => {

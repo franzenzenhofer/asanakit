@@ -1,14 +1,12 @@
 /** No two lines of one tone run side by side so close that they look like one thick line or a wedge, in all bundled poses. */
-import { expect, test, vi } from 'vitest';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { expect, test } from 'vitest';
 import type { CameraInput, PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import { between, lengthOf, outlinePicture, type OutlinePicture, type Segment, segmentsOf, type Stroke } from './contour-lines.js';
 import type { Point } from './path-points.js';
 
-vi.setConfig({ testTimeout: 180_000 });
-
-const poses = [...bundledLibrary().poses.values()];
+const poses = asanasFor(import.meta.url);
 const VIEWS = ['own', 'front', 'back', 'right', 'three-quarter'] as const;
 const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => (view === 'own' ? pose.camera : view);
 

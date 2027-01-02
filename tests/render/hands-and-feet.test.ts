@@ -2,12 +2,14 @@
 import { expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { asanasFor } from '../sample.js';
 import { breathe } from './breathe.js';
 import type { Point } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
 import { isFilled, type Paths, pathsIn, sharedPlaces } from './shapes.js';
 
-const poses = bundledLibrary().poses;
+const { poses } = bundledLibrary();
+const looked = asanasFor(import.meta.url);
 const TIPS = ['handL', 'handR', 'footL', 'footR'];
 const GAP = STYLES.solid.figure.occlusionGap;
 
@@ -44,7 +46,7 @@ const SEEN = 0.0004;
 
 test.each<CameraInput | 'own'>(['own', 'front', 'back', 'left', 'right', 'three-quarter', 'top'])('no hand and no foot that is large enough to be seen is left out, from %j', async (view) => {
   const found: string[] = [];
-  for (const pose of poses.values()) {
+  for (const pose of looked) {
     const camera = view === 'own' ? pose.camera : view;
     const skeleton = solvePose(pose);
     const drawn = pathsOf(pose, camera, skeleton, GAP);
@@ -59,7 +61,7 @@ test.each<CameraInput | 'own'>(['own', 'front', 'back', 'left', 'right', 'three-
     await breathe();
   }
   expect(found).toEqual([]);
-}, 120_000);
+});
 
 test.each([['supta-padangusthasana', 'forearmL', 'handL'], ['upavistha-konasana', 'shinL', 'footL'], ['upavistha-konasana', 'shinR', 'footR']])(
   'in %s the %s is drawn as far as its %s, which would hang in the air without it', (id, limb, tip) => {
