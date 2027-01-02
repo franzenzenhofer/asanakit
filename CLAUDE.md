@@ -59,7 +59,7 @@ npm test -w packages/engine               # all tests of one package
 npm run -s dev -- lint                    # can a body do every bundled pose, and is each what it claims to be
 
 # Slow, before a commit
-npm run check                             # typecheck, lint, deps and all tests, the expensive ones on a sample of the asanas
+npm run check                             # typecheck, lint, deps and all tests, the expensive ones on a sample: 6.5 minutes with four workers on a busy Mac
 npm run sweep                             # the expensive tests on every asana; what was green for the same state is not run again
 npm run verify                            # all of it with coverage floors, then the build and the Studio build
 npm run test:browser                      # the tests in Chromium, which verify leaves out and CI runs: see apps/studio/CLAUDE.md
