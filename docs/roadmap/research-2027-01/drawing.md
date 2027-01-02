@@ -594,21 +594,36 @@ Looked at on 2 January 2027 in the drawing of release 3, before the narrower hip
 doubtful ones enlarged in Outline beside Solid. Anatomy has the lines of Outline. Solid was looked at with round joints, from the camera of each asana and from
 the back. There it has no fault of the joints. The causes are suspected and not proven, unless the table says measured.
 
-| Asana, own camera | What is wrong in Outline and Anatomy | Suspected cause |
+Looked at again on the narrower hips of E13-04, which repaired a part of them. The ring of the head is repaired in the drawing.
+
+| Asana, own camera | What was wrong in Outline and Anatomy | Now |
 |---|---|---|
-| ustrasana | wrong: the ring of the head runs on into the neck and ends as a hook, and the face is open there | the neck lies before the head and cuts its ring |
-| urdhva-prasarita-padasana | wrong: the line of the belly goes on across the raised thigh and ends inside it | trunk before thigh, where Solid has the thigh in front (a known case of `in-front.test.ts`) |
-| dwi-pada-sirsasana-b | wrong: the right upper arm between trunk and thigh has no line | measured: of its line two pieces are left, 1.4 and 4.5 widths long. The rest counts as hidden by trunk and thigh (a known case of `in-front.test.ts`) |
-| marichyasana-d | ugly: thigh and shin of the folded leg take turns as the edge, in six short strokes with steps | both lie nearly on each other, and each gives way to the other in turn |
-| utpluthih | ugly: two free bars inside the lap, which looks like a bowl | the two sides of the near shin, whose ends are hidden or give way |
-| supta-gomukhasana | ugly: a nib on the crease of the right thigh | a rest of the far thigh behind it |
-| supta-padangusthasana | ugly: a short stub under the raised thigh, and the far hand ends in a free hook | the crease of the buttock, and the forearm behind the thigh |
-| urdhva-padmasana | ugly: three free ends round the right knee | the knee points at the camera |
-| paschimottanasana-b | ugly: a filled black leaf between belly and thigh | two edges nearer than two line widths that are not of one limb |
-| baddha-konasana-b | ugly: double arcs at both sides of the head | the edge of the trunk runs along the thigh |
-| pindasana | ugly: lines of two arms and two legs on one spot, with black fillings between them | the camera of the asana, as in Hand-drawn |
-| parsva-dhanurasana, chaturanga-dandasana, krounchasana, bharadvajasana-ii | tiny: a dark drop or strip where three lines meet | not looked into |
-| tittibhasana-b, three-quarter | tiny: a black dash of the trunk beside the grey thigh | measured: at most half a line width apart for 5.7 widths. A rule that leaves out such dashes changed 52 other pictures, and in salabhasana-b from the back a shoulder lost its line. So the dash stays |
+| ustrasana | wrong: the ring of the head ends as a hook in the neck, and the face is open there | Repaired. An arm had no line where it begins in the trunk, also where the head lies between the two, so the ring ended in the open. It was so in 18 asanas, seen from their own camera, the sides or three quarters |
+| urdhva-prasarita-padasana | wrong: the line of the belly goes on across the raised thigh | Gone with the hips: the thigh is in front in Outline too |
+| dwi-pada-sirsasana-b | wrong: the right upper arm between trunk and thigh has no line | Gone with the hips: the shoulder has its round and ends at the thigh, as in Solid |
+| supta-gomukhasana | ugly: a nib on the crease of the right thigh | Gone with the hips |
+| supta-padangusthasana | ugly: a stub under the raised thigh, and the far hand ends in a free hook | Gone with the hips: the crease meets the far arm |
+| paschimottanasana-b | ugly: a filled black leaf between belly and thigh | Gone with the hips |
+| baddha-konasana-b | ugly: double arcs at both sides of the head | Gone with the hips: one line on each side |
+| tittibhasana-b, three-quarter | tiny: a black dash of the trunk beside the grey thigh | Gone with the hips |
+| marichyasana-d | ugly: thigh and shin of the folded leg take turns as the edge, in short strokes with steps | Open, cause proven, see below |
+| utpluthih | ugly: two free bars inside the lap, which looks like a bowl | Stays. They are the lower edges of the two shins. Supposed, not traced to the last line of the code: they end where shin and thigh are one skin near the knee, as at every folded knee |
+| urdhva-padmasana | ugly: free ends round the right knee | Right as it is. Measured: the edge of the forearm runs 0.9 line widths beside that of the trunk, so the two are one line, and the line of the thumb ends there |
+| pindasana | ugly: lines of two arms and two legs on one spot, with black fillings between them | Open. No single rule is behind it. The camera of the asana is to change, in the pose file |
+| chaturanga-dandasana, salabhasana-a | tiny: a second stroke, or a step, about 5 line widths long where the arm lies along the trunk | Open, same cause as marichyasana-d |
+| parsva-dhanurasana, krounchasana, bharadvajasana-ii | tiny: a dark drop, 1 to 2 line widths, where three lines meet | Open, not looked into |
+| karnapidasana, from the top | tiny, new: the ring of the head ends in the open at both sides of the neck, 3.4 line widths from the next line | Open. Supposed: the folded trunk lies over the head there and has no line of its own |
+
+Two edges that run together at a flat angle (marichyasana-d, chaturanga-dandasana, salabhasana-a). In `crowd.ts` two rules contradict each other there. Nearer than 1.7
+line widths the farther edge gives way to the nearer one (`ONE_BLOT`), and nearer than 1.0 the inner one gives way to the outer one (`TOUCHING`). So the outline jumps from one
+to the other, by 1.1 line widths in marichyasana-d. Tried: the inner line ends as soon as the white is narrower than 1.7, and the outer edge stays whole. It changes 27 asanas
+from their own camera; those and 18 pictures from other views were looked at.
+
+- Better: marichyasana-d, chaturanga-dandasana, salabhasana-a, vajrasana, matsyasana; malasana and kurmasana from the back; ardha-navasana from the front; eka-pada-sirsasana-b from the top.
+- Worse: baddha-virabhadrasana (a second line under the front thigh), krounchasana (the raised shin no longer meets its foot); supta-vajrasana and bharadvajasana from the front (loose
+  ends); utpluthih from the back (a grey line beside the black one); sukhasana and utkatasana from the top (loose ends at hands and feet).
+
+It is not in the drawing. It is done only when nothing on the second list is worse than today.
 
 Right as they are: in padmasana and agnistambhasana the curve of the waist is drawn at one arm only, and in salabhasana from the top at none. Measured in padmasana
 and salabhasana: between the middle of the line of the arm and that of the waist are at most 1.6 and 1.7 line widths, so the white between them would be 0.7 of a line

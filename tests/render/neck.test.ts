@@ -1,9 +1,10 @@
 /** Where the neck meets the head in an outlined body: one skin, lines of one width, and no end of a line that looks out. */
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { type PoseSpec, renderSvg } from '@franzenzenhofer/asanakit-engine';
-import { isDeepIn, lengthOf, outlinePicture } from './contour-lines.js';
-import { pathContours, type Point } from './path-points.js';
+import { type CameraInput, type PoseSpec, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { breathe } from './breathe.js';
+import { between, isDeepIn, isNear, lengthOf, type OutlinePicture, outlinePicture, segmentsOf } from './contour-lines.js';
+import { pathContours, type Point, windingAt } from './path-points.js';
 
 const poseOf = (id: string): PoseSpec => {
   const pose = bundledLibrary().poses.get(id);
@@ -63,4 +64,45 @@ describe('the line round the head', () => {
       expect(svg.indexOf(tagOf(svg, `data-bone="${bone}"[^>]*stroke-width`)), bone).toBeGreaterThan(rim);
     }
   });
+});
+
+/** Places round the head, in steps of a tenth of a line. */
+const roundTheHead = ({ face, line }: OutlinePicture): Point[] =>
+  segmentsOf(face).flatMap(([from, to]) => {
+    const count = Math.max(Math.ceil(lengthOf([from, to]) / (0.1 * line)), 1);
+    return Array.from({ length: count }, (_, i) => between(from, to, i / count));
+  });
+
+/** In steps: a line ends in half a disc, so its last point lies this far before the end of its ink. */
+const CAP = 5;
+
+/** Where the line round the head ends and no other line is there to take over. In line widths, as near as this is there. */
+const openEnds = (picture: OutlinePicture, within: number): Point[] => {
+  const [ring, ink] = [roundTheHead(picture), [picture.head.flatMap((segment) => [...segment])]];
+  const isInked = ring.map((place) => windingAt(ink, place) !== 0);
+  const lines = picture.strokes.flatMap(({ points }) => segmentsOf(points));
+  const at = (i: number): number => (i + ring.length) % ring.length;
+  return ring.flatMap((_, i) => {
+    if (isInked[i] !== true) return [];
+    const ends = [...(isInked[at(i + 1)] === true ? [] : [at(i - CAP)]), ...(isInked[at(i - 1)] === true ? [] : [at(i + CAP)])];
+    return ends.map((end) => ring[end] as Point).filter((place) => !isNear(place, lines, within * picture.line));
+  });
+};
+
+describe('where a shoulder lies before the face', () => {
+  const poses = [...bundledLibrary().poses.values()];
+  const CAMERAS: readonly CameraInput[] = ['left', 'right', 'three-quarter'];
+  const VIEWS = [
+    ['its own camera', (pose: PoseSpec) => pose.camera] as const,
+    ...CAMERAS.map((camera) => [JSON.stringify(camera), (): CameraInput => camera] as const),
+  ];
+
+  test.each(VIEWS)('the line round the head ends at a line, and not in the open, in every bundled pose seen from %s', async (_, cameraOf) => {
+    const found: string[] = [];
+    for (const pose of poses) {
+      if (openEnds(outlinePicture(pose, cameraOf(pose), 'outline'), 1.3).length > 0) found.push(pose.id);
+      await breathe();
+    }
+    expect(found).toEqual([]);
+  }, 120_000);
 });

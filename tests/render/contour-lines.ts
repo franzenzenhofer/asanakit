@@ -22,6 +22,8 @@ export interface OutlinePicture {
   readonly strokes: readonly Stroke[];
   /** The line round the head. */
   readonly head: readonly Segment[];
+  /** The edge of the head, all the way round and also where something hides it. */
+  readonly face: readonly Point[];
   /** The convex pieces of paper under all lines, and that of the head. */
   readonly papers: readonly (readonly Point[])[];
   /** Every limb, the trunk and the head as a whole, also where something hides them. */
@@ -61,6 +63,7 @@ export const outlinePicture = once((pose: PoseSpec, camera: CameraInput, style: 
     line: numberIn(lines[0] ?? '', 'stroke-width'),
     strokes: lines.flatMap(strokesIn),
     head: tags.filter((tag) => tag.includes('"head-rim"')).flatMap((tag) => pathIn(tag).flatMap((points) => segmentsOf(closed(points)))),
+    face: tags.filter((tag) => tag.includes('data-part="head"')).flatMap(pathIn)[0] ?? [],
     papers: tags.filter((tag) => /data-part="(?:limb-inside|torso-inside|head)"/.test(tag)).flatMap(pathIn),
     shapes: whole.filter((tag) => isLine(tag) || tag.includes('data-part="head"')).map((tag) => ({ part: partOf(tag) ?? '', contours: pathIn(tag) })),
   };

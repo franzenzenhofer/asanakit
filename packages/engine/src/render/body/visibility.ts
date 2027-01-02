@@ -119,12 +119,25 @@ interface AtJoint {
   readonly scene: Scene;
 }
 
+/**
+ * Stretches of an arm that lie in the trunk, without those before the face: there the head lies between the two, and the line round the head ends at
+ * the shoulder. Without a line of the shoulder it would end in the open.
+ */
+const withoutFace = (spans: readonly Span[], edge: Edge, own: BodyPart, { joining: { over }, scene: { parts, precedence } }: AtJoint): readonly Span[] => {
+  const head = over.id === 'torso' ? parts.find(({ id }) => id === 'head') : undefined;
+  if (head === undefined || precedence(head, over) <= 0 || precedence(own, head) <= 0) return spans;
+  return head.pieces.map((piece) => spanInside(edge, piece, 0))
+    .reduce<readonly Span[]>((left, face) => (face === null ? left : withoutSpan(left, face)), spans);
+};
+
 /** What is hidden of an edge where it lies in the other part near the joint. */
-const underAtJoint = (edge: Edge, span: Span | null, own: BodyPart, { joining: { over, joint }, scene }: AtJoint): readonly Span[] => {
+const underAtJoint = (edge: Edge, span: Span | null, own: BodyPart, at: AtJoint): readonly Span[] => {
   if (span === null) return [];
+  const { joining: { over, joint }, scene } = at;
   const isRoot = own.id === 'torso' && over.id !== 'head';
   const isBeginning = joint.parent === over.id && over.id === 'torso' && isBehind(edge, joint);
-  return isRoot || isBeginning ? [span] : underSkin(edge, span, over, scene);
+  if (isBeginning) return withoutFace([span], edge, own, at);
+  return isRoot ? [span] : underSkin(edge, span, over, scene);
 };
 
 /** An edge over one piece of a part that its own one is joined to. */
@@ -139,7 +152,7 @@ const underPiece = (edge: Edge, own: BodyPart, piece: PartPiece, { joining, scen
   const near = reachSpan(edge, joint);
   return {
     hidden: [...shared.map((span) => overlap(span, near)).filter((span) => span !== null), ...underAtJoint(edge, overlap(inside, near), own, { joining, scene })],
-    inside: inside === null ? [] : [inside],
+    inside: inside === null ? [] : withoutFace([inside], edge, own, { joining, scene }),
   };
 };
 

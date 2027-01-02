@@ -74,3 +74,24 @@ test('a mere trace that looks out from under something is no line', () => {
   const lines = contourLines(sceneOf(part('handL', { x: 1, depth: 0 }), part('handR', { x: 0, depth: 50 })));
   expect(linesOf(lines, 'handL')).toEqual([]);
 });
+
+describe('an arm that grows out of the trunk', () => {
+  const joint: Joint = { parent: 'torso', at: [60, 0, 0], way: [1, 0], reach: 300 };
+  const trunk = part('torso', { x: 0, depth: 0 });
+  const arm = part('upperArmR', { x: 60, depth: 60, joint });
+  const beginningOf = (...parts: BodyPart[]): Vec2[] =>
+    linesOf(contourLines(sceneOf(...parts)), 'upperArmR').flatMap(({ points }) => points.filter(([x]) => x < 20));
+
+  test('has no line where it begins', () => {
+    expect(beginningOf(trunk, arm)).toEqual([]);
+  });
+
+  test('has its line there before the face, where the line round the head ends at it', () => {
+    const line = beginningOf(trunk, part('head', { x: -60, depth: 30 }), arm);
+    expect(Math.min(...line.map(([x]) => x))).toBeCloseTo(60 - RADIUS, 0);
+  });
+
+  test('has none there if the face is behind the trunk', () => {
+    expect(beginningOf(part('head', { x: -60, depth: -30 }), trunk, arm)).toEqual([]);
+  });
+});

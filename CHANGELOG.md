@@ -409,6 +409,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   lie against each other without a white gap, and the gap between two parts of one tone is finer.
 - In `outline` and `anatomy` an arm beside the trunk is before or behind it as in `solid`. Locust B from the back has its arms outside the trunk now, and not
   across it.
+- In `outline` and `anatomy` the line round a head that lies behind a shoulder ends at the shoulder. In Ustrasana and Marichyasana A it ended in the open.
 - **Hips are round in `outline` and `anatomy`**, where a seat had two hard corners. In `solid` the arch between the thighs has no slits and no grey bar any more, and
   the shade on the back of the head is drawn as one piece or not at all, so no dark patch shows between two hands.
 - In the Outline and Anatomy styles no line ends as a hook or lies loose in the middle of the trunk, and the line of the far leg or arm no longer stops halfway beside the near one.
