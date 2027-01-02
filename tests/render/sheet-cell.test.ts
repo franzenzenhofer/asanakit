@@ -3,11 +3,11 @@ import { describe, expect, test } from 'vitest';
 import {
   expandSheet, layoutGrid, layoutSheet, ORIENTATIONS, type PagedLayout, PAPER_IDS, type PlacedPose, renderSheetPages, type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { sheetsFor } from '../sample.js';
 import { pathContours } from './path-points.js';
 import { cellIn, layerIn, linesIn, type PrintedLine } from './printed-words.js';
 
-const sheets = [...bundledLibrary().sheets.values()];
+const sheets = sheetsFor(import.meta.url);
 const CASES = sheets.flatMap((sheet) => [2, 3, 4, 5, 6, 7, 8].map((columns) => ({ id: sheet.id, columns, sheet })));
 
 type Format = Partial<Pick<SheetSpec['print'], 'paper' | 'orientation'>>;

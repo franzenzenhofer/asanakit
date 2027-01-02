@@ -46,7 +46,7 @@ jobs:
       - run: npm ci --engine-strict
       - run: npm run coverage
 
-  # Every check of the pictures on every asana, shared out by asana. The tests above look at a sample.
+  # Every check of the pictures on every asana and every sheet, shared out by their ids. The tests above look at a sample.
   sweep:
     name: Sweep ${{ matrix.part }} of 8
     runs-on: ubuntu-latest
@@ -78,7 +78,7 @@ jobs:
 
   # A deploy trusts a green run. So this job always runs, and is red when a part was cancelled, skipped or lost.
   swept:
-    name: Every asana was swept
+    name: Every asana and every sheet was swept
     needs: sweep
     if: always()
     runs-on: ubuntu-latest

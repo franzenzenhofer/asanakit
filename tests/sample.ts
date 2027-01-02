@@ -1,17 +1,17 @@
 /**
- * Which asanas the tests of the pictures look at. Every test that walks the library gets its list here and nowhere else.
+ * Which asanas and sheets the tests of the pictures look at. Every test that walks the library gets its list here and nowhere else.
  *
- * `npm run check` looks at a fixed sample, and `npm run sweep` at every asana (`scripts/sweep.ts`): there each test file gets, in each of
+ * `npm run check` looks at a fixed sample, and `npm run sweep` at every one (`scripts/sweep.ts`): there each test file gets, in each of
  * its parts, the ids that are not known to be green yet.
  */
 import { inject, vi } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import type { PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import type { PoseSpec, SheetSpec } from '@franzenzenhofer/asanakit-engine';
 
 declare module 'vitest' {
   interface ProvidedContext {
     /** Only in the sweep: the ids for each test file, by its path from the root of the repository. */
-    readonly asanas: Readonly<Record<string, readonly string[]>> | undefined;
+    readonly swept: Readonly<Record<string, readonly string[]>> | undefined;
   }
 }
 
@@ -26,8 +26,12 @@ const HARD = [
 
 export const SAMPLE: readonly string[] = [...EVERY_KIND, ...HARD];
 
-/** In milliseconds: what the checks of one test may take for one asana. Only a guard against hangs, for a machine on which much else runs. */
+/** One with five sections, and one of figures that lie on blankets and blocks. */
+const SHEETS = ['hatha-beginner', 'evening-rest'];
+
+/** In milliseconds: what the checks of one test may take for one asana, and for one sheet. Only a guard against hangs, for a machine on which much else runs. */
 const LIMIT_FOR_ONE = 20_000;
+const LIMIT_FOR_SHEET = 120_000;
 
 /** An entry of a list of known cases begins with the id of its asana. */
 const idIn = (entry: string): string => /^[\w-]+/.exec(entry)?.[0] ?? '';
@@ -35,12 +39,19 @@ const idIn = (entry: string): string => /^[\w-]+/.exec(entry)?.[0] ?? '';
 /** The path of a test file from the root of the repository, which is how the sweep names it. */
 const pathOf = (url: string): string => url.slice(url.lastIndexOf('/tests/') + 1);
 
-const idsFor = (url: string, known: readonly string[]): ReadonlySet<string> => {
-  const asked = inject('asanas');
-  if (asked === undefined) return new Set([...SAMPLE, ...known.map(idIn)]);
+const idsFor = (url: string, sample: readonly string[]): ReadonlySet<string> => {
+  const asked = inject('swept');
+  if (asked === undefined) return new Set(sample);
   const own = asked[pathOf(url)];
-  if (own === undefined) throw new Error(`The sweep has no asanas for ${pathOf(url)}.`);
+  if (own === undefined) throw new Error(`The sweep has nothing for ${pathOf(url)}.`);
   return new Set(own);
+};
+
+/** In the order of the library. */
+const pickedFrom = <Item>(all: ReadonlyMap<string, Item>, ids: ReadonlySet<string>, url: string): Item[] => {
+  const missing = [...ids].filter((id) => !all.has(id));
+  if (missing.length > 0) throw new Error(`The library has no ${missing.join(', ')}, which ${pathOf(url)} asks for.`);
+  return [...all].filter(([id]) => ids.has(id)).map(([, item]) => item);
 };
 
 /**
@@ -48,12 +59,16 @@ const idsFor = (url: string, known: readonly string[]): ReadonlySet<string> => {
  * their asanas belong to the sample of that file, so that a case that is repaired is noticed at once.
  */
 export const asanasFor = (url: string, known: readonly string[] = []): readonly PoseSpec[] => {
-  const { poses } = bundledLibrary();
-  const ids = idsFor(url, known);
-  const missing = [...ids].filter((id) => !poses.has(id));
-  if (missing.length > 0) throw new Error(`The library has no ${missing.join(', ')}, which ${pathOf(url)} asks for.`);
-  vi.setConfig({ testTimeout: LIMIT_FOR_ONE * Math.max(ids.size, 1) });
-  return [...poses.values()].filter(({ id }) => ids.has(id));
+  const poses = pickedFrom(bundledLibrary().poses, idsFor(url, [...SAMPLE, ...known.map(idIn)]), url);
+  vi.setConfig({ testTimeout: LIMIT_FOR_ONE * Math.max(poses.length, 1) });
+  return poses;
+};
+
+/** The same for the sheets. A test file looks at asanas or at sheets, never at both, because the sweep hands it one list. */
+export const sheetsFor = (url: string): readonly SheetSpec[] => {
+  const sheets = pickedFrom(bundledLibrary().sheets, idsFor(url, SHEETS), url);
+  vi.setConfig({ testTimeout: LIMIT_FOR_SHEET });
+  return sheets;
 };
 
 /** Of a list of known cases those whose asana is looked at. */

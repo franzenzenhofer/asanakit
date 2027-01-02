@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** What one check says about one asana, and the key under which it is known. */
+/** What one check says about one asana or one sheet, and the key under which it is known. */
 export interface Result {
   readonly file: string;
   readonly id: string;
@@ -28,7 +28,7 @@ const MOST_NAMED = 10;
 
 /** Throws unless every result is proven. */
 export const assertProven = (folder: string, results: readonly Result[]): void => {
-  if (results.length === 0) throw new Error('There is nothing to prove: no check or no asana was found.');
+  if (results.length === 0) throw new Error('There is nothing to prove: no check, no asana or no sheet was found.');
   const missing = unprovenIn(folder, results);
   if (missing.length === 0) return;
   const named = missing.slice(0, MOST_NAMED).map(({ file, id }) => `  ${id} in ${file}`).join('\n');

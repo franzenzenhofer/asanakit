@@ -36,5 +36,5 @@ export const sourceHash = (root: string): string =>
 
 export const checkHash = (root: string, file: string): string => sha256(file, readFileSync(join(root, file)));
 
-/** `asana` is all that a test is handed of it, so a change of the asana it extends counts as a change of its own. */
-export const resultKey = (source: string, check: string, asana: object): string => sha256(source, check, JSON.stringify(asana));
+/** `item` is all that a test is handed of an asana or a sheet, so a change of what it extends or shows counts as a change of its own. */
+export const resultKey = (source: string, check: string, item: object): string => sha256(source, check, JSON.stringify(item));

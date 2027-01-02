@@ -52,6 +52,10 @@ Two tickets of other epics change their place by this review:
   deps and `vitest run`. `npm run sweep` is the sweep. `npm run verify` is all of it, with the tests
   run once and with coverage, and then the builds. A time limit in the
   sweep counts for one asana, not for all.
+- The sheets go the same way: `sheetsFor` in `tests/sample.ts` gives two of them to the quick gate and all to the sweep. A sheet is known with
+  the asanas it shows, so a changed asana computes its sheets again.
+- The commands of the command line run in the process of their test (`packages/cli/tests/in-process.ts`). `tests/cli` still starts the real
+  one, for what only a start can show: a closed pipe, a missing package, the viewer.
 - Nine cheap walks keep all asanas in the quick gate: `floor-line`, `font`, `gaps`, `limbs-at-head`, `line-crumbs`, `paint-order`,
   `straight-limbs`, `teaching` and `text`. Together they took 150 of the 7,485 s of the folder in the full run, 2 %.
 - The sweep is a script, `scripts/sweep.ts`, that starts Vitest by its API, and not a second project in `vitest.config.ts`. With such a
@@ -125,7 +129,7 @@ Two tickets of other epics change their place by this review:
   | pdf 97 | 98.4 % | 97.8 % | counted in another way, the floor holds |
   | physics 100 | 100 % | 100 % | the same |
   | three 92 | 95.9 % | 93.4 % | counted in another way, the floor holds |
-  | studio 100 | 100 % | 98.7 % | tests were missing, and are there now: 100 %. `go-back.ts` and `choose-style.ts` need a page and its storage and are left to the tests in the browser |
+  | studio 100 | 100 % | 98.7 % | tests were missing, and are there now: 100 %. `go-back.ts` and `choose-style.ts` need a page and its storage and left the measure. In the browser `settings.browser.test.ts` has both ways of Back, with and without a page behind it, and "Drawn as" in `asana-view.browser.test.ts` chooses the style |
   | cli 92 | 93.7 % | 85.0 % | tests were missing, because those of the command line start another process, where nobody counts. Now 93.3 % |
 
 ### E16-05 A deploy trusts the green run of its commit

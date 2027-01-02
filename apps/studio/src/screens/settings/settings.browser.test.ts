@@ -262,6 +262,14 @@ describe('a store that does not answer', () => {
 });
 
 describe('Settings', () => {
+  it('opened by its address alone has nothing behind it, and Back leads to My work all the same', async () => {
+    const [alone] = await Promise.all([context.waitForEvent('page'), page.evaluate((address) => { open(address); }, `${secureStudio()}/#/settings`)]);
+    await alone.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
+    expect(await alone.evaluate(() => history.length)).toBe(1);
+    await alone.getByRole('button', { name: 'Back', exact: true }).click();
+    await alone.getByRole('heading', { level: 1, name: 'My work' }).waitFor();
+  });
+
   it('has the paper and the side for new sheets, and Back leads to My work', async () => {
     await go('#/my-work');
     await page.getByRole('link', { name: 'Settings' }).click();
