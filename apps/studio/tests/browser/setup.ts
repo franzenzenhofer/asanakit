@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { build, preview, type Plugin } from 'vite';
 import type { TestProject } from 'vitest/node';
 import { withOlderAsana } from '../older-asana.js';
+import { SITE_HEADERS } from '../site-headers.js';
 import { FOREIGN_HOST } from './chromium.js';
 import { launch } from './engine.js';
 
@@ -51,7 +52,7 @@ export const setup = async (project: TestProject): Promise<() => Promise<void>> 
   // Without the worker, which would answer before a test that stands in for the site can. update.browser.test.ts has a site of its own.
   await rm(join(outDir, 'sw.js'));
   const server = await preview({
-    configFile: false, logLevel: 'warn', build: { outDir }, preview: { host: '127.0.0.1', port: 0, allowedHosts: [FOREIGN_HOST] },
+    configFile: false, logLevel: 'warn', build: { outDir }, preview: { host: '127.0.0.1', port: 0, allowedHosts: [FOREIGN_HOST], headers: SITE_HEADERS },
   });
   project.provide('port', (server.httpServer.address() as AddressInfo).port);
   return async () => {

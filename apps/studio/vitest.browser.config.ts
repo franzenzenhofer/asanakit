@@ -4,8 +4,8 @@ import { defineConfig } from 'vitest/config';
 /** The packages are taken from their source, never from a build that may be old. */
 const resolve = { conditions: ['asanakit-source', ...defaultServerConditions] };
 
-/** What WebKit goes through: the building blocks, and the ways of a teacher through the whole app. */
-const IN_WEBKIT = ['src/kit/kit.browser.test.ts', 'tests/scenarios/*.browser.test.ts'];
+/** What WebKit goes through: the building blocks, the ways of a teacher through the whole app, and the watch over the policy. */
+const IN_WEBKIT = ['src/kit/kit.browser.test.ts', 'tests/browser/policy.browser.test.ts', 'tests/scenarios/*.browser.test.ts'];
 
 /**
  * The tests that need a browser: `npm run test:browser`. Vitest runs them in Node, and they drive Chromium through

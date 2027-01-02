@@ -23,7 +23,7 @@ it('gives the reason of the browser when the browser itself ends a transaction',
   const page = await browser.newPage();
   await page.goto(secureStudio());
   const ended = page.evaluate(ENDLESS);
-  await page.waitForFunction('window.isBusy');
+  await page.waitForFunction(() => 'isBusy' in window);
   await clearStorage(page);
   expect(await ended).toEqual({ code: 'storage-failed', reason: expect.stringContaining('Connection is closing') as string });
 });

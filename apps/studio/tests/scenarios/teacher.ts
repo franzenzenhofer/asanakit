@@ -5,6 +5,7 @@ import type { Browser, BrowserContext, CDPSession, Locator, Page } from 'playwri
 import { expect } from 'vitest';
 import type { PartId } from '../../src/engine/drag.js';
 import { isWebKit } from '../browser/engine.js';
+import { watchPolicy } from '../browser/policy.js';
 import { secureStudio } from '../browser/studio.js';
 
 export const DEVICES = ['phone', 'laptop'] as const;
@@ -60,23 +61,25 @@ export class Teacher {
   /** How often a finger or the mouse went down so far. */
   taps = 0;
 
-  private constructor(readonly page: Page, private readonly context: BrowserContext, private readonly device: Device, private readonly scenario: string) {}
+  private constructor(readonly page: Page, private readonly assertPolicy: () => void, private readonly device: Device, private readonly scenario: string) {}
 
   /** With a device of their own, which has never seen the Studio. */
   static async with(browser: Browser, device: Device, scenario: string): Promise<Teacher> {
     const context = await browser.newContext(SCREENS[device]);
     await prepare(context);
+    const assertPolicy = await watchPolicy(context);
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
     // No headless browser has a print dialog, so what is asked of it is counted.
     await page.addInitScript(() => {
       Object.assign(window, { printed: 0, print: () => { (window as unknown as { printed: number }).printed += 1; } });
     });
-    return new Teacher(page, context, device, scenario);
+    return new Teacher(page, assertPolicy, device, scenario);
   }
 
-  leave(): Promise<void> {
-    return this.context.close();
+  async leave(): Promise<void> {
+    await this.page.context().close();
+    this.assertPolicy();
   }
 
   get isOnPhone(): boolean {
@@ -163,7 +166,7 @@ export class Teacher {
   }
 
   private async pullWithFinger(from: Point, to: Point): Promise<void> {
-    const touch = await this.context.newCDPSession(this.page);
+    const touch = await this.page.context().newCDPSession(this.page);
     await pull(touch, 'touchStart', from);
     for (let step = 1; step <= 20; step += 1) {
       await pull(touch, 'touchMove', { x: from.x + ((to.x - from.x) * step) / 20, y: from.y + ((to.y - from.y) * step) / 20 });

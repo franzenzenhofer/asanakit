@@ -173,6 +173,7 @@ Two tickets of other epics change their place by this review:
 - Steps: first the owner names the address; the advice of the review is a domain that belongs to asanakit alone. Then one constant
   has it, and a test finds no other address of the app in code, spec or docs. The other addresses answer with a permanent redirect for
   every path. If the name changes, the schemas, the spec and the links change in the same commit: nothing is published yet.
+  `Strict-Transport-Security` comes with this decision and not before, because a browser remembers it for a year.
 - Proof: a request to each old address gets a redirect for `/`, for a schema and for a link with data behind the `#`. The build test knows
   one address. No sentence in the docs names a second one.
 - Depends on: the owner's word for the name. Size: M.
@@ -185,7 +186,7 @@ Two tickets of other epics change their place by this review:
   live site sends no policy.
 - Files: `apps/studio/public/_headers`, `apps/studio/tests/build.test.ts`, a browser test under `apps/studio/src/screens/receive/`.
 - Steps: `Content-Security-Policy` with scripts, styles, fonts, workers and connections from the site itself only, no inline script,
-  `frame-ancestors 'none'`, `base-uri 'none'`, `object-src 'none'`; `Strict-Transport-Security` on the one address;
+  `frame-ancestors 'none'`, `base-uri 'none'`, `object-src 'none'`; `Strict-Transport-Security` on the one address, with E16-07;
   `Permissions-Policy` that gives nothing. Find out first what the app needs that the policy would stop: styles set by code, the 3D
   viewer, the workers, the pictures made for a download.
 - Proof: a browser test serves the built site with the headers and walks a sheet, an asana, 3D, print, PDF, share and import with no
