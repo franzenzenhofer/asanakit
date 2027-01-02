@@ -3,7 +3,7 @@ import { link, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { asanakit } from './command-line.js';
+import { asanakit } from './in-process.js';
 
 /** A sheet that needs nothing from outside. Four figures in a row and four rows on a page of A4, so 33 steps are three pages. */
 const sheetOf = (steps: number): string => `asanakit: 4
@@ -32,14 +32,14 @@ const print = (...args: string[]): ReturnType<typeof asanakit> => asanakit('shee
 describe('a sheet of three pages', () => {
   test('is three files, and stdout names them in their order', async () => {
     const files = ['week-1.svg', 'week-2.svg', 'week-3.svg'];
-    expect(print('-o', at('week.svg'))).toMatchObject({ status: 0, stdout: files.map((name) => `${at(name)}\n`).join(''), stderr: '' });
+    expect(await print('-o', at('week.svg'))).toMatchObject({ status: 0, stdout: files.map((name) => `${at(name)}\n`).join(''), stderr: '' });
     expect(await written()).toEqual(files);
     const pages = await Promise.all(files.map((name) => readFile(at(name), 'utf8')));
     expect(pages.map((page) => /data-sheet-page="(\d+)"/.exec(page)?.[1])).toEqual(['1', '2', '3']);
   });
 
   test('is one PDF', async () => {
-    expect(print('-o', at('week.pdf'))).toMatchObject({ status: 0, stdout: `${at('week.pdf')}\n`, stderr: '' });
+    expect(await print('-o', at('week.pdf'))).toMatchObject({ status: 0, stdout: `${at('week.pdf')}\n`, stderr: '' });
     expect(await written()).toEqual(['week.pdf']);
     expect((await readFile(at('week.pdf'))).toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(3);
   });
@@ -48,13 +48,13 @@ describe('a sheet of three pages', () => {
     { out: 'week', message: 'the file has no extension. Allowed: svg, png, pdf, html' },
     { out: 'week.jpg', message: '"jpg" is not a format of this command. Allowed: svg, png, pdf, html' },
   ])('to $out is an error, and nothing is written', async ({ out, message }) => {
-    expect(print('-o', at(out))).toMatchObject({ status: 1, stdout: '', stderr: `asanakit: --out ${at(out)}: ${message}\n` });
+    expect(await print('-o', at(out))).toMatchObject({ status: 1, stdout: '', stderr: `asanakit: --out ${at(out)}: ${message}\n` });
     expect(await written()).toEqual([]);
   });
 
   test('writes no page when a folder has the name of one', async () => {
     await mkdir(at('week-2.svg'));
-    expect(print('-o', at('week.svg'))).toMatchObject({
+    expect(await print('-o', at('week.svg'))).toMatchObject({
       status: 1, stdout: '', stderr: `asanakit: --out: ${at('week-2.svg')} is a folder. Choose another name for the file.\n`,
     });
     expect(await written()).toEqual(['week-2.svg']);
@@ -69,33 +69,33 @@ describe('two pages that would be one file', () => {
   test('are an error when one is a link to the other, and that one keeps what it has', async () => {
     await writeFile(at('week-1.svg'), 'older');
     await symlink('week-1.svg', at('week-2.svg'));
-    expect(print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-2.svg'));
+    expect(await print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-2.svg'));
     expect(await readFile(at('week-1.svg'), 'utf8')).toBe('older');
     expect(await written()).toEqual(['week-1.svg', 'week-2.svg']);
   });
 
   test('are an error when the linked file is not there yet, or two links lead to one place', async () => {
     await symlink('week-1.svg', at('week-3.svg'));
-    expect(print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-3.svg'));
+    expect(await print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-3.svg'));
     await symlink('elsewhere.svg', at('week-1.svg'));
     await symlink(at('elsewhere.svg'), at('week-2.svg'));
-    expect(print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-2.svg'));
+    expect(await print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-2.svg'));
     expect(await written()).toEqual(['week-1.svg', 'week-2.svg', 'week-3.svg']);
   });
 
   test('are an error when both names belong to one file on the disk', async () => {
     await writeFile(at('week-2.svg'), 'older');
     await link(at('week-2.svg'), at('week-3.svg'));
-    expect(print('-o', at('week.svg'))).toMatchObject(refused('week-2.svg', 'week-3.svg'));
+    expect(await print('-o', at('week.svg'))).toMatchObject(refused('week-2.svg', 'week-3.svg'));
     expect(await readFile(at('week-3.svg'), 'utf8')).toBe('older');
   });
 
   test('are none when a link leads to a place of its own; a link that leads to itself is an error', async () => {
     await symlink('elsewhere.svg', at('week-2.svg'));
-    expect(print('-o', at('week.svg'))).toMatchObject({ status: 0, stderr: '' });
+    expect(await print('-o', at('week.svg'))).toMatchObject({ status: 0, stderr: '' });
     expect(await readFile(at('elsewhere.svg'), 'utf8')).toContain('data-sheet-page="2"');
     await symlink('round-3.svg', at('round-3.svg'));
-    const { status, stderr } = print('-o', at('round.svg'));
+    const { status, stderr } = await print('-o', at('round.svg'));
     expect(status).toBe(1);
     expect(stderr).toMatch(/^asanakit: ELOOP.*round-3\.svg.*\n$/);
     expect(await written()).not.toContain('round-1.svg');
@@ -106,7 +106,7 @@ describe('pages of an earlier print', () => {
   test('stay as they are, and a message names those that do not belong to this one', async () => {
     for (const name of ['week.svg', 'week-3.svg', 'week-04.svg', 'week-2026.svg', 'week-3.png', 'weekend-3.svg', 'week-a.svg']) await writeFile(at(name), name);
     await writeFile(at('week.sheet.yaml'), sheetOf(20));
-    expect(print('-o', at('week.svg'))).toMatchObject({
+    expect(await print('-o', at('week.svg'))).toMatchObject({
       status: 0,
       stdout: `${at('week-1.svg')}\n${at('week-2.svg')}\n`,
       stderr: `asanakit: not pages of this print, but named like them: week-04.svg, week-3.svg, week.svg in ${folder}. Delete them if they are from an earlier one.\n`,
@@ -115,10 +115,10 @@ describe('pages of an earlier print', () => {
   });
 
   test('are named beside a print of a single page too, and not when the same print runs again', async () => {
-    print('-o', at('week.svg'));
-    expect(print('-o', at('week.svg')).stderr).toBe('');
+    await print('-o', at('week.svg'));
+    expect((await print('-o', at('week.svg'))).stderr).toBe('');
     await writeFile(at('week.sheet.yaml'), sheetOf(1));
-    const { status, stdout, stderr } = print('-o', at('week.svg'));
+    const { status, stdout, stderr } = await print('-o', at('week.svg'));
     expect({ status, stdout }).toEqual({ status: 0, stdout: `${at('week.svg')}\n` });
     expect(stderr).toContain('named like them: week-1.svg, week-2.svg, week-3.svg in ');
   });
@@ -126,7 +126,7 @@ describe('pages of an earlier print', () => {
 
 describe('an option', () => {
   test('that the file has a word for in `print` counts in its place, for this print', async () => {
-    expect(print('-o', at('week.svg'), '--style', 'outline', '--columns', '8', '--paper', 'letter')).toMatchObject({ status: 0, stderr: '' });
+    expect(await print('-o', at('week.svg'), '--style', 'outline', '--columns', '8', '--paper', 'letter')).toMatchObject({ status: 0, stderr: '' });
     expect(await written()).toEqual(['week.svg']);
     const page = await readFile(at('week.svg'), 'utf8');
     for (const part of ['data-style="outline"', 'width="215.9mm"']) expect(page).toContain(part);
@@ -145,7 +145,7 @@ describe('an option', () => {
     { given: ['--spec', 'other.sheet.yaml'], message: '--spec: given twice, and only one can count. Leave one out.' },
     { given: ['--muscles', '--no-muscles'], message: '--muscles and --no-muscles contradict each other. Leave one out.' },
   ])('$given is an error of one line, and nothing is written', async ({ given, message }) => {
-    const { status, stdout, stderr } = print('-o', at('week.svg'), ...given);
+    const { status, stdout, stderr } = await print('-o', at('week.svg'), ...given);
     expect({ status, stdout }).toEqual({ status: 1, stdout: '' });
     expect(stderr).toContain(message);
     expect(stderr).toMatch(/^asanakit: .*\n$/);
