@@ -3,7 +3,7 @@ import type { ReadSection } from '../../engine/sheet-reading.js';
 import { Button } from '../../ui/button.js';
 
 const goToSection = (index: number): void => {
-  const title = document.querySelectorAll<HTMLElement>('.sheet-section h2')[index];
+  const title = document.querySelectorAll<HTMLElement>('.reading-list h2')[index];
   title?.scrollIntoView({ block: 'start' });
   title?.focus({ preventScroll: true });
 };

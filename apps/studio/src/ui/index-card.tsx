@@ -20,7 +20,7 @@ interface IndexCardProps {
  */
 export const IndexCard = ({ href, view, onAdd, children }: IndexCardProps): JSX.Element => (
   <li class="index-item">
-    <a class="index-card" href={href} draggable={false} {...useLongPress(onAdd)}>
+    <a class="card index-card" href={href} draggable={false} {...useLongPress(onAdd)}>
       <span class="index-name">{view.pose.name}</span>
       {view.pose.sanskrit !== undefined && <i class="index-sanskrit" lang="sa-Latn">{view.pose.sanskrit}</i>}
       {children}

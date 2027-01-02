@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import type { Collection } from '../../engine/collection-edits.js';
 import { formatRoute } from '../../router.js';
+import { Mark } from '../../ui/mark.js';
 
 interface CollectionSourceProps {
   readonly document: Collection;
@@ -13,5 +14,5 @@ export const CollectionSource = ({ document: { derivedFrom: [parent] = [] }, has
   if (parent === undefined) return null;
   return hasParent
     ? <a class="page-link" href={formatRoute({ page: 'collection', id: parent.id })}>From {parent.name}</a>
-    : <p class="sheet-fact">From {parent.name}</p>;
+    : <Mark words={`From ${parent.name}`} tone="soft" />;
 };

@@ -12,6 +12,8 @@ import { ChoiceBlocks } from './choice-blocks.js';
 import { ContainerBlocks } from './container-blocks.js';
 import { FieldBlocks } from './field-blocks.js';
 import { FigureBlocks } from './figure-blocks.js';
+import { findAsana } from './find-asana.js';
+import { PageBlocks } from './page-blocks.js';
 import { TypeBlocks } from './type-blocks.js';
 import '../styles/studio.css';
 import './kit.css';
@@ -25,6 +27,7 @@ const Kit = ({ poses }: { readonly poses: ReadonlyMap<string, HashedPose> }): JS
       <TypeBlocks />
       <Ground />
       <FigureBlocks poses={poses} />
+      <PageBlocks warrior={findAsana(poses, 'virabhadrasana-b')} />
       <ContainerBlocks />
       <FieldBlocks />
       <ChoiceBlocks />

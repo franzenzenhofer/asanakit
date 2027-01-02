@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import type { SheetReading } from '../../engine/sheet-reading.js';
 import { formatRoute, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
+import { Mark } from '../../ui/mark.js';
 import type { Message } from '../../ui/message.js';
 import { EarlierLink } from '../origin/earlier-versions.js';
 import { EditButton } from '../work/edit-button.js';
@@ -18,9 +19,9 @@ interface FactsProps extends Pick<OpenSheet, 'origin'> {
 /** Whose it is, and what it was made from. That leads to the whole trail. */
 export const Facts = ({ origin, from, id }: FactsProps): JSX.Element => (
   <>
-    {origin === 'received' && <p class="sheet-fact">Shared with you</p>}
+    {origin === 'received' && <Mark words="Shared with you" tone="soft" />}
     {from !== undefined && (id === undefined
-      ? <p class="sheet-fact">From {from.name}</p>
+      ? <Mark words={`From ${from.name}`} tone="soft" />
       : <a class="page-link" href={formatRoute({ page: 'sheet-origin', id })}>From {from.name}</a>)}
   </>
 );

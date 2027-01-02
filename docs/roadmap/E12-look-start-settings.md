@@ -90,3 +90,27 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 - Steps: the five users of the walk of 2027-01-01 again, with taps before and after; Astra looks at every screen; accessibility with keyboard and screen reader names; deploy; the same walks on the live site.
 - Proof: no journey takes more taps than before; a new user saves a changed asana into a new sheet without help.
 - Depends on: all of E11 and E12. Size: L (split: walks, repairs, switch).
+
+### E12-13 The picked look goes in through the building blocks
+- Goal: the picked direction, "Ink circle", becomes the look of the Studio, changed in the tokens and in `src/ui`, not screen by screen. Buttons get soft, there is
+  far less text, and only the start screen may have a painting: every asana keeps the drawing of the engine.
+- Where the look is decided:
+  - Values: `docs/design/tokens.css`. A card has `--card`, `--card-edge`, `--card-shadow` and `--radius`; the buttons share the last. Room inside a card has no token yet.
+  - Card (`ui/card.tsx`, `styles/card.css`): a step of a sheet, Continue and the series on Home. The index (`ui/index-card.tsx`), the rows of a list (`ui/object-row.tsx`)
+    and the pictures to choose from (`ui/picture-button.tsx`) have the same class.
+  - Parts of a page (`styles/page.css`): `ui/page-head.tsx`, `ui/section.tsx`, `ui/command-bar.tsx`. Whose something is: `ui/mark.tsx`.
+  - Buttons: `ui/button.tsx` (now with an icon), `ui/icon-button.tsx`, `styles/button.css`. Icons: `ui/icon.tsx`.
+  - Fields: `styles/field.css`. Choices, tabs and strips: `styles/choice.css`. Top bar and tab bar: `styles/frame.css`. Messages and dialogs: `styles/container.css`.
+  - The ground line: `ui/ground.tsx`, placed by the lists that it runs through (`home.css`, `sheet.css`, `asana.css`).
+- Still to be made of the building blocks, in the screens of Save, once the branches are joined:
+  - `screens/asana`: the head (`.asana-head`) from PageHead, `.asana-fact` from Mark, `.asana-commands` from CommandBar, the title of the variations from Section.
+  - `screens/builder`: `.sheet-head` from PageHead, `.sheet-fact` from Mark, `.builder-bar` from CommandBar, `.builder-section` from Section, and the buttons
+    written by hand (`.section-button`, `.pick`, `.object-name`).
+  - `screens/editor`: the head (`.editor-head`) from PageHead, and `hold-button.tsx`, which repeats the classes of a button.
+  - `screens/save`: the button with its tick takes the icon as `icon`.
+- Also by themselves today: the titles in `screens/origin`, `screens/share` and `screens/print` (`font: var(--section)`), the boxes of `settings.css`, `receive.css`
+  and `install.css`, and the link `.page-link`, which is only a class.
+- Steps: first the rules in `docs/design/look.md` and `docs/design/README.md` that forbid cards, shadows and round buttons are written anew; then the tokens; then each
+  building block on the page of `npm run studio:dev` with `/kit/`; then the screens, looked at one by one. `--elevation`, which nothing uses, goes.
+- Proof: pictures of every screen at 320, 390 and 1280, looked at; accessibility tests; no screen says a colour, an edge or a corner by itself.
+- Depends on: the design document of the picked direction, "Ink circle", once the owner has agreed to it; E11-08, E12-06. Size: M.

@@ -54,6 +54,11 @@
   /* From the middle of the window to its edge. */
   --half: 50vw;
   --elevation: none;
+  /* The look of a card, and of a button for its corners. Today nothing of it is seen. */
+  --radius: 0;
+  --card: transparent;
+  --card-edge: none;
+  --card-shadow: none;
   --state-time: 120ms;
   --ease: ease-out;
   --instant: 0ms;

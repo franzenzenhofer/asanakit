@@ -112,7 +112,7 @@ it('a section without steps is on the paper of the preview as in the sheet', asy
   await page.goto(`${secureStudio()}/#/sheet/monday`);
   await page.locator('.step').first().waitFor();
   expect(await page.locator('.section-line').allTextContents()).toEqual(['Opening2 rounds', 'Practice', 'Close in silence']);
-  expect(await page.locator('.sheet-section ol').count()).toBe(1);
+  expect(await page.locator('.reading-list ol').count()).toBe(1);
 });
 
 describe('Fit to', () => {
@@ -185,7 +185,7 @@ describe('the printed pages', () => {
     await page.setViewportSize({ width: 794, height: 1123 });
     const { x, y, width } = await page.locator('.paper-picture').first().boundingBox() ?? {};
     expect([x, y, width]).toEqual([1, 0, 792]);
-    for (const hidden of ['.navigation', '.toolbar', '.print-side', '.print-bar', '.desk-tools']) {
+    for (const hidden of ['.navigation', '.toolbar', '.print-side', '.command-bar', '.desk-tools']) {
       expect(await page.locator(hidden).first().isVisible(), hidden).toBe(false);
     }
   });
@@ -305,7 +305,7 @@ it('on a phone has the page first, then the choices, and Print in reach at the b
   const top = async (selector: string): Promise<number> => (await page.locator(selector).boundingBox())?.y ?? NaN;
   expect(await top('.desk')).toBeLessThan(await top('.desk-tools'));
   expect(await top('.desk-tools')).toBeLessThan(await top('.print-tools'));
-  const bar = await page.locator('.print-bar').boundingBox();
+  const bar = await page.locator('.command-bar').boundingBox();
   expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBe(PHONE.height);
   expect(await page.getByRole('navigation', { name: 'Main' }).isVisible()).toBe(false);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);

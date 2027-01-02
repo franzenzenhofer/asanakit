@@ -6,6 +6,7 @@ import type { BackupState } from '../../store/backup-age.js';
 import { isInTab } from '../../store/first-object.js';
 import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
+import { Section } from '../../ui/section.js';
 import { BackupLine } from '../my-work/backup-line.js';
 import { makeSheet } from '../my-work/make-sheet.js';
 import { Unreadable } from '../my-work/unreadable.js';
@@ -23,13 +24,12 @@ const LISTS: readonly { readonly kind: DocumentKind; readonly tab: WorkTab; read
 ];
 
 const Continue = ({ work: { sheets, drafts } }: { readonly work: HomeWork }): JSX.Element => (
-  <section>
-    <h2>Continue</h2>
+  <Section title="Continue" size="large">
     <ul class="continue">
       {sheets.map((work) => <SheetRow key={work.object.id} work={work} />)}
       {drafts.map((draft) => <DraftRow key={`draft ${draft.id}`} draft={draft} />)}
     </ul>
-  </section>
+  </Section>
 );
 
 interface StartProps {
@@ -57,15 +57,13 @@ const Ready = ({ work, changes }: { readonly work: HomeWork | undefined; readonl
     <>
       {work !== undefined && <Unreadable objects={work.unreadable} onDelete={changes.remove} />}
       {isContinuing && <Continue work={work} />}
-      <section>
-        {!isContinuing && <h2>Start your own</h2>}
+      <Section title={isContinuing ? undefined : 'Start your own'} size="large">
         <Start work={work} onNewSheet={() => changes.run(makeSheet)} />
-      </section>
+      </Section>
       {work?.backup !== undefined && <Reminder state={work.backup} />}
-      <section>
-        <h2>{isContinuing ? 'Series' : 'Or begin with a series'}</h2>
+      <Section title={isContinuing ? 'Series' : 'Or begin with a series'} size="large">
         <SeriesList />
-      </section>
+      </Section>
       <div class="home-more">
         <a class="page-link" href={formatRoute({ page: 'import' })}>Import</a>
         <a class="page-link" href={formatRoute({ page: 'deleted' })}>Recently deleted</a>

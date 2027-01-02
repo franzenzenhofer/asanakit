@@ -1,16 +1,16 @@
 import type { JSX } from 'preact';
 import type { DocumentKind } from '../../engine/documents.js';
 import { listWork } from '../../engine/listed-work.js';
-import { formatRoute, goBack, goTo, pageOf, type WorkTab } from '../../router.js';
+import { formatRoute, goTo, pageOf, type WorkTab } from '../../router.js';
 import { lastBackup } from '../../store/backup.js';
 import { backupState, type BackupState } from '../../store/backup-age.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { lastChangedFirst, type UnreadableObject } from '../../store/record.js';
 import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
+import { PageHead } from '../../ui/page-head.js';
 import { SearchField } from '../../ui/search-field.js';
 import { Tabs } from '../../ui/tabs.js';
-import { Toolbar } from '../../ui/toolbar.js';
 import { makeCollection } from '../collection/open-collection.js';
 import { useStored } from '../use-stored.js';
 import { faultWords } from '../words.js';
@@ -65,8 +65,7 @@ export const MyWork = ({ tab }: { readonly tab: WorkTab }): JSX.Element => {
   const shelf = answer && 'value' in answer ? answer.value : undefined;
   return (
     <>
-      <Toolbar onBack={() => goBack({ page: 'home' })} />
-      <h1 tabIndex={-1}>{pageOf({ page: 'my-work', tab }).title}</h1>
+      <PageHead title={pageOf({ page: 'my-work', tab }).title} parent={{ page: 'home' }} />
       <div class="my-work">
         <Button kind="primary" onClick={() => changes.run(makeSheet)}>New sheet</Button>
         <Button onClick={() => goTo({ page: 'import' })}>Import</Button>

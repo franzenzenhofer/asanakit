@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import type { FigureView } from '../../engine/render.js';
 import { allSeries, type Series } from '../../engine/series.js';
 import { formatRoute } from '../../router.js';
+import { Card, CardName } from '../../ui/card.js';
 import { Figure } from '../../ui/figure.js';
 import { GroundUnder } from '../../ui/ground.js';
 import { countWords } from '../words.js';
@@ -17,23 +18,22 @@ const sampleOf = (series: Series): readonly FigureView[] => {
   return sample;
 };
 
+const SeriesFigure = ({ view, sample }: { readonly view: FigureView; readonly sample: readonly FigureView[] }): JSX.Element => (
+  <span class="series-figure">
+    <Figure view={view} place="sample" caption="beside" beside={sample} />
+    <GroundUnder view={view} />
+  </span>
+);
+
 /** The figures are silent here: the name of the series is what counts, and its page says them all. */
 const SeriesCard = ({ series }: { readonly series: Series }): JSX.Element => {
   const sample = sampleOf(series);
   return (
     <li>
-      <div class="series">
-        <span class="series-figures" aria-hidden="true">
-          {sample.map((view) => (
-            <span key={view.pose.id} class="series-figure">
-              <Figure view={view} place="sample" caption="beside" beside={sample} />
-              <GroundUnder view={view} />
-            </span>
-          ))}
-        </span>
-        <a class="home-name" href={formatRoute({ page: 'sheet', id: series.id })}>{series.name}</a>
+      <Card layout="above" figure={sample.map((view) => <SeriesFigure key={view.pose.id} view={view} sample={sample} />)} isSilent>
+        <CardName href={formatRoute({ page: 'sheet', id: series.id })}>{series.name}</CardName>
         <span>{countWords(series.steps, 'step')}</span>
-      </div>
+      </Card>
     </li>
   );
 };

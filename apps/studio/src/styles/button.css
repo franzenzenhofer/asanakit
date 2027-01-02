@@ -60,6 +60,7 @@ select {
   min-height: var(--control);
   padding: var(--s2) var(--s4);
   border: var(--edge);
+  border-radius: var(--radius);
   background: var(--paper);
   font: var(--action);
   text-align: center;
@@ -68,6 +69,12 @@ select {
 
 .button-label {
   grid-area: 1 / 1;
+}
+
+.button-label:has(> .icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
 }
 
 .button-label[data-shown='false'] {
@@ -106,6 +113,7 @@ select {
   height: var(--hit);
   padding: var(--flat);
   border: none;
+  border-radius: var(--radius);
   background: var(--paper);
   transition: background-color var(--state-time) var(--ease);
 }

@@ -76,18 +76,6 @@
   margin-inline: calc(var(--side) * -1);
 }
 
-.print-bar {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
-  padding: var(--s2) var(--side) calc(var(--s2) + var(--safe));
-  border-top: var(--edge);
-  background: var(--paper);
-}
-
 @media (min-width: var(--bp-laptop)) {
 
   .desk-tools {
@@ -116,14 +104,12 @@
     border-bottom: none;
   }
 
-  .print-side,
-
   .print-side {
     padding: var(--s4) var(--side) var(--s4) var(--s6);
     overflow-y: auto;
   }
 
-  .print-bar {
+  .print-view .command-bar {
     position: static;
     margin: var(--flat);
     padding: var(--s4) var(--side) var(--s4) var(--s6);
@@ -184,7 +170,7 @@
     overflow: visible;
   }
 
-  .shell:has(.desk) :is(header, .sheet-head, .toolbar, .message-place, .settings-trouble, .desk-tools, .print-side, .print-bar, .visually-hidden) {
+  .shell:has(.desk) :is(header, .toolbar, .message-place, .settings-trouble, .desk-tools, .print-side, .command-bar, .visually-hidden) {
     display: none;
   }
 

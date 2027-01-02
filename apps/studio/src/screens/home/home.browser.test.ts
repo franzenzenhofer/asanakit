@@ -11,11 +11,11 @@ openForEachTest();
 
 const link = (name: string): Locator => page.getByRole('link', { name, exact: true });
 
-const rowOf = (name: string): Locator => page.locator('.continue-row', { hasText: name });
+const rowOf = (name: string): Locator => page.locator('.continue .card', { hasText: name });
 
 const heading = (name: string): Locator => page.getByRole('heading', { level: 2, name, exact: true });
 
-const continued = (): Promise<string[]> => page.locator('.continue .home-name').allTextContents();
+const continued = (): Promise<string[]> => page.locator('.continue .card-name').allTextContents();
 
 const topOf = async (place: Locator): Promise<number> => (await place.boundingBox())?.y ?? Number.NaN;
 
@@ -23,8 +23,8 @@ describe('on a first visit', () => {
   it('a new sheet is one tap away, and so is every series, the easiest first', async () => {
     await open('#/');
     await heading('Or begin with a series').waitFor();
-    expect(await page.locator('.series .home-name').allTextContents()).toEqual(allSeries().map(({ name }) => name));
-    expect(await page.locator('.series .home-name').first().getAttribute('href')).toBe(`#/sheet/${allSeries()[0]?.id ?? ''}`);
+    expect(await page.locator('.series-list .card-name').allTextContents()).toEqual(allSeries().map(({ name }) => name));
+    expect(await page.locator('.series-list .card-name').first().getAttribute('href')).toBe(`#/sheet/${allSeries()[0]?.id ?? ''}`);
     expect(await heading('Continue').count()).toBe(0);
     expect(await link('All sheets').count()).toBe(0);
     await button('New sheet').click();
@@ -46,7 +46,7 @@ describe('on a first visit', () => {
     for (const size of [{ width: 390, height: 844 }, LAPTOP]) {
       await page.setViewportSize(size);
       await open('#/home');
-      await page.locator('.series-figures svg').nth(2).waitFor();
+      await page.locator('.series-list .card-figure svg').nth(2).waitFor();
       const figures = await page.locator('.series-figure').evaluateAll((all) => all.map((one) => {
         const ground = one.querySelector('.ground')?.getBoundingClientRect();
         const feet = Math.max(...[...one.querySelectorAll('[data-bone]')].map((bone) => bone.getBoundingClientRect().bottom));
@@ -126,6 +126,6 @@ it('without a store it says why, can be tried again, and has the series all the 
   await said('Studio can keep your work only on a page whose address begins with https.');
   await button('Retry').click();
   await said('Studio can keep your work only on a page whose address begins with https.');
-  expect(await page.locator('.series').count()).toBe(allSeries().length);
+  expect(await page.locator('.series-list .card').count()).toBe(allSeries().length);
   expect(await page.locator('nav a[aria-current]').allTextContents()).toEqual(['Home']);
 });

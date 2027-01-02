@@ -3,8 +3,10 @@ import { useMemo } from 'preact/hooks';
 import { inLines, riseOf, type Rise } from '../../engine/rise.js';
 import type { ReadSection, ReadStep } from '../../engine/sheet-reading.js';
 import { readWords, roundsWords, spokenStep } from '../../engine/step-words.js';
+import { Card, CardName } from '../../ui/card.js';
 import { Figure } from '../../ui/figure.js';
 import { GroundUnder } from '../../ui/ground.js';
+import { Section } from '../../ui/section.js';
 import { useWide } from '../../ui/use-wide.js';
 import { noFigureWords } from '../words.js';
 import { SectionLinks } from './section-links.js';
@@ -15,10 +17,10 @@ const COLUMNS = { phone: 1, laptop: 2 } as const;
 
 /** Empty when there is none: the words below the ground say why. */
 const StepFigure = ({ step: { figure, words } }: { readonly step: ReadStep }): JSX.Element => (
-  <div class="step-figure">
+  <>
     {'missing' in figure || <Figure view={{ ...figure, ground: 'page' }} place="step" caption={words} />}
     <GroundUnder view={'missing' in figure ? undefined : figure} />
-  </div>
+  </>
 );
 
 /** For a step without a figure, whose words would say the whole step to somebody who cannot see it. */
@@ -31,14 +33,14 @@ const StepText = ({ step }: { readonly step: ReadStep }): JSX.Element => {
   const { words, sanskrit, cues, opens } = step;
   const practice = readWords(words);
   return (
-    <div class="step-words">
+    <>
       <NoFigure step={step} />
-      <p class="step-name" aria-hidden={opens === undefined}>{opens === undefined ? words.name : <a href={stepAddress(opens)}>{words.name}</a>}</p>
+      <p class="step-name" aria-hidden={opens === undefined}>{opens === undefined ? words.name : <CardName href={stepAddress(opens)}>{words.name}</CardName>}</p>
       {sanskrit !== undefined && <p class="step-sanskrit" lang="sa-Latn">{sanskrit}</p>}
       {practice !== '' && <p class="step-practice" aria-hidden="true">{practice}</p>}
       {cues.map((cue) => <p key={cue} class="step-cue">{cue}</p>)}
       {words.note !== undefined && <p class="step-note" aria-hidden="true">{words.note}</p>}
-    </div>
+    </>
   );
 };
 
@@ -50,31 +52,24 @@ interface StepProps {
 
 const Step = ({ step, rise }: StepProps): JSX.Element => (
   <li class="step" data-rise={rise}>
-    <div class="step-place">
-      <StepFigure step={step} />
-      <StepText step={step} />
-    </div>
+    <Card layout="above" figure={<StepFigure step={step} />}><StepText step={step} /></Card>
   </li>
 );
 
 /** A step without a figure has the room of a low one. */
 const risesOf = (steps: readonly ReadStep[]): readonly Rise[] => steps.map(({ figure }) => ('missing' in figure ? 1 : riseOf(figure)));
 
-const Section = ({ section: { name, repeat, steps } }: { readonly section: ReadSection }): JSX.Element => {
+const ReadPart = ({ section: { name, repeat, steps } }: { readonly section: ReadSection }): JSX.Element => {
   const columns = useWide() ? COLUMNS.laptop : COLUMNS.phone;
   const rises = useMemo(() => inLines(risesOf(steps), columns), [steps, columns]);
   return (
-    <section class="sheet-section">
-      <div class="section-line">
-        <h2 tabIndex={-1}>{name}</h2>
-        <p>{roundsWords(repeat)}</p>
-      </div>
+    <Section title={name} aside={<p>{roundsWords(repeat)}</p>}>
       {steps.length > 0 && (
         <ol class="steps">
           {steps.map((step, index) => <Step key={step.words.numbers[0]} step={step} rise={rises[index] as Rise} />)}
         </ol>
       )}
-    </section>
+    </Section>
   );
 };
 
@@ -82,6 +77,6 @@ const Section = ({ section: { name, repeat, steps } }: { readonly section: ReadS
 export const ReadingList = ({ sections }: { readonly sections: readonly ReadSection[] }): JSX.Element => (
   <div class="reading-list">
     <SectionLinks sections={sections} />
-    {sections.map((section, index) => <Section key={index} section={section} />)}
+    {sections.map((section, index) => <ReadPart key={index} section={section} />)}
   </div>
 );

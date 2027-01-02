@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { goTo, pageOf, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
+import { Mark } from '../../ui/mark.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { ObjectHead } from '../sheet/object-head.js';
 import { useCloseDialog } from '../use-close-dialog.js';
@@ -17,7 +18,7 @@ export type CollectionRoute = Extract<KnownRoute, { readonly page: 'collection' 
 
 const Facts = ({ stored: { origin }, document, hasParent }: ShownCollection): JSX.Element => (
   <>
-    {origin === 'received' && <p class="sheet-fact">Shared with you</p>}
+    {origin === 'received' && <Mark words="Shared with you" tone="soft" />}
     <CollectionSource document={document} hasParent={hasParent} />
   </>
 );

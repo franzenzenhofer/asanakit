@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { libraryPoses } from '../../engine/library.js';
 import { pageOf } from '../../router.js';
+import { PageHead } from '../../ui/page-head.js';
 import { SearchField } from '../../ui/search-field.js';
 import { countWords } from '../words.js';
 import { AsanaIndex, asanaQuery } from './asana-index.js';
@@ -12,7 +13,7 @@ const Search = (): JSX.Element =>
 /** Every bundled asana, to find one in seconds. */
 export const Library = (): JSX.Element => (
   <>
-    <h1 tabIndex={-1}>{pageOf({ page: 'asanas' }).title}</h1>
+    <PageHead title={pageOf({ page: 'asanas' }).title} />
     <div class="library">
       <Search />
       <div><AsanaIndex /></div>

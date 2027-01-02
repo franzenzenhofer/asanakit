@@ -29,13 +29,10 @@
   width: calc(var(--sample) + var(--s8));
   height: 100%;
   padding: 0 0 var(--s2);
-  border: none;
-  background: transparent;
   color: var(--ink);
   font: var(--name);
   text-align: center;
   text-decoration: none;
-  transition: background-color var(--state-time) var(--ease);
 }
 
 .picture > .figure {
@@ -46,7 +43,6 @@
   width: 100%;
 }
 
-.picture:active,
 .picture[aria-pressed='true'] {
   background: var(--wash);
 }
@@ -59,7 +55,7 @@
 }
 
 .picture[aria-disabled='true'] {
-  background: transparent;
+  background: var(--card);
   color: var(--soft);
 }
 

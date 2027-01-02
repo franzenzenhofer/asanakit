@@ -131,7 +131,7 @@ describe('the ground of a sheet', () => {
     await open(HATHA);
     const [low, high] = [await drawnStep("Child's Pose"), await drawnStep('Mountain Pose')];
     expect(await low.locator('.ground').evaluate((ground) => ground.getBoundingClientRect().width)).toBeGreaterThanOrEqual(PHONE.width);
-    const room = (step: Locator): Promise<number> => step.locator('.step-figure').evaluate(({ clientHeight }) => clientHeight);
+    const room = (step: Locator): Promise<number> => step.locator('.card-figure').evaluate(({ clientHeight }) => clientHeight);
     expect(await room(low)).toBeLessThan(await room(high) * 0.7);
   });
 });

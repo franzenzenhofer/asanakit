@@ -72,12 +72,12 @@ const selectMonday = async (): Promise<void> => {
 
 const openHome = async (): Promise<void> => {
   await open('#/home');
-  await drawn('.series-figures');
+  await drawn('.series-list .card-figure');
 };
 
 const HOME: States = [
   { name: 'on a first visit', reach: async () => { await openHome(); await shows('Start your own'); } },
-  { name: 'with work to continue', reach: async () => { await addWork(); await addDraft(); await openHome(); await drawn('.continue-figure'); } },
+  { name: 'with work to continue', reach: async () => { await addWork(); await addDraft(); await openHome(); await drawn('.continue .card-figure'); } },
   { name: 'something that nobody can read', reach: async () => { await damage(await addFlow()); await openHome(); await said('Studio cannot read the sheet'); } },
   {
     name: 'when a backup is due',

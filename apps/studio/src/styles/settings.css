@@ -18,9 +18,9 @@
   padding-block: var(--flat);
 }
 
-.new-sheets > h2 {
-  margin: var(--flat);
-  font: var(--section);
+/* Each setting brings its own air. */
+.settings .section-line {
+  margin-bottom: var(--flat);
 }
 
 .setting {

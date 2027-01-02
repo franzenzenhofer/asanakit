@@ -10,6 +10,7 @@ import { Button } from '../../ui/button.js';
 import { FilterChip } from '../../ui/filter-chip.js';
 import { IndexCard } from '../../ui/index-card.js';
 import { createQuery } from '../../ui/late-query.js';
+import { Mark } from '../../ui/mark.js';
 import { MessagePlace } from '../../ui/message.js';
 import { useAddToSheet } from '../add-to-sheet/use-add-to-sheet.js';
 import { countWords, OWNER_WORDS } from '../words.js';
@@ -61,7 +62,7 @@ const Cards = ({ found: { own, library }, onAdd }: CardsProps): JSX.Element => (
   <ul class="index">
     {own.map(({ object, pose }) => (
       <IndexCard key={`own ${object.id}`} href={addressOf(object.id)} view={{ pose, hash: object.hash }} onAdd={() => onAdd({ asana: ownAsana(object) })}>
-        <span>{OWNER_WORDS[object.origin]}</span>
+        <Mark words={OWNER_WORDS[object.origin]} />
       </IndexCard>
     ))}
     {library.map(({ id, asana }) => <IndexCard key={id} href={addressOf(id)} view={asana} onAdd={() => onAdd({ asana })} />)}
