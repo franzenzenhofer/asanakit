@@ -10,6 +10,10 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
    by page and plate. Only one source found: the asana stays in `to-make.json`, with the reason in a key `"waits"`.
 2. **Claims.** Write `expect` and `contact` from the form, before there is a figure. A claim that fails is a wrong figure: never loosen it. Only a
    claim of the form a source does not give may be taken out.
+   **An asana on one leg always claims two ways:** that of its standing foot and that of its lifted leg, with `forward`, `backward`, `leftward` or
+   `rightward`. Example: `{ forward: [ ankleL, toeL ] }` and `{ rightward: [ hipJointR, ankleR ] }`; for a bent leg from the hip to the knee. Where the
+   lifted leg goes straight up or hangs down, it has no way seen from above: `stacked` says it then. Without these claims lint passes a leg that should go
+   sideways and goes half forward. That the standing sole is flat is checked by `tests/library/standing-feet.test.ts`.
 3. **The figure.** Start from the nearest bundled asana, from the floor up. A form of another asana with the same limbs is a variation (`extends`);
    then add it to `tests/library/variations.test.ts`. What lies on the floor is measured at the skin and not at the joint (`core/floor.ts`): a wrist or
    a hip joint at height 0 is too low. A rounded back rests between two joints, where spine and thorax meet, and that place has no name: `chest` is the top of the
