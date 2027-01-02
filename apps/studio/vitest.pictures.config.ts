@@ -16,6 +16,8 @@ export default defineConfig({
   test: {
     globalSetup: ['tests/browser/setup.ts'],
     maxWorkers: shares,
+    // When a few pictures are taken again there is not one for every worker.
+    passWithNoTests: true,
     projects: Array.from({ length: shares }, (_, share) => ({
       ssr: { resolve },
       test: {

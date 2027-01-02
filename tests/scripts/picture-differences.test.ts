@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { findDifferences, type Difference } from '../../scripts/picture-differences.js';
+import { findDifferences, type Difference, wasOnceEqual } from '../../scripts/picture-differences.js';
 
 let folder: string;
 
@@ -39,6 +39,18 @@ it('finds one step of one colour of one pixel', () => {
   put('after', 'sheet', red(9, 0xc5));
   expect(find()).toEqual([{ name: 'sheet', what: '1 of 81 pixels' }]);
   expect(readdirSync(join(folder, 'different'))).toEqual(['sheet, 1 before.png', 'sheet, 2 after.png', 'sheet, 3 marked.png']);
+});
+
+it('calls a picture equal when one of its takes is, and only to the last pixel', () => {
+  const [before, after] = [join(folder, 'before'), join(folder, 'after')];
+  put('before', 'sheet', red(9));
+  put('after', 'sheet', red(9, 0xc5));
+  expect(wasOnceEqual([before], [after], 'sheet')).toBe(false);
+  const again = join(folder, 'again');
+  mkdirSync(again);
+  writeFileSync(join(again, 'sheet.png'), red(9));
+  expect(wasOnceEqual([before], [after, again], 'sheet')).toBe(true);
+  expect(wasOnceEqual([before], [after, again], 'gone')).toBe(false);
 });
 
 it('finds another size, and a state that only one of them has', () => {

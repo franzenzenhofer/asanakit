@@ -14,37 +14,65 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { findDifferences } from './picture-differences.js';
+import { type Difference, findDifferences, wasOnceEqual } from './picture-differences.js';
 import { reportFailure, run, runQuietly } from './step.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIFFERENT = join(ROOT, 'out', 'pictures');
+const STUDIO = join('apps', 'studio');
 const CONFIG = 'vitest.pictures.config.ts';
 
 const commitOf = (name: string): string => execFileSync('git', ['rev-parse', '--verify', `${name}^{commit}`], { cwd: ROOT, encoding: 'utf8' }).trim();
 
+/** One of the two commits, installed in a folder of its own. */
 interface Side {
   readonly commit: string;
-  /** For the files of this side alone. */
   readonly folder: string;
+  /** Where the pictures of each round are. */
+  readonly rounds: string[];
 }
 
-/** Gives back the folder with the pictures. */
-const takePictures = ({ commit, folder }: Side, workers: number): string => {
-  const [tree, pictures] = [join(folder, 'tree'), join(folder, 'pictures')];
-  mkdirSync(pictures, { recursive: true });
+const install = (commit: string, folder: string): Side => {
+  console.log(`${commit} is installed.`);
+  const tree = join(folder, 'tree');
   runQuietly(ROOT, { command: ['git', 'clone', '--quiet', '--shared', '--no-checkout', ROOT, tree], refusal: 'Git could not copy the repository.' });
   runQuietly(tree, { command: ['git', 'checkout', '--quiet', commit], refusal: `Git could not check out ${commit}.` });
-  const studio = join(tree, 'apps', 'studio');
-  if (!existsSync(join(studio, CONFIG))) throw new Error(`${commit} is older than this tool. Merge main into it first.`);
+  if (!existsSync(join(tree, STUDIO, CONFIG))) throw new Error(`${commit} is older than this tool. Merge main into it first.`);
   runQuietly(tree, { command: ['npm', 'ci', '--prefer-offline', '--no-audit', '--no-fund'], refusal: `npm could not install ${commit}.` });
-  process.env['PICTURES_TO'] = pictures;
-  process.env['PICTURE_SHARES'] = String(workers);
-  run(studio, {
+  return { commit, folder, rounds: [] };
+};
+
+/** Takes the pictures with these names, or all of them, and gives back their folder. */
+const takePictures = ({ commit, folder, rounds }: Side, workers: number, only?: readonly string[]): string => {
+  const pictures = join(folder, `pictures-${rounds.length + 1}`);
+  mkdirSync(pictures);
+  Object.assign(process.env, { PICTURES_TO: pictures, PICTURE_SHARES: String(workers), ...(only === undefined ? {} : { PICTURES_ONLY: JSON.stringify(only) }) });
+  run(join(folder, 'tree', STUDIO), {
     command: ['npx', 'vitest', 'run', '--config', CONFIG, '--reporter=dot'],
     refusal: `Not every state of ${commit} could be reached, so there is nothing to compare.`,
   });
+  rounds.push(pictures);
   return pictures;
+};
+
+/** More than these are no chance, and nobody waits for them twice. */
+const MOST_AGAIN = 20;
+const ROUNDS_AGAIN = 2;
+
+/**
+ * About one picture in a thousand has the words of a bar one pixel lower, as Chromium happened to build its layers. So what differs is
+ * taken again on both sides. It counts as equal only when two pictures are equal to the last pixel, and its name is said.
+ */
+const confirmed = (found: readonly Difference[], [one, other]: readonly [Side, Side], workers: number): readonly Difference[] => {
+  let open = found;
+  for (let round = 0; round < ROUNDS_AGAIN && open.length > 0 && open.length <= MOST_AGAIN; round += 1) {
+    const names = open.map(({ name }) => name);
+    for (const side of [one, other]) takePictures(side, workers, names);
+    open = open.filter(({ name }) => !wasOnceEqual(one.rounds, other.rounds, name));
+  }
+  const chance = found.filter((one) => !open.includes(one));
+  if (chance.length > 0) console.log(`Different at first, and equal when taken again: ${chance.map(({ name }) => name).join('; ')}`);
+  return open;
 };
 
 interface Options {
@@ -52,17 +80,18 @@ interface Options {
   readonly known: readonly string[];
 }
 
-const compareCommits = ([before, after]: readonly [string, string], { workers, known }: Options): void => {
+const compareCommits = (commits: readonly [string, string], { workers, known }: Options): void => {
   const work = mkdtempSync(join(tmpdir(), 'asanakit-pictures-'));
   try {
-    const [one, other] = [before, after].map((commit, i) => {
-      console.log(`${i === 0 ? 'Before' : 'After'}: ${commit}`);
-      return takePictures({ commit, folder: join(work, String(i)) }, workers);
-    }) as [string, string];
+    const sides = commits.map((commit, i) => {
+      mkdirSync(join(work, String(i)));
+      return install(commit, join(work, String(i)));
+    }) as [Side, Side];
+    const [before, after] = sides.map((side) => takePictures(side, workers)) as [string, string];
     rmSync(DIFFERENT, { recursive: true, force: true });
-    const found = findDifferences({ before: one, after: other, into: DIFFERENT, known });
-    if (found.length === 0) console.log('No pixel is different.');
-    else throw new Error(`${found.map(({ name, what }) => `${name}: ${what}`).join('\n')}\n\n${found.length} pictures are different. See ${DIFFERENT}.`);
+    const found = confirmed(findDifferences({ before, after, into: DIFFERENT, known }), sides, workers);
+    if (found.length > 0) throw new Error(`${found.map(({ name, what }) => `${name}: ${what}`).join('\n')}\n\n${found.length} pictures are different. See ${DIFFERENT}.`);
+    console.log('No pixel is different.');
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

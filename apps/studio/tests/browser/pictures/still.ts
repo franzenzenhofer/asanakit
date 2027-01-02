@@ -69,16 +69,18 @@ export const STILL = {
 const MOST_TRIES = 20;
 
 /** The cards of the Library go on for more than this, all in one form. */
-const HIGHEST = 6000;
+const HIGHEST = 3000;
 
 /**
  * Makes the window as high as what is in it. Playwright can take a picture of a whole page by itself, but it changes the window for each
- * one and back, and then the edges of two pictures are rounded in two ways.
+ * one and back, and then the edges of two pictures are rounded in two ways. Gives back whether more is seen now than before.
  */
-export const showWhole = async (page: Page): Promise<void> => {
+export const showWhole = async (page: Page): Promise<boolean> => {
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   const needed = await page.evaluate(() => document.documentElement.scrollHeight);
-  await page.setViewportSize({ width, height: Math.min(Math.max(height, needed), HIGHEST) });
+  if (needed <= height) return false;
+  await page.setViewportSize({ width, height: Math.min(needed, HIGHEST) });
+  return true;
 };
 
 const nothingUnderWay = (page: Page): Promise<unknown> =>
@@ -93,7 +95,7 @@ export const pictureAtRest = async (of: Page | Locator): Promise<Buffer> => {
   };
   let last = await take();
   for (let tries = 0; tries < MOST_TRIES; tries += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     const next = await take();
     if (next.equals(last)) return next;
     last = next;

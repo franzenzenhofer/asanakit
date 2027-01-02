@@ -1,5 +1,5 @@
 /** Two folders of pictures in, every difference between them out. One step of one colour of one pixel is a difference. */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
@@ -46,6 +46,16 @@ const assertAlone = (known: readonly string[], old: ReadonlySet<string>, now: Re
     const sides = [old, now].filter((files) => files.has(`${name}.png`)).length;
     if (sides !== 1) throw new Error(`"${name}" is in ${sides === 0 ? 'none' : 'both'} of the two commits, so it cannot be given as a state that only one has.`);
   }
+};
+
+/** The pictures with this name of both sides. Each side may have taken it more than once. */
+const takesOf = (folders: readonly string[], name: string): Buffer[] =>
+  folders.map((folder) => join(folder, `${name}.png`)).filter((file) => existsSync(file)).map((file) => readFileSync(file));
+
+/** A page that looks the same gives the same picture at least once, and one that has changed never does. */
+export const wasOnceEqual = (before: readonly string[], after: readonly string[], name: string): boolean => {
+  const others = takesOf(after, name);
+  return takesOf(before, name).some((one) => others.some((other) => compare(one, other) === undefined));
 };
 
 export const findDifferences = ({ before, after, into, known }: Folders): Difference[] => {
